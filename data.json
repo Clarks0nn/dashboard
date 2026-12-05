@@ -1,12 +1,99 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-05T22:30:00+09:00",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-06T06:10:00+09:00",
+  "weather": {
+    "place": "경기도 평택시",
+    "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
+    "observedAt": "2026-12-06T06:05:00+09:00",
+    "now": {
+      "condition": "흐림",
+      "icon": "☁️",
+      "temperature": 10,
+      "feelsLike": 8,
+      "humidity": 91,
+      "windDirection": "동풍",
+      "windSpeedMs": 3.3,
+      "uvIndex": 0
+    },
+    "today": {
+      "date": "2026-12-06",
+      "weekday": "일",
+      "condition": "흐림 후 이슬비",
+      "icon": "🌦️",
+      "summary": "낮 동안 흐림, 저녁 19시부터 이슬비",
+      "precipitation": "강수확률 39~59%",
+      "high": 14,
+      "low": 10,
+      "sunrise": "07:31",
+      "sunset": "17:15"
+    },
+    "forecast": [
+      { "date": "2026-12-07", "weekday": "월", "condition": "비", "icon": "🌧️", "high": 13, "low": 10, "precipitationChance": 95 },
+      { "date": "2026-12-08", "weekday": "화", "condition": "비", "icon": "🌧️", "high": 10, "low": 8, "precipitationChance": 95 },
+      { "date": "2026-12-09", "weekday": "수", "condition": "비", "icon": "🌧️", "high": 8, "low": 5, "precipitationChance": 92 },
+      { "date": "2026-12-10", "weekday": "목", "condition": "이슬비", "icon": "🌦️", "high": 7, "low": 4, "precipitationChance": 84 }
+    ],
+    "air": {
+      "station": "평택항",
+      "observedAt": "2026-12-06T05:00:00+09:00",
+      "pm10": { "value": 12, "unit": "µg/m³", "grade": "좋음" },
+      "pm25": { "value": 7, "unit": "µg/m³", "grade": "좋음" }
+    },
+    "links": {
+      "weather": "https://developer.apple.com/weatherkit/data-source-attribution/",
+      "air": "https://www.airkorea.or.kr/"
+    }
+  },
+  "camping": {
+    "name": "진위천유원지 캠핑장",
+    "place": "평택",
+    "checkedAt": "2026-12-06T06:05:00+09:00",
+    "source": "야놀자 예약내역",
+    "summary": "확정 2건 · 3박",
+    "reservations": [
+      {
+        "id": "r-1218",
+        "dateLabel": "12/18(금)",
+        "endLabel": "12/20(일)",
+        "nights": 2,
+        "site": "H-129",
+        "zone": "H구역",
+        "size": "9m×6m",
+        "parking": "주차 파쇄석",
+        "freeCancel": "무료취소 ~12/13 00:00 · ~12/14 00:00"
+      },
+      {
+        "id": "r-1226",
+        "dateLabel": "12/26(토)",
+        "endLabel": "12/27(일)",
+        "nights": 1,
+        "site": "G-124",
+        "zone": "G구역",
+        "size": "9m×8m",
+        "parking": "주차 파쇄석",
+        "freeCancel": "무료취소 ~12/21 00:00"
+      }
+    ],
+    "watching": [
+      {
+        "id": "w-1225",
+        "dateLabel": "12/25(금)",
+        "endLabel": "12/26(토)",
+        "nights": 1,
+        "site": "G-124",
+        "note": "연박용",
+        "cadence": "30분 주기 자동 감시",
+        "status": "06:05 기준 전석 마감"
+      }
+    ],
+    "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
+  },
   "ais": [
     {
       "id": "pickle",
       "name": "Pickle",
       "nameKo": "피클",
-      "alias": "재인",
+      "alias": "조조",
       "role": "일상 비서",
       "accent": "#8b7bff",
       "status": "가동 중",
