@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-05T22:30:00+09:00",
+  "ais": [
+    {
+      "id": "pickle",
+      "name": "Pickle",
+      "nameKo": "피클",
+      "alias": "재인",
+      "role": "일상 비서",
+      "accent": "#8b7bff",
+      "status": "가동 중",
+      "plan": "Free Plan",
+      "credit": "미입력",
+      "creditNote": "앱에서 직접 입력",
+      "tasks": [
+        {
+          "id": "pickle-t1",
+          "title": "진위천캠핑장 12/25~26 G-124 빈자리 감시",
+          "status": "진행 중",
+          "detail": "30분 주기 자동 점검 · 현재 전석 매진"
+        },
+        {
+          "id": "pickle-t2",
+          "title": "매일 아침 06:32 일일 브리핑",
+          "status": "진행 중",
+          "detail": "증시·환율·가상자산·평택 날씨·일정 요약"
+        },
+        {
+          "id": "pickle-t3",
+          "title": "식물 14종 관리표 미니앱",
+          "status": "완료",
+          "detail": "대표사진·특징·관리법 정리 및 합식 반영"
+        }
+      ]
+    },
+    {
+      "id": "muse",
+      "name": "Muse",
+      "nameKo": "뮤즈",
+      "alias": "",
+      "role": "AI 앱",
+      "accent": "#ff9f66",
+      "status": "수동 관리",
+      "plan": "",
+      "credit": "미입력",
+      "creditNote": "확인한 값을 직접 입력",
+      "tasks": []
+    },
+    {
+      "id": "keyring",
+      "name": "Keyring",
+      "nameKo": "키링",
+      "alias": "",
+      "role": "AI 앱",
+      "accent": "#3ac9c0",
+      "status": "수동 관리",
+      "plan": "",
+      "credit": "미입력",
+      "creditNote": "확인한 값을 직접 입력",
+      "tasks": []
+    }
+  ]
+}
