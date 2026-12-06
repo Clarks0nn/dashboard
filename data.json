@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T14:30:00+09:00",
+  "updatedAt": "2026-12-06T16:45:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -297,6 +297,51 @@
         "source": "연합뉴스",
         "time": "12/6 10:30",
         "url": "https://www.yna.co.kr/view/AKR20261206012900053"
+      }
+    ]
+  },
+  "portfolio": {
+    "asOf": "2026-12-04",
+    "asOfLabel": "2026.12.04 종가 기준",
+    "source": "증권사 앱 보유자산 화면",
+    "note": "2026.12.04 종가 스냅샷입니다. 실시간 시세가 아니며 페이지를 열어도 갱신되지 않습니다.",
+    "summary": {
+      "totalValue": 8562050,
+      "totalCost": 7946128,
+      "totalPl": 615922,
+      "totalPlPct": 7.75,
+      "count": 2
+    },
+    "holdings": [
+      {
+        "id": "h-tiger-usdividend-dowjones",
+        "name": "TIGER 미국배당다우존스",
+        "shortName": "미국배당다우존스",
+        "type": "ETF",
+        "shares": 382,
+        "sharesLabel": "382좌",
+        "value": 5665060,
+        "cost": 4868684,
+        "pl": 796376,
+        "plPct": 16.35,
+        "avgPrice": 12745,
+        "closePrice": 14830,
+        "buyDate": "2025.09.17"
+      },
+      {
+        "id": "h-sol-usdividend-ust50",
+        "name": "SOL 미국배당미국채혼합50",
+        "shortName": "미국배당미국채혼합50",
+        "type": "ETF",
+        "shares": 271,
+        "sharesLabel": "271좌",
+        "value": 2896990,
+        "cost": 3077444,
+        "pl": -180454,
+        "plPct": -5.86,
+        "avgPrice": 11355,
+        "closePrice": 10690,
+        "buyDate": "2026.03.30"
       }
     ]
   },

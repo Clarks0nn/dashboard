@@ -949,6 +949,62 @@
   .mk-v.usd{font-size:17.5px;letter-spacing:-.04em}
   .mk-v.usd small{font-size:9.5px;font-weight:750;letter-spacing:.02em;margin-left:3px}
 
+  /* ---------- portfolio (내 보유 자산) ---------- */
+  .pf-sum{
+    position:relative;z-index:1;margin-top:14px;
+    background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:16px;
+    padding:14px 16px 13px;min-width:0;
+  }
+  .pf-sum-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+  .pf-sum-main{min-width:0}
+  .pf-sum-label{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
+  .pf-sum-val{font-size:clamp(24px,5.2vw,31px);font-weight:850;letter-spacing:-.035em;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pf-sum-val small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:-.01em;margin-left:2px}
+  .pf-sum-pl{text-align:right;min-width:0}
+  .pf-sum-pl .pf-k{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
+  .pf-sum-pl-val{margin-top:3px;font-size:clamp(17px,3.4vw,20px);font-weight:800;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pf-sum-pl-val em{font-style:normal;font-size:12.5px;font-weight:800;margin-left:5px;letter-spacing:-.01em}
+  .pf-d[data-dir="up"]{color:#ff8f9b}
+  .pf-d[data-dir="down"]{color:#8bbcff}
+  .pf-d[data-dir="flat"]{color:var(--muted)}
+  .pf-facts{
+    display:flex;flex-wrap:wrap;gap:5px 16px;margin:11px 0 0;padding-top:10px;
+    border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--muted);
+  }
+  .pf-facts div{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .pf-facts dt{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--dim);white-space:nowrap}
+  .pf-facts dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.01em;word-break:keep-all}
+  .pf-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px;
+  }
+  @media (max-width:760px){ .pf-grid{grid-template-columns:minmax(0,1fr)} }
+  .pf-hold{
+    background:rgba(0,0,0,.22);border:1px solid var(--line-soft);border-radius:15px;
+    padding:13px 14px 12px;min-width:0;
+  }
+  .pf-hold-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .pf-hold-name{font-size:13px;font-weight:750;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;overflow-wrap:break-word;min-width:0;margin:0}
+  .pf-kind{
+    flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;
+    color:#9fc3ff;background:rgba(99,179,255,.13);border:1px solid rgba(99,179,255,.24);line-height:15px;
+  }
+  .pf-kind.cash{color:#8ee9c0;background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.24)}
+  .pf-hold-val{margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pf-hold-pl{margin-top:2px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .pf-hold-pl em{font-style:normal;margin-left:5px;font-size:11.5px}
+  .pf-rows{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;
+    margin:11px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);
+  }
+  .pf-rows>div{min-width:0}
+  .pf-rows dt{font-size:9.5px;font-weight:750;letter-spacing:.02em;color:var(--dim);white-space:nowrap}
+  .pf-rows dd{
+    margin:1px 0 0;font-size:11.8px;font-weight:700;color:var(--text);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;
+  }
+  @media (max-width:380px){ .pf-sum{padding:12px 13px} .pf-hold{padding:12px} }
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
@@ -999,6 +1055,19 @@
     </div>
     <div class="mk-grid" id="marketGrid"></div>
     <p class="mk-note" id="marketNote"></p>
+  </section>
+
+  <section class="panel" id="portfolio" aria-label="내 보유 자산 포트폴리오" style="--accent:#3ddc97">
+    <div class="panel-head">
+      <div>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 20v-6M12 20V8M17 20v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> 내 보유 자산</h2>
+        <p class="panel-sub" id="pfSub">보유 ETF 포트폴리오</p>
+      </div>
+      <div class="badge-wrap"><span class="pill-snap" id="pfStamp">기준일 불러오는 중</span></div>
+    </div>
+    <div class="pf-sum" id="pfSum"></div>
+    <div class="pf-grid" id="pfGrid"></div>
+    <p class="mk-note" id="pfNote"></p>
   </section>
 
   <section class="panel" id="news" aria-label="주요 뉴스" style="--accent:#ff9f66">
@@ -1146,6 +1215,17 @@
         { id: 'n6', tag: '사회', title: '주말 전국 폭우·강풍 피해 속출…최대 103.5㎜', summary: '강풍에 간판·지붕 낙하, 항공편 결항·지연 잇따라. 오후부터 다시 바람이 강해질 전망.', source: '연합뉴스', time: '12/6 10:30', url: 'https://www.yna.co.kr/view/AKR20261206012900053' }
       ]
     },
+    portfolio: {
+      asOf: '2026-12-04',
+      asOfLabel: '2026.12.04 종가 기준',
+      source: '증권사 앱 보유자산 화면',
+      note: '2026.12.04 종가 스냅샷입니다. 실시간 시세가 아니며 페이지를 열어도 갱신되지 않습니다.',
+      summary: { totalValue: 8562050, totalCost: 7946128, totalPl: 615922, totalPlPct: 7.75, count: 2 },
+      holdings: [
+        { id: 'h-tiger-usdividend-dowjones', name: 'TIGER 미국배당다우존스', shortName: '미국배당다우존스', type: 'ETF', shares: 382, sharesLabel: '382좌', value: 5665060, cost: 4868684, pl: 796376, plPct: 16.35, avgPrice: 12745, closePrice: 14830, buyDate: '2025.09.17' },
+        { id: 'h-sol-usdividend-ust50', name: 'SOL 미국배당미국채혼합50', shortName: '미국배당미국채혼합50', type: 'ETF', shares: 271, sharesLabel: '271좌', value: 2896990, cost: 3077444, pl: -180454, plPct: -5.86, avgPrice: 11355, closePrice: 10690, buyDate: '2026.03.30' }
+      ]
+    },
     ais: [
       {
         id: 'pickle', name: 'Pickle', nameKo: '피클', alias: '조조', role: '일상 비서',
@@ -1193,6 +1273,12 @@
   const marketBadgesEl = document.getElementById('marketBadges');
   const marketSubEl = document.getElementById('marketSub');
   const marketNoteEl = document.getElementById('marketNote');
+  const pfEl = document.getElementById('portfolio');
+  const pfSumEl = document.getElementById('pfSum');
+  const pfGridEl = document.getElementById('pfGrid');
+  const pfSubEl = document.getElementById('pfSub');
+  const pfStampEl = document.getElementById('pfStamp');
+  const pfNoteEl = document.getElementById('pfNote');
   const newsListEl = document.getElementById('newsList');
   const newsSubEl = document.getElementById('newsSub');
   const newsStampEl = document.getElementById('newsStamp');
@@ -1460,6 +1546,7 @@
     out.weather = normalizeWeather(raw && raw.weather);
     out.camping = normalizeCamping(raw && raw.camping);
     out.market = raw && raw.market && typeof raw.market === 'object' ? raw.market : null;
+    out.portfolio = raw && raw.portfolio && typeof raw.portfolio === 'object' ? raw.portfolio : null;
     out.location = raw && raw.location && typeof raw.location === 'object' ? raw.location : null;
     return out;
   }
@@ -1529,6 +1616,7 @@
     applyTab(tabFromHash(), false);
     renderAll();
     renderMarket();
+    renderPortfolio();
     renderNews();
     renderPlantChips();
     renderPlants();
@@ -2307,6 +2395,87 @@
     marketNoteEl.textContent = m.note || '';
   }
 
+  function renderPortfolio() {
+    const p = state.data.portfolio;
+    if (!p || !Array.isArray(p.holdings) || !p.holdings.length) {
+      if (pfEl) pfEl.hidden = true;
+      return;
+    }
+    pfEl.hidden = false;
+    const s = p.summary || {};
+
+    const valueText = hasNum(s.totalValue) ? Number(s.totalValue).toLocaleString('ko-KR') : '–';
+    pfSumEl.replaceChildren(
+      el('div', { class: 'pf-sum-top' },
+        el('div', { class: 'pf-sum-main' },
+          el('div', { class: 'pf-sum-label' }, '총 평가금액'),
+          el('div', { class: 'pf-sum-val' }, valueText, el('small', null, '원'))
+        ),
+        el('div', { class: 'pf-sum-pl' },
+          el('div', { class: 'pf-k' }, '총 평가손익'),
+          el('div', { class: 'pf-sum-pl-val pf-d', 'data-dir': dirOf(s.totalPlPct) },
+            signedKrw(s.totalPl),
+            hasNum(s.totalPlPct) ? el('em', null, signedPct(s.totalPlPct)) : null
+          )
+        )
+      ),
+      el('dl', { class: 'pf-facts' },
+        el('div', null, el('dt', null, '총 원금'), el('dd', null, fmtKrw(s.totalCost))),
+        el('div', null, el('dt', null, '보유 종목'), el('dd', null, (hasNum(s.count) ? Number(s.count) : p.holdings.length) + '종 ETF'))
+      )
+    );
+
+    pfGridEl.replaceChildren.apply(pfGridEl, p.holdings.map(function (h) {
+      const isCash = String(h.type || 'ETF').toUpperCase() !== 'ETF';
+      const rows = [];
+      if (h.sharesLabel) rows.push(['보유수량(매도가능)', h.sharesLabel]);
+      else if (hasNum(h.shares)) rows.push(['보유수량', fmtNum(h.shares) + '좌']);
+      if (hasNum(h.avgPrice)) rows.push(['평균단가', fmtKrw(h.avgPrice)]);
+      if (hasNum(h.closePrice)) rows.push(['종가', fmtKrw(h.closePrice)]);
+      if (hasNum(h.cost)) rows.push(['원금', fmtKrw(h.cost)]);
+      if (h.buyDate) rows.push(['매수일', h.buyDate]);
+      if (h.rate) rows.push(['금리', h.rate]);
+
+      return el('article', { class: 'pf-hold' },
+        el('div', { class: 'pf-hold-top' },
+          el('h3', { class: 'pf-hold-name' }, h.name || h.shortName || '보유 종목'),
+          el('span', { class: 'pf-kind' + (isCash ? ' cash' : '') }, h.type || 'ETF')
+        ),
+        el('div', { class: 'pf-hold-val' }, fmtKrw(h.value)),
+        el('div', { class: 'pf-hold-pl pf-d', 'data-dir': dirOf(h.plPct) },
+          signedKrw(h.pl),
+          hasNum(h.plPct) ? el('em', null, signedPct(h.plPct)) : null
+        ),
+        rows.length ? el('dl', { class: 'pf-rows' }, rows.map(function (r) {
+          return el('div', null, el('dt', null, r[0]), el('dd', null, r[1]));
+        })) : null
+      );
+    }));
+
+    pfStampEl.textContent = p.asOfLabel || '종가 기준';
+    pfSubEl.textContent = 'ETF ' + p.holdings.length + '종 · ' + (p.source || '보유자산 스냅샷');
+    pfNoteEl.textContent = p.note || '';
+  }
+
+  function fmtKrw(v) {
+    if (!hasNum(v)) return '–';
+    return Number(v).toLocaleString('ko-KR') + '원';
+  }
+
+  function signedKrw(v) {
+    if (!hasNum(v)) return '–';
+    const n = Number(v);
+    if (n === 0) return '0원';
+    return (n > 0 ? '+' : '-') + Math.abs(n).toLocaleString('ko-KR') + '원';
+  }
+
+  function signedPct(v) {
+    if (!hasNum(v)) return '';
+    const n = Number(v);
+    if (n === 0) return '0.00%';
+    return (n > 0 ? '+' : '-') + Math.abs(n).toFixed(2) + '%';
+  }
+
   function renderNews() {
     const m = state.data.market;
     const list = (m && m.news) || [];
@@ -2568,6 +2737,7 @@
       camping: state.data.camping,
       location: state.data.location,
       market: state.data.market,
+      portfolio: state.data.portfolio,
       ais: state.data.ais
     };
     const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
