@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080f">
-<meta name="description" content="피클(조조)의 작업 상태, 평택 날씨, 캠핑장 예약내역, 달력·할 일 메모, 증시·뉴스, 식물 14종 관리표를 한눈에 보는 대시보드">
+<meta name="description" content="피클(조조)의 작업 상태, 평택 날씨, 캠핑장 예약내역, 달력·할 일 메모, 증시·뉴스, 화분관리(식물 14종) 표를 한눈에 보는 대시보드">
 <title>Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -596,6 +596,14 @@
   }
   .plant:hover{transform:translateY(-2px);border-color:rgba(139,123,255,.4);background:rgba(139,123,255,.06)}
   .plant:active{transform:none}
+  /* 휴면기(이번 달 단수 또는 계절상 휴면) 화분: 앰버-브론즈 테두리로 구분 */
+  .plant.dormant{
+    border-color:rgba(226,147,76,.55);
+    background:linear-gradient(180deg,rgba(226,147,76,.10),rgba(0,0,0,.22) 58%);
+    box-shadow:0 0 0 1px rgba(226,147,76,.14),0 12px 26px -22px rgba(255,152,64,.95);
+  }
+  .plant.dormant:hover{transform:translateY(-2px);border-color:rgba(245,167,96,.9);background:linear-gradient(180deg,rgba(226,147,76,.16),rgba(0,0,0,.22) 58%)}
+  .plant-dorm{margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#ffd2a0;background:rgba(230,150,70,.22);border-radius:999px;padding:1px 6px}
   .plant img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#0e1018}
   .plant-meta{padding:7px 9px 9px}
   .plant-name{font-size:11.8px;font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;min-height:2.6em}
@@ -854,14 +862,16 @@
   }
   .cal-day.today .d{color:#fff;font-weight:850}
   .cal-day.sel{outline:2px solid rgba(139,123,255,.55);outline-offset:1px}
-  .cal-dots{display:flex;align-items:center;justify-content:center;gap:2px;height:5px}
+  .cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:12px;line-height:0}
   .cal-dot{width:4px;height:4px;border-radius:50%;flex:0 0 auto;display:block;padding:0;border:0;min-width:0}
   .cal-dot.res{background:#3ddc97}
   .cal-dot.watch{background:#ffc862}
   .cal-dot.closed{background:#8b94a8}
+  .cal-mark{display:block;flex:0 0 auto;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
   .cal-legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:11px;position:relative;z-index:1;font-size:10px;color:var(--dim)}
   .cal-legend span{display:inline-flex;align-items:center;gap:4px}
   .cal-legend .cal-dot{width:5px;height:5px}
+  .cal-legend .cal-mark{font-size:12px}
   .cal-note{
     position:relative;z-index:1;margin:9px 0 0;padding:8px 10px;border-radius:11px;
     background:rgba(0,0,0,.24);border:1px solid var(--line-soft);min-height:34px;
@@ -991,7 +1001,7 @@
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><span class="tab-ico" aria-hidden="true">🏠</span>홈</button>
     <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><span class="tab-ico" aria-hidden="true">📈</span>증시·뉴스</button>
-    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><span class="tab-ico" aria-hidden="true">🪴</span>식물 14종<span class="tab-n">14</span></button>
+    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><span class="tab-ico" aria-hidden="true">🪴</span>화분관리<span class="tab-n">14</span></button>
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
@@ -1013,7 +1023,7 @@
         <div class="cal-dow" id="calDow" aria-hidden="true"></div>
         <div class="cal-grid" id="calGrid" role="group" aria-label="월간 날짜"></div>
         <div class="cal-legend">
-          <span><i class="cal-dot res" aria-hidden="true"></i>예약</span>
+          <span><i class="cal-mark res" aria-hidden="true">🏕️</i>예약</span>
           <span><i class="cal-dot watch" aria-hidden="true"></i>빈자리 감시</span>
           <span><i class="cal-dot closed" aria-hidden="true"></i>휴장</span>
         </div>
@@ -1078,12 +1088,12 @@
   </section>
   </div>
 
-  <div class="tabpane" id="pane-plants" role="tabpanel" aria-label="식물 14종 관리표" hidden>
-  <section class="panel" id="plants" aria-label="식물 14종 관리표" style="--accent:#3ddc97">
+  <div class="tabpane" id="pane-plants" role="tabpanel" aria-label="화분관리" hidden>
+  <section class="panel" id="plants" aria-label="화분관리" style="--accent:#3ddc97">
     <div class="panel-head">
       <div>
-        <h2>🪴 식물 14종 관리표</h2>
-        <p class="panel-sub">12월 겨울 기준 · 물 준 날을 체크하면 계절에 맞는 다음 물줄 날을 계산합니다</p>
+        <h2>🪴 화분관리 · 14종</h2>
+        <p class="panel-sub">12월 겨울 기준 · 물 준 날을 체크하면 계절에 맞는 다음 물줄 날을 계산합니다 · 앰버 테두리 = 지금 휴면기</p>
       </div>
       <div class="badge-wrap"><span class="pill-snap">사진 누르면 관리법 · 물주기 체크</span></div>
     </div>
@@ -2490,20 +2500,39 @@
     return src.replace(/^plants\//, 'plants/thumbs/');
   }
 
+  /* 휴면기 판별: ① 이번 달 급수 규칙이 단수(null)이거나 ② 계절상 그 유형의 휴면기
+     (하형=겨울, 동형·춘추형=여름)일 때. 카드 라벨(예: '하형 · 겨울 휴면')과 어김없이 맞춘다. */
+  function isDormantNow(p, month) {
+    const rule = PLANT_WATER[p.no];
+    if (rule && !rule.months[month - 1]) return true;
+    const winter = month === 12 || month <= 2;
+    const summer = month >= 6 && month <= 8;
+    if (winter) return p.type === 'summer';
+    if (summer) return p.type === 'winter' || p.type === 'spring';
+    return false;
+  }
+
   function renderPlants() {
+    const month = kstNow().m;
     const list = PLANTS.filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; });
     plantGridEl.replaceChildren.apply(plantGridEl, list.map(function (p) {
-      return el('article', { class: 'plant', 'data-no': String(p.no) },
+      const dormant = isDormantNow(p, month);
+      return el('article', {
+        class: 'plant' + (dormant ? ' dormant' : ''),
+        'data-no': String(p.no),
+        'data-dormant': dormant ? 'true' : null
+      },
         el('button', {
           type: 'button', class: 'plant-open',
           onclick: function () { openSheet(p); },
-          'aria-label': p.no + '. ' + p.name + ' 관리법 보기'
+          'aria-label': p.no + '. ' + p.name + ' 관리법 보기' + (dormant ? ' · 지금 휴면기' : '')
         },
           el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async' }),
           el('div', { class: 'plant-meta' },
             el('div', { class: 'plant-name' }, p.no + '. ' + p.name),
             el('span', { class: 'plant-type ' + p.type }, p.typeLabel),
-            p.mix ? el('span', { class: 'plant-mix' }, '합식') : null
+            p.mix ? el('span', { class: 'plant-mix' }, '합식') : null,
+            dormant ? el('span', { class: 'plant-dorm', title: seasonOf(month) + ' 휴면기 · 물 거의 끊김' }, '휴면') : null
           )
         ),
         waterBlock(p.no, false)
@@ -2645,6 +2674,17 @@
     });
   }
 
+  /* 예약일 표시: 작은 캠핑 텐트 아이콘(다크 모드·모바일 칸 크기에 맞춤) */
+  const TENT = '\uD83C\uDFD5\uFE0F';
+
+  function tentMark() {
+    const i = document.createElement('i');
+    i.className = 'cal-mark res';
+    i.setAttribute('aria-hidden', 'true');
+    i.textContent = TENT;
+    return i;
+  }
+
   function dowOf(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if (!m) return '';
@@ -2678,7 +2718,9 @@
       if (iso === todayISO) classes.push('today');
       if (calendar.sel === iso) classes.push('sel');
       const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' },
-        evs.slice(0, 3).map(function (ev) { return el('i', { class: 'cal-dot ' + ev.type }); }));
+        evs.slice(0, 3).map(function (ev) {
+          return ev.type === 'res' ? tentMark() : el('i', { class: 'cal-dot ' + ev.type });
+        }));
       cells.push(el('button', {
         type: 'button',
         class: classes.join(' '),
