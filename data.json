@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T16:45:00+09:00",
+  "updatedAt": "2026-12-06T16:52:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -354,9 +354,6 @@
       "role": "일상 비서",
       "accent": "#8b7bff",
       "status": "가동 중",
-      "plan": "Free plan",
-      "credit": "앱에서 확인",
-      "creditNote": "피클 앱 설정에서 확인",
       "tasks": [
         {
           "id": "pickle-t1",

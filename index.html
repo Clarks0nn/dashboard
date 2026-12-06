@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080f">
-<meta name="description" content="피클(조조)의 현재 작업 상태와 플랜·크레딧, 평택 날씨와 진위천캠핑장 예약 정보를 한눈에 보는 대시보드">
+<meta name="description" content="피클(조조)의 현재 작업 상태와 평택 날씨, 진위천캠핑장 예약 정보를 한눈에 보는 대시보드">
 <title>Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -203,29 +203,8 @@
   .card:nth-child(4){animation-delay:.18s}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-  /* AI 카드가 하나뿐일 때: 한 열로 좁게 남거나 오른쪽이 비지 않도록 두 단으로 나눠 배치 */
+  /* AI 카드가 하나뿐일 때: 오른쪽 칸을 가득 채우고 한 열로 놓임 */
   .grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
-  @media (min-width:880px){
-    .grid[data-count="1"] > .card{
-      display:grid;
-      grid-template-columns:minmax(0,.92fr) minmax(0,1.5fr);
-      grid-template-rows:auto auto 1fr auto;
-      grid-template-areas:
-        "head  thead"
-        "stats tasks"
-        ".     tasks"
-        "add   tasks";
-      column-gap:clamp(20px,2.6vw,34px);
-      align-items:start;
-      padding:22px 24px 20px;
-    }
-    .grid[data-count="1"] > .card > .card-top{grid-area:head}
-    .grid[data-count="1"] > .card > .stats{grid-area:stats;margin:16px 0 0}
-    .grid[data-count="1"] > .card > .tasks-head{grid-area:thead;margin:0 0 8px;align-self:end}
-    .grid[data-count="1"] > .card > .tasks{grid-area:tasks}
-    .grid[data-count="1"] > .card > .add-toggle{grid-area:add;align-self:end}
-    .grid[data-count="1"] > .card > .add-form{grid-area:add}
-  }
 
   .card-top{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}
   .mono{
@@ -280,35 +259,21 @@
     font-size:8px;color:var(--tone);opacity:.7;pointer-events:none;
   }
 
-  /* stats */
-  .stats{
-    display:grid;grid-template-columns:1.35fr 1fr;gap:8px;
-    margin:16px 0 4px;
-    background:rgba(0,0,0,.18);
-    border:1px solid var(--line-soft);
-    border-radius:15px;padding:12px 13px;
+  /* card summary line */
+  .card-sum{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;gap:7px;
+    margin:16px 0 0;padding:10px 11px;
+    background:rgba(0,0,0,.18);border:1px solid var(--line-soft);border-radius:13px;
+    font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
   }
-  .stat{min-width:0}
-  .stat + .stat{border-left:1px solid var(--line-soft);padding-left:12px}
-  .stat-label{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
-  .credit-input,.plan-input,.note-input{
-    appearance:none;border:0;background:transparent;width:100%;
-    font:inherit;color:var(--text);padding:1px 0;margin:0;
-    border-radius:6px;
-    text-overflow:ellipsis;
-  }
-  .credit-input{
-    font-size:21px;font-weight:750;letter-spacing:-.02em;
-    font-variant-numeric:tabular-nums;
-    margin-top:2px;
-  }
-  .credit-input::placeholder{color:var(--dim);font-weight:600}
-  .plan-input{font-size:14px;font-weight:650;margin-top:3px;color:#dfe4f0}
-  .plan-input::placeholder{color:var(--dim);font-weight:500}
-  .note-input{font-size:11.5px;color:var(--dim);margin-top:1px}
-  .note-input::placeholder{color:rgba(107,116,136,.75)}
-  .credit-input:hover,.plan-input:hover,.note-input:hover{background:rgba(255,255,255,.04)}
-  .credit-input:focus,.plan-input:focus,.note-input:focus{outline:none;background:rgba(139,123,255,.10);box-shadow:0 0 0 1px rgba(139,123,255,.4)}
+  .card-sum-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .card-sum b{font-weight:750;color:var(--text)}
+  .card-sum b.done{color:var(--done)}
+  .card-sum .sep{color:var(--dim)}
+  .card-sum-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+  .card-sum-bar span{display:block;height:100%;border-radius:999px;background:var(--done);transition:width .3s ease}
+  .card-sum-bar span[data-empty="1"]{background:rgba(255,255,255,.14)}
 
   /* tasks */
   .tasks-head{
@@ -320,10 +285,6 @@
     color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums;
     margin-left:4px;font-size:11px;
   }
-  .mini-counts{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .mini-counts b{font-weight:700;color:#b9c1d3}
-  .mini-counts b.done{color:var(--done)}
-
   .tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
   .task{
     display:grid;
@@ -797,7 +758,6 @@
     .tabbar{margin:11px 0 13px}
     .source{display:none}
     .card{padding:15px 14px 13px;border-radius:19px}
-    .stats{grid-template-columns:1.25fr 1fr;padding:10px 11px;margin:12px 0 0}
     .task-del{opacity:.55}
     .task{padding:8px 2px 8px 0}
     .task-detail{font-size:11px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -1097,7 +1057,7 @@
   </div>
 
   <footer class="foot">
-    <p>연락처·주소·예약번호 같은 개인정보 없이, 작업 상태와 크레딧만 표시합니다.<br>크레딧·작업 수정은 이 브라우저에만 저장됩니다.</p>
+    <p>연락처·주소·예약번호 같은 개인정보 없이, 피클의 작업 상태만 표시합니다.<br>작업 수정은 이 브라우저에만 저장됩니다.</p>
     <span class="source" id="source" title="데이터 출처">데이터: 불러오는 중</span>
     <button class="link" id="downloadBtn" type="button">현재 상태를 data.json으로 내려받기</button>
   </footer>
@@ -1134,7 +1094,7 @@
   /* data.json을 못 읽어도 화면이 뜨도록 하는 기본값 (data.json과 같은 내용) */
   const DEFAULT_DATA = {
     schemaVersion: 2,
-    updatedAt: '2026-12-06T14:30:00+09:00',
+    updatedAt: '2026-12-06T16:52:00+09:00',
     weather: {
       place: '경기도 평택시',
       placeEn: 'Pyeongtaek-si, Gyeonggi-do, South Korea',
@@ -1229,8 +1189,7 @@
     ais: [
       {
         id: 'pickle', name: 'Pickle', nameKo: '피클', alias: '조조', role: '일상 비서',
-        accent: '#8b7bff', status: '가동 중', plan: 'Free plan',
-        credit: '앱에서 확인', creditNote: '피클 앱 설정에서 확인',
+        accent: '#8b7bff', status: '가동 중',
         tasks: [
           { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림' },
           { id: 'pickle-t2', title: '매일 아침 06:32 일일 브리핑', status: '진행 중', detail: '미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약' },
@@ -1537,9 +1496,6 @@
         role: typeof ai.role === 'string' ? ai.role : '',
         accent: typeof ai.accent === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(ai.accent) ? ai.accent : '#8b7bff',
         status: typeof ai.status === 'string' && ai.status ? ai.status : '수동 관리',
-        plan: typeof ai.plan === 'string' ? ai.plan : '',
-        credit: typeof ai.credit === 'string' ? ai.credit : '미입력',
-        creditNote: typeof ai.creditNote === 'string' ? ai.creditNote : '',
         tasks: Array.isArray(ai.tasks) ? ai.tasks.map(normalizeTask).filter(function (t) { return t.title.trim() !== ''; }) : []
       });
     }
@@ -1569,9 +1525,6 @@
       const target = byId.get(savedAi.id);
       if (!target || !savedAi) continue;
       if (typeof savedAi.status === 'string') target.status = savedAi.status;
-      if (typeof savedAi.plan === 'string') target.plan = savedAi.plan;
-      if (typeof savedAi.credit === 'string') target.credit = savedAi.credit;
-      if (typeof savedAi.creditNote === 'string') target.creditNote = savedAi.creditNote;
       if (Array.isArray(savedAi.tasks)) target.tasks = savedAi.tasks.map(normalizeTask);
     }
   }
@@ -1966,7 +1919,6 @@
       return state.filter === '전체' || t.status === state.filter;
     });
     const done = ai.tasks.filter(function (t) { return t.status === '완료'; }).length;
-    const progress = ai.tasks.length - done;
 
     const card = el('section', { class: 'card', 'aria-label': ai.name + ' 현황' });
     card.style.setProperty('--accent', ai.accent);
@@ -1999,47 +1951,24 @@
       statusWrap
     );
 
-    /* credit + plan */
-    const credit = el('input', {
-      class: 'credit-input', type: 'text', value: ai.credit,
-      placeholder: '미입력', 'aria-label': ai.name + ' 잔여 크레딧',
-      title: '눌러서 잔여 크레딧 수정',
-      autocomplete: 'off', spellcheck: 'false',
-      oninput: function (e) { ai.credit = e.target.value; save(); },
-      onfocus: function (e) { if (e.target.value === '미입력') requestAnimationFrame(function () { e.target.select(); }); }
-    });
-    const note = el('input', {
-      class: 'note-input', type: 'text', value: ai.creditNote,
-      placeholder: '메모 (선택)', 'aria-label': ai.name + ' 크레딧 메모',
-      title: '크레딧 메모 (선택)',
-      autocomplete: 'off', spellcheck: 'false',
-      oninput: function (e) { ai.creditNote = e.target.value; save(); }
-    });
-    const plan = el('input', {
-      class: 'plan-input', type: 'text', value: ai.plan,
-      placeholder: '미지정', 'aria-label': ai.name + ' 플랜',
-      title: '눌러서 플랜 수정',
-      autocomplete: 'off', spellcheck: 'false',
-      oninput: function (e) { ai.plan = e.target.value; save(); }
-    });
-
-    const stats = el('div', { class: 'stats' },
-      el('div', { class: 'stat' },
-        el('div', { class: 'stat-label' }, '잔여 크레딧'),
-        credit,
-        note
+    /* 작업 진행률 */
+    const total = ai.tasks.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const sum = el('div', { class: 'card-sum' },
+      el('div', { class: 'card-sum-top' },
+        '작업 진행률',
+        el('b', null, total ? pct + '%' : '—'),
+        el('span', { class: 'sep' }, '·'),
+        '완료 ', el('b', { class: 'done' }, String(done)), ' / ', String(total)
       ),
-      el('div', { class: 'stat' },
-        el('div', { class: 'stat-label' }, '플랜'),
-        plan
+      el('div', { class: 'card-sum-bar', role: 'presentation' },
+        el('span', { style: 'width:' + pct + '%', 'data-empty': total ? null : '1' })
       )
     );
 
     /* tasks */
     const head = el('div', { class: 'tasks-head' },
-      el('h3', null, '작업', el('span', { class: 'count' }, String(ai.tasks.length))),
-      el('span', { class: 'mini-counts' },
-        '진행 중 ', el('b', null, String(progress)), ' · 완료 ', el('b', { class: 'done' }, String(done)))
+      el('h3', null, '작업', el('span', { class: 'count' }, String(ai.tasks.length)))
     );
 
     const list = el('ul', { class: 'tasks' });
@@ -2068,7 +1997,7 @@
     addForm.hidden = !state.openAdd.has(ai.id);
     if (state.openAdd.has(ai.id)) addToggle.hidden = true;
 
-    card.append(header, stats, renderTaskChips(), head, list, addToggle, addForm);
+    card.append(header, sum, renderTaskChips(), head, list, addToggle, addForm);
     return card;
   }
 
