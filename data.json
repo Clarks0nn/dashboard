@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T16:52:00+09:00",
+  "updatedAt": "2026-12-06T17:35:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -381,5 +381,95 @@
         }
       ]
     }
-  ]
+  ],
+  "plants": {
+    "updatedAt": "2026-12-06T17:35:00+09:00",
+    "note": "대표 사진 출처. 실제 수형은 plants-guide 미니앱과 같습니다.",
+    "items": [
+      {
+        "no": 1,
+        "name": "아라비쿰 DHA",
+        "img": "plants/01-arabicum-dha.jpg",
+        "src": "iNaturalist @ronyristow (CC BY 4.0)"
+      },
+      {
+        "no": 2,
+        "name": "미니오베사",
+        "img": "plants/02-euphorbia-obesa-mini.jpg",
+        "src": "iNaturalist @sardinemachine (CC0)"
+      },
+      {
+        "no": 3,
+        "name": "미니아라비쿰",
+        "img": "plants/03-arabicum-mini.jpg",
+        "src": "iNaturalist @conboy (CC BY 4.0)"
+      },
+      {
+        "no": 4,
+        "name": "알부카 스피랄리스",
+        "img": "plants/04-albuca-spiralis.jpg",
+        "src": "iNaturalist photo 44500748"
+      },
+      {
+        "no": 5,
+        "name": "페라고늄 아펜디쿨라텀",
+        "img": "plants/05-pelargonium-appendiculatum.jpg",
+        "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)"
+      },
+      {
+        "no": 6,
+        "name": "틸레코돈 부흐홀지아누스",
+        "img": "plants/06-tylecodon-buchholzianus.jpg",
+        "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)"
+      },
+      {
+        "no": 7,
+        "name": "바이네시",
+        "img": "plants/07-cyphostemma-bainesii.jpg",
+        "src": "iNaturalist @anibotani (CC BY-SA 4.0)"
+      },
+      {
+        "no": 8,
+        "name": "세로페기아 시모네+기키이",
+        "img": "plants/08-ceropegia-simoneae-gikyi.jpg",
+        "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)"
+      },
+      {
+        "no": 9,
+        "name": "하월시아 옵투샤",
+        "img": "plants/09-haworthia-obtusa.jpg",
+        "src": "Wikimedia Commons (Tariskal, CC0)"
+      },
+      {
+        "no": 10,
+        "name": "미니부르게리",
+        "img": "plants/10-conophytum-burgeri.jpg",
+        "src": "Wikimedia Commons (Fauzhaid, CC0)"
+      },
+      {
+        "no": 11,
+        "name": "불바인 하월소이데스",
+        "img": "plants/11-bulbine-haworthioides.jpg",
+        "src": "iNaturalist photo 16010330"
+      },
+      {
+        "no": 12,
+        "name": "구갑룡",
+        "img": "plants/12-dioscorea-elephantipes.jpg",
+        "src": "iNaturalist @omar_cervantes (CC BY 4.0)"
+      },
+      {
+        "no": 13,
+        "name": "흑룡각",
+        "img": "plants/13-orbea-melanantha.jpg",
+        "src": "iNaturalist @mrpopp (CC BY 4.0)"
+      },
+      {
+        "no": 14,
+        "name": "화이트라코비",
+        "img": "plants/14-mammillaria-white-racovi.jpg",
+        "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)"
+      }
+    ]
+  }
 }
