@@ -124,7 +124,7 @@ AI 카드 아래에 시장 카드와 뉴스 목록이 있습니다. **실시간�
       "status": "가동 중",
       "plan": "Free plan",
       "credit": "앱에서 확인",
-      "creditNote": "Free plan · 잔여 크레딧은 피클 앱 설정에서 확인",
+      "creditNote": "피클 앱 설정에서 확인",
       "tasks": [
         {
           "id": "pickle-t1",
