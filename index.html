@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080f">
-<meta name="description" content="피클(조조)의 현재 작업 상태와 평택 날씨, 진위천캠핑장 예약 정보를 한눈에 보는 대시보드">
+<meta name="description" content="피클(조조)의 작업 상태, 평택 날씨, 캠핑장 예약내역, 달력·할 일 메모, 증시·뉴스, 식물 14종 관리표를 한눈에 보는 대시보드">
 <title>Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -66,35 +66,15 @@
   /* header */
   .top{
     display:flex;
-    align-items:flex-end;
-    justify-content:space-between;
-    gap:20px;
+    align-items:center;
+    justify-content:flex-end;
+    gap:16px;
     flex-wrap:wrap;
-    padding-bottom:22px;
+    padding-bottom:16px;
     border-bottom:1px solid var(--line-soft);
   }
-  .brand{display:flex;align-items:center;gap:14px;min-width:0}
-  .mark{
-    flex:0 0 auto;
-    width:46px;height:46px;
-    border-radius:15px;
-    display:grid;place-content:center;gap:3px;
-    background:linear-gradient(160deg,rgba(139,123,255,.95),rgba(58,201,192,.75));
-    box-shadow:0 10px 30px -12px rgba(139,123,255,.9),inset 0 1px 0 rgba(255,255,255,.4);
-  }
-  .mark span{display:block;height:3px;border-radius:3px;background:#0a0b14}
-  .mark span:nth-child(1){width:20px;opacity:.95}
-  .mark span:nth-child(2){width:14px;opacity:.7}
-  .mark span:nth-child(3){width:8px;opacity:.45}
-  h1{
-    margin:0;
-    font-size:clamp(20px,2.5vw,25px);
-    line-height:1.2;
-    letter-spacing:-.02em;
-    font-weight:750;
-  }
-  .sub{margin:3px 0 0;color:var(--muted);font-size:13px;letter-spacing:-.01em}
-  .meta{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .meta{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;width:100%}
   .updated{
     display:flex;align-items:center;gap:6px;flex-wrap:wrap;
     color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;
@@ -525,60 +505,6 @@
   }
   .camp-privacy{margin:10px 0 0;font-size:10.5px;color:var(--dim);position:relative;z-index:1}
 
-  /* current location + map */
-  .loc-panel{margin-top:clamp(16px,2.2vw,22px)}
-  .loc-map{
-    position:relative;z-index:1;margin-top:14px;
-    height:clamp(190px,30vw,252px);border-radius:16px;overflow:hidden;
-    border:1px solid var(--line-soft);background:
-      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
-      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
-      #0b0e15;
-  }
-  .loc-tiles{position:absolute;inset:0}
-  .loc-tiles img{
-    position:absolute;width:256px;height:256px;pointer-events:none;-webkit-user-select:none;user-select:none;
-    opacity:0;transition:opacity .35s ease;
-    /* OSM 기본 타일을 반전시켜 다크 테마에 맞춤 */
-    filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55);
-  }
-  .loc-tiles img.on{opacity:1}
-  .loc-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(58% 58% at 50% 52%,transparent,rgba(7,8,15,.55) 100%)}
-  .loc-pin{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);z-index:2}
-  .loc-pin i{
-    position:absolute;inset:0;border-radius:50%;background:#3ac9c0;border:2px solid #06251a;
-    box-shadow:0 0 0 4px rgba(58,201,192,.28),0 6px 16px rgba(0,0,0,.75);
-  }
-  .loc-pin b{
-    position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(58,201,192,.55);
-    animation:locpulse 2.8s ease-out infinite;
-  }
-  @keyframes locpulse{0%{transform:scale(.65);opacity:.85}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
-  .loc-attr{
-    position:absolute;right:6px;bottom:5px;z-index:2;
-    font-size:9px;color:rgba(255,255,255,.62);background:rgba(6,8,14,.6);
-    padding:2px 6px;border-radius:6px;line-height:1.5;
-  }
-  .loc-attr a{color:inherit;text-decoration:underline;text-underline-offset:1px}
-  .loc-body{position:relative;z-index:1;margin-top:12px}
-  .loc-facts{display:flex;flex-wrap:wrap;gap:7px 20px;margin:0;font-size:12px}
-  .loc-facts div{display:flex;align-items:baseline;gap:7px;min-width:0}
-  .loc-facts dt{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
-  .loc-facts dd{margin:0;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
-  .loc-note{margin:9px 0 0;font-size:11px;line-height:1.5;color:var(--dim);word-break:keep-all;overflow-wrap:break-word}
-  .loc-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
-  .loc-links a{
-    display:inline-flex;align-items:center;gap:4px;
-    font-size:11.5px;font-weight:650;padding:6px 11px;border-radius:9px;
-    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
-    text-decoration:none;transition:all .15s ease;white-space:nowrap;
-  }
-  .loc-links a:hover{color:var(--text);border-color:rgba(58,201,192,.45);background:rgba(58,201,192,.08)}
-  .loc-links a.primary{color:#06251a;background:linear-gradient(160deg,#8ee9c0,#3ac9c0);border-color:transparent}
-  .loc-links a.primary:hover{background:linear-gradient(160deg,#a5f0cf,#45d8cf)}
-  .pill-live.loc{color:#8fe8e2;background:rgba(58,201,192,.12);border-color:rgba(58,201,192,.3)}
-  .pill-live.loc .pulse-dot{background:#3ac9c0;box-shadow:0 0 0 3px rgba(58,201,192,.18)}
-
   /* ---------- panels: market / news / plants ---------- */
   .panel{
     position:relative;
@@ -660,11 +586,12 @@
   .plant-chip.on{background:rgba(139,123,255,.16);border-color:rgba(139,123,255,.42);color:#d9d2ff}
   .plant-grid{
     position:relative;z-index:1;
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:12px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:12px;
   }
   .plant{
-    appearance:none;border:1px solid var(--line-soft);background:rgba(0,0,0,.22);padding:0;cursor:pointer;
+    border:1px solid var(--line-soft);background:rgba(0,0,0,.22);padding:0;
     border-radius:13px;overflow:hidden;text-align:left;color:inherit;font:inherit;min-width:0;
+    display:flex;flex-direction:column;
     transition:transform .14s ease,border-color .14s ease,background .14s ease;
   }
   .plant:hover{transform:translateY(-2px);border-color:rgba(139,123,255,.4);background:rgba(139,123,255,.06)}
@@ -746,12 +673,8 @@
 
   @media (max-width:620px){
     body{font-size:14px}
-    .top{align-items:flex-start;gap:12px;padding-bottom:15px}
-    .brand{gap:11px}
-    .mark{width:40px;height:40px;border-radius:13px}
-    h1{font-size:19px}
-    .sub{font-size:11.5px;line-height:1.4}
-    .meta{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+    .top{gap:10px;padding-bottom:13px}
+    .meta{flex-wrap:wrap;gap:8px 10px}
     .updated{font-size:11.5px;gap:5px}
     .updated-label{display:none}
     .btn{padding:6px 11px;font-size:12px}
@@ -775,7 +698,7 @@
     .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
     .mk{padding:9px 10px}
     .mk-v{font-size:17px}
-    .plant-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .plant-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .plant-meta{padding:6px 7px 8px}
     .plant-name{font-size:11px}
   }
@@ -828,12 +751,7 @@
   @media (max-width:620px){ .home-grid .grid[data-count="1"] > .card{padding:17px 15px 15px} }
 
   /* merged weather + location hero */
-  .hero-split{
-    position:relative;z-index:1;display:grid;
-    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
-    gap:clamp(14px,2.2vw,24px);margin-top:12px;align-items:start;
-  }
-  @media (max-width:780px){ .hero-split{grid-template-columns:1fr;gap:13px} }
+  .hero-split{position:relative;z-index:1;margin-top:12px}
   .wx-col{min-width:0}
   .wx-now{display:flex;align-items:center;gap:12px;margin:0}
   .wx-now .wx-icon{font-size:34px}
@@ -856,23 +774,10 @@
   .hero-attrib a:hover{color:var(--muted)}
   .hero-attrib .sep{opacity:.45}
 
-  .loc-col{min-width:0;border-left:1px solid var(--line-soft);padding-left:clamp(12px,1.8vw,20px)}
-  @media (max-width:780px){ .loc-col{border-left:0;padding-left:0;border-top:1px solid var(--line-soft);padding-top:12px} }
-  .loc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .loc-place{font-size:14.5px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .loc-place .ko{font-size:11.5px;font-weight:600;color:var(--muted)}
-  .loc-meta{margin:2px 0 0;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
-  #locMap{height:clamp(126px,14vw,150px);margin-top:9px}
-  .loc-col .loc-links{margin-top:9px;gap:5px}
-  .loc-col .loc-links a{font-size:11px;padding:5px 9px;border-radius:8px}
-  .loc-col .loc-note{margin-top:6px;font-size:10.5px}
   @media (max-width:620px){
-    #locMap{height:112px}
     .res{padding:9px 10px}
     .watch{padding:9px 10px}
     .res-wx{margin-top:5px;padding-top:5px}
-    .hero-split{gap:11px}
-    .loc-col{padding-top:10px}
     .wx-v{font-size:11.5px;letter-spacing:-.015em}
     .wx-metric{padding:7px 8px}
   }
@@ -909,61 +814,161 @@
   .mk-v.usd{font-size:17.5px;letter-spacing:-.04em}
   .mk-v.usd small{font-size:9.5px;font-weight:750;letter-spacing:.02em;margin-left:3px}
 
-  /* ---------- portfolio (내 보유 자산) ---------- */
-  .pf-sum{
-    position:relative;z-index:1;margin-top:14px;
-    background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:16px;
-    padding:14px 16px 13px;min-width:0;
+  /* ---------- home: calendar & todo ---------- */
+  .home-tools{
+    display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+    gap:clamp(14px,2vw,20px);align-items:start;
   }
-  .pf-sum-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
-  .pf-sum-main{min-width:0}
-  .pf-sum-label{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
-  .pf-sum-val{font-size:clamp(24px,5.2vw,31px);font-weight:850;letter-spacing:-.035em;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .pf-sum-val small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:-.01em;margin-left:2px}
-  .pf-sum-pl{text-align:right;min-width:0}
-  .pf-sum-pl .pf-k{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--dim)}
-  .pf-sum-pl-val{margin-top:3px;font-size:clamp(17px,3.4vw,20px);font-weight:800;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .pf-sum-pl-val em{font-style:normal;font-size:12.5px;font-weight:800;margin-left:5px;letter-spacing:-.01em}
-  .pf-d[data-dir="up"]{color:#ff8f9b}
-  .pf-d[data-dir="down"]{color:#8bbcff}
-  .pf-d[data-dir="flat"]{color:var(--muted)}
-  .pf-facts{
-    display:flex;flex-wrap:wrap;gap:5px 16px;margin:11px 0 0;padding-top:10px;
-    border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--muted);
+  @media (max-width:980px){ .home-tools{grid-template-columns:1fr} }
+
+  .cal-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .cal-title{font-size:14.5px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+  .cal-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .cal-btn{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    font:inherit;font-size:13px;font-weight:700;height:28px;min-width:28px;padding:0 8px;border-radius:9px;
+    cursor:pointer;display:inline-grid;place-content:center;line-height:1;
   }
-  .pf-facts div{display:flex;align-items:baseline;gap:6px;min-width:0}
-  .pf-facts dt{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--dim);white-space:nowrap}
-  .pf-facts dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.01em;word-break:keep-all}
-  .pf-grid{
-    position:relative;z-index:1;
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px;
+  .cal-btn:hover{color:var(--text);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
+  .cal-btn.today-btn{font-size:11px;letter-spacing:-.01em;padding:0 9px}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:13px;position:relative;z-index:1}
+  .cal-dow span{text-align:center;font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--dim)}
+  .cal-dow span.sun{color:#ff9aa4}
+  .cal-dow span.sat{color:#9fc3ff}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px;position:relative;z-index:1}
+  .cal-day{
+    position:relative;appearance:none;font:inherit;color:var(--text);cursor:pointer;min-width:0;
+    background:rgba(255,255,255,.028);border:1px solid transparent;border-radius:10px;
+    min-height:44px;padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-variant-numeric:tabular-nums;transition:background .14s ease,border-color .14s ease;
   }
-  @media (max-width:760px){ .pf-grid{grid-template-columns:minmax(0,1fr)} }
-  .pf-hold{
-    background:rgba(0,0,0,.22);border:1px solid var(--line-soft);border-radius:15px;
-    padding:13px 14px 12px;min-width:0;
+  .cal-day.blank{background:transparent;border-color:transparent;cursor:default;pointer-events:none}
+  .cal-day:hover{background:rgba(255,255,255,.075)}
+  .cal-day .d{font-size:12px;font-weight:700;line-height:1.15}
+  .cal-day.sun .d{color:#ffb0b8}
+  .cal-day.sat .d{color:#a9c9ff}
+  .cal-day.today{
+    border-color:rgba(139,123,255,.75);
+    background:linear-gradient(165deg,rgba(139,123,255,.34),rgba(139,123,255,.12));
+    box-shadow:0 6px 18px -12px rgba(139,123,255,.95);
   }
-  .pf-hold-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-  .pf-hold-name{font-size:13px;font-weight:750;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;overflow-wrap:break-word;min-width:0;margin:0}
-  .pf-kind{
-    flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;
-    color:#9fc3ff;background:rgba(99,179,255,.13);border:1px solid rgba(99,179,255,.24);line-height:15px;
+  .cal-day.today .d{color:#fff;font-weight:850}
+  .cal-day.sel{outline:2px solid rgba(139,123,255,.55);outline-offset:1px}
+  .cal-dots{display:flex;align-items:center;justify-content:center;gap:2px;height:5px}
+  .cal-dot{width:4px;height:4px;border-radius:50%;flex:0 0 auto;display:block;padding:0;border:0;min-width:0}
+  .cal-dot.res{background:#3ddc97}
+  .cal-dot.watch{background:#ffc862}
+  .cal-dot.closed{background:#8b94a8}
+  .cal-legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:11px;position:relative;z-index:1;font-size:10px;color:var(--dim)}
+  .cal-legend span{display:inline-flex;align-items:center;gap:4px}
+  .cal-legend .cal-dot{width:5px;height:5px}
+  .cal-note{
+    position:relative;z-index:1;margin:9px 0 0;padding:8px 10px;border-radius:11px;
+    background:rgba(0,0,0,.24);border:1px solid var(--line-soft);min-height:34px;
+    font-size:11.5px;line-height:1.55;color:var(--muted);word-break:keep-all;overflow-wrap:break-word;
   }
-  .pf-kind.cash{color:#8ee9c0;background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.24)}
-  .pf-hold-val{margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .pf-hold-pl{margin-top:2px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .pf-hold-pl em{font-style:normal;margin-left:5px;font-size:11.5px}
-  .pf-rows{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;
-    margin:11px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);
+  .cal-note b{color:var(--text);font-weight:750}
+  .cal-note .t{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:5px;vertical-align:1px}
+  .cal-note .t.res{color:#8ee9c0;background:rgba(61,220,151,.13)}
+  .cal-note .t.watch{color:#ffd98a;background:rgba(255,196,61,.13)}
+  .cal-note .t.closed{color:var(--muted);background:rgba(255,255,255,.07)}
+  .cal-hint{display:block;margin-top:2px;font-size:10.5px;color:var(--dim)}
+
+  .todo-add{position:relative;z-index:1;display:flex;gap:6px;margin-top:13px}
+  .todo-add input{
+    flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);
+    color:var(--text);font:inherit;font-size:13px;padding:9px 11px;border-radius:11px;
   }
-  .pf-rows>div{min-width:0}
-  .pf-rows dt{font-size:9.5px;font-weight:750;letter-spacing:.02em;color:var(--dim);white-space:nowrap}
-  .pf-rows dd{
-    margin:1px 0 0;font-size:11.8px;font-weight:700;color:var(--text);
-    font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;
+  .todo-add input::placeholder{color:var(--dim)}
+  .todo-add input:focus{outline:none;border-color:rgba(139,123,255,.55);background:rgba(139,123,255,.06)}
+  .todo-add button{
+    flex:0 0 auto;appearance:none;border:0;border-radius:11px;cursor:pointer;
+    background:linear-gradient(160deg,#9a8bff,#7a6bf0);color:#fff;font:inherit;font-size:12.5px;font-weight:750;
+    padding:9px 13px;
   }
-  @media (max-width:380px){ .pf-sum{padding:12px 13px} .pf-hold{padding:12px} }
+  .todo-head{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:13px}
+  .todo-head h3{margin:0;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+  .todo-count{margin-left:auto;font-size:10px;font-weight:750;color:var(--dim);font-variant-numeric:tabular-nums}
+  .todo-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;position:relative;z-index:1}
+  .todo-list:empty{display:none}
+  .todo-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .todo-list .todo-item:first-child{border-top:0;padding-top:4px}
+  .todo-check{
+    flex:0 0 auto;width:19px;height:19px;margin-top:1px;appearance:none;cursor:pointer;
+    border:1.5px solid rgba(255,255,255,.28);border-radius:6px;background:transparent;
+    display:grid;place-content:center;color:transparent;font-size:11px;line-height:1;font-family:inherit;padding:0;
+  }
+  .todo-check:hover{border-color:var(--live)}
+  .todo-item.done .todo-check{background:rgba(61,220,151,.9);border-color:rgba(61,220,151,.9);color:#05231a}
+  .todo-text{flex:1;min-width:0;font-size:13px;line-height:1.5;word-break:break-word;letter-spacing:-.01em}
+  .todo-item.done .todo-text{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(154,163,183,.5)}
+  .todo-del{
+    flex:0 0 auto;appearance:none;border:0;background:none;color:var(--dim);cursor:pointer;
+    font:inherit;font-size:12px;line-height:1;padding:4px 3px;border-radius:6px;opacity:.75;
+  }
+  .todo-del:hover{color:#ff9aa4;background:rgba(255,107,122,.12);opacity:1}
+  .todo-empty{margin:12px 0 0;font-size:11.5px;color:var(--dim);position:relative;z-index:1;list-style:none}
+  .memo-wrap{position:relative;z-index:1;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .memo-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .memo-wrap h3{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+  .memo-wrap textarea{
+    display:block;width:100%;min-height:78px;resize:vertical;appearance:none;
+    background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;
+    color:var(--text);font:inherit;font-size:12.5px;line-height:1.6;padding:9px 11px;
+  }
+  .memo-wrap textarea::placeholder{color:var(--dim)}
+  .memo-wrap textarea:focus{outline:none;border-color:rgba(255,196,61,.45);background:rgba(255,196,61,.05)}
+  .memo-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;font-size:10px;color:var(--dim)}
+  .memo-foot .saved{color:#8ee9c0}
+
+  /* ---------- plant watering ---------- */
+  .plant-open{appearance:none;border:0;background:none;padding:0;margin:0;display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+  .pw{position:relative;z-index:1;padding:6px 8px 8px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:5px}
+  .pw-status{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+  .pw-status span{overflow:hidden;text-overflow:ellipsis}
+  .pw-status[data-state="today"]{color:#8ee9c0}
+  .pw-status[data-state="stale"]{color:#ffc97a}
+  .pw-acts{display:flex;align-items:center;gap:4px}
+  .pw-today{
+    flex:1;min-width:0;appearance:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:750;
+    padding:5px 4px;border-radius:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    border:1px solid rgba(99,179,255,.32);background:rgba(99,179,255,.12);color:#cfe4ff;
+  }
+  .pw-today:hover{background:rgba(99,179,255,.2);border-color:rgba(99,179,255,.5)}
+  .pw-today.on{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.14);color:#9ff0cd}
+  .pw-cal{
+    position:relative;flex:0 0 auto;width:28px;height:27px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    display:grid;place-content:center;overflow:hidden;font-size:12px;line-height:1;
+  }
+  .pw-cal:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+  .pw-cal input{
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;
+    cursor:pointer;background:transparent;appearance:none;font-size:16px;
+  }
+  .pw-cal input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .pw-clr{
+    flex:0 0 auto;appearance:none;border:0;background:none;color:var(--dim);cursor:pointer;
+    font:inherit;font-size:12px;line-height:1;padding:4px;border-radius:6px;
+  }
+  .pw-clr:hover{color:#ff9aa4;background:rgba(255,107,122,.12)}
+  .pw-clr[hidden]{display:none}
+  .pw-next{font-size:9.5px;font-weight:750;color:#a9c9ff;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .pw-next b{color:#cfe0ff;font-weight:850}
+  .pw-next.due{color:#ffc97a}
+  .pw-next.due b{color:#ffd9a3}
+  .pw-next.rest{color:var(--muted)}
+  .pw-next.rest b{color:var(--text)}
+  .pw-next.muted{color:var(--dim);font-weight:600}
+  .pw-reason{display:none;margin-top:2px;font-size:11px;line-height:1.5;color:var(--muted);white-space:normal;word-break:keep-all;font-weight:500}
+  .pw-wide .pw-next{font-size:12.5px;white-space:normal;line-height:1.5}
+  .pw-wide .pw-reason{display:block}
+  .pw-wide{padding:0;border-top:0;gap:7px}
+  .pw-wide .pw-status{font-size:12px;white-space:normal}
+  .pw-wide .pw-today{font-size:12px;padding:8px 8px}
+  .pw-wide .pw-cal{width:34px;height:33px;font-size:13px}
+  .sheet-water{margin-top:12px;padding:11px 12px;border:1px solid var(--line-soft);background:rgba(99,179,255,.055);border-radius:12px}
+  .sheet-water .pw-k{margin:0 0 7px;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--dim)}
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -972,14 +977,8 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div>
-        <h1>Dashboard</h1>
-        <p class="sub">피클 · 조조의 작업 상태 · 평택 날씨·현재 위치 · 증시·뉴스 · 캠핑 예약</p>
-      </div>
-    </div>
+  <header class="top bare">
+    <h1 class="vh">Dashboard</h1>
     <div class="meta">
       <div class="updated" id="updated"><span class="save-dot" aria-hidden="true"></span><span class="updated-label">마지막 업데이트</span><span id="updatedText">불러오는 중…</span><span class="edited" id="editedBadge" hidden>내 수정</span></div>
       <div class="tools">
@@ -996,10 +995,58 @@
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
-    <section class="panel" id="homeHero" aria-label="평택 날씨와 현재 위치" style="--accent:#63b3ff"></section>
+    <section class="panel" id="homeHero" aria-label="평택 날씨" style="--accent:#63b3ff"></section>
+
+    <div class="home-tools">
+      <section class="panel" id="calendarPanel" aria-label="월간 달력" style="--accent:#8b7bff">
+        <div class="panel-head">
+          <div style="min-width:0">
+            <h2><span class="p-ico" aria-hidden="true">🗓️</span> <span id="calTitle">이번 달</span></h2>
+            <p class="panel-sub">캠핑 예약·빈자리 감시·휴장이 날짜에 표시됩니다</p>
+          </div>
+          <div class="cal-nav">
+            <button class="cal-btn" id="calPrev" type="button" aria-label="이전 달">‹</button>
+            <button class="cal-btn today-btn" id="calToday" type="button">오늘</button>
+            <button class="cal-btn" id="calNext" type="button" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="cal-dow" id="calDow" aria-hidden="true"></div>
+        <div class="cal-grid" id="calGrid" role="group" aria-label="월간 날짜"></div>
+        <div class="cal-legend">
+          <span><i class="cal-dot res" aria-hidden="true"></i>예약</span>
+          <span><i class="cal-dot watch" aria-hidden="true"></i>빈자리 감시</span>
+          <span><i class="cal-dot closed" aria-hidden="true"></i>휴장</span>
+        </div>
+        <p class="cal-note" id="calNote"></p>
+      </section>
+
+      <section class="panel" id="todoPanel" aria-label="할 일 메모" style="--accent:#ffc862">
+        <div class="panel-head">
+          <div style="min-width:0">
+            <h2><span class="p-ico" aria-hidden="true">📝</span> 할 일 메모</h2>
+            <p class="panel-sub">이 브라우저에 자동 저장됩니다</p>
+          </div>
+        </div>
+        <form class="todo-add" id="todoForm" autocomplete="off">
+          <input id="todoInput" type="text" placeholder="할 일을 적고 Enter" aria-label="할 일 입력" maxlength="120">
+          <button type="submit">추가</button>
+        </form>
+        <div class="todo-head">
+          <h3>할 일</h3>
+          <span class="todo-count" id="todoCount"></span>
+          <button class="link" id="todoReset" type="button" hidden>완료 정리</button>
+        </div>
+        <ul class="todo-list" id="todoList" aria-live="polite"></ul>
+        <div class="memo-wrap">
+          <h3>간단 메모</h3>
+          <textarea id="memoInput" rows="4" placeholder="생각나는 대로 적어 두세요. 입력하면 자동 저장됩니다." aria-label="간단 메모"></textarea>
+          <div class="memo-foot"><span>이 브라우저에만 저장</span><span id="memoSaved">자동 저장</span></div>
+        </div>
+      </section>
+    </div>
 
     <div class="home-grid">
-      <section class="glance" id="glance" aria-label="진위천캠핑장 예약 정보"></section>
+      <section class="glance" id="glance" aria-label="캠핑장 예약내역"></section>
       <main class="grid" id="cards"></main>
     </div>
   </div>
@@ -1017,18 +1064,7 @@
     <p class="mk-note" id="marketNote"></p>
   </section>
 
-  <section class="panel" id="portfolio" aria-label="내 보유 자산 포트폴리오" style="--accent:#3ddc97">
-    <div class="panel-head">
-      <div>
-        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 20v-6M12 20V8M17 20v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> 내 보유 자산</h2>
-        <p class="panel-sub" id="pfSub">보유 ETF 포트폴리오</p>
-      </div>
-      <div class="badge-wrap"><span class="pill-snap" id="pfStamp">기준일 불러오는 중</span></div>
-    </div>
-    <div class="pf-sum" id="pfSum"></div>
-    <div class="pf-grid" id="pfGrid"></div>
-    <p class="mk-note" id="pfNote"></p>
-  </section>
+
 
   <section class="panel" id="news" aria-label="주요 뉴스" style="--accent:#ff9f66">
     <div class="panel-head">
@@ -1047,9 +1083,9 @@
     <div class="panel-head">
       <div>
         <h2>🪴 식물 14종 관리표</h2>
-        <p class="panel-sub">12월 겨울 기준 · 동형 6종은 지금 성장기, 하형 7종은 휴면기, 옵투샤는 춘추형</p>
+        <p class="panel-sub">12월 겨울 기준 · 물 준 날을 체크하면 계절에 맞는 다음 물줄 날을 계산합니다</p>
       </div>
-      <div class="badge-wrap"><span class="pill-snap">사진을 누르면 관리법</span></div>
+      <div class="badge-wrap"><span class="pill-snap">사진 누르면 관리법 · 물주기 체크</span></div>
     </div>
     <div class="plant-tools" id="plantChips" role="group" aria-label="식물 유형 필터"></div>
     <div class="plant-grid" id="plantGrid"></div>
@@ -1057,7 +1093,7 @@
   </div>
 
   <footer class="foot">
-    <p>연락처·주소·예약번호 같은 개인정보 없이, 피클의 작업 상태만 표시합니다.<br>작업 수정은 이 브라우저에만 저장됩니다.</p>
+    <p>연락처·주소·예약번호 같은 개인정보 없이, 피클의 작업 상태와 일정만 표시합니다.<br>작업·할 일·메모·물주기 기록은 이 브라우저에만 저장됩니다.</p>
     <span class="source" id="source" title="데이터 출처">데이터: 불러오는 중</span>
     <button class="link" id="downloadBtn" type="button">현재 상태를 data.json으로 내려받기</button>
   </footer>
@@ -1074,6 +1110,7 @@
       <p class="sheet-sci" id="sheetSci"></p>
       <p class="sheet-feat" id="sheetFeat"></p>
       <dl class="sheet-specs" id="sheetSpecs"></dl>
+      <div class="sheet-water" id="sheetWater"></div>
       <p class="sheet-tip" id="sheetTip"></p>
       <p class="sheet-warn" id="sheetWarn"></p>
     </div>
@@ -1123,7 +1160,7 @@
       }
     },
     camping: {
-      name: '진위천유원지 캠핑장',
+      name: '캠핑장 예약내역',
       place: '평택',
       checkedAt: '2026-12-06T06:05:00+09:00',
       weatherCheckedAt: '2026-12-06T14:30:00+09:00',
@@ -1131,20 +1168,14 @@
       source: '야놀자 예약내역',
       summary: '확정 2건 · 3박',
       reservations: [
-        { id: 'r-1218', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/13 00:00 · ~12/14 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-09', availableFromLabel: '12/9', days: [] } },
-        { id: 'r-1226', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
+        { id: 'r-1218', startDate: '2026-12-18', endDate: '2026-12-20', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/13 00:00 · ~12/14 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-09', availableFromLabel: '12/9', days: [] } },
+        { id: 'r-1226', startDate: '2026-12-26', endDate: '2026-12-27', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
       ],
       watching: [
-        { id: 'w-1225', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
+        { id: 'w-1225', startDate: '2026-12-25', endDate: '2026-12-26', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
       ],
+      closed: { start: '2026-12-07', end: '2026-12-11', label: '개선공사' },
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
-    },
-    location: {
-      place: '경기도 평택시 세교동', label: '세교공원 인근',
-      lat: 37.0039, lng: 127.0832,
-      observedAt: '2026-12-06T14:26:00+09:00', status: '정지',
-      accuracyNote: '세교공원 인근 약 150m',
-      note: '백그라운드 위치가 꺼져 있어 앱을 열 때 갱신됩니다.'
     },
     market: {
       snapshotAt: '2026-12-04T16:00:00-05:00',
@@ -1173,17 +1204,6 @@
         { id: 'n4', tag: '경제', title: '한은 4.1% vs 노무라 2.9%…엇갈리는 내년 한국 경제 전망', summary: '한은은 반도체 호황을 반영해 4.1%로 상향, 노무라·바클리는 각각 2.9%·3.4% 유지. 기준금리 전망도 3.25~3.75%로 갈려.', source: '연합뉴스', time: '12/6 06:11', url: 'https://www.yna.co.kr/view/AKR20261205040600002' },
         { id: 'n5', tag: '테크', title: '테슬라 FSD, 프랑스 찬성으로 EU 승인 초읽기…국내 도입은 안갯속', summary: '15일 EU 회원국 표결을 앞두고 프랑스가 찬성으로 선회. 국내 등록 테슬라 77%인 중국산 모델3·Y는 여전히 쓸 수 없어.', source: '브릿지경제', time: '12/6 09:52', url: 'https://www.viva100.com/article/20261206500208' },
         { id: 'n6', tag: '사회', title: '주말 전국 폭우·강풍 피해 속출…최대 103.5㎜', summary: '강풍에 간판·지붕 낙하, 항공편 결항·지연 잇따라. 오후부터 다시 바람이 강해질 전망.', source: '연합뉴스', time: '12/6 10:30', url: 'https://www.yna.co.kr/view/AKR20261206012900053' }
-      ]
-    },
-    portfolio: {
-      asOf: '2026-12-04',
-      asOfLabel: '2026.12.04 종가 기준',
-      source: '증권사 앱 보유자산 화면',
-      note: '2026.12.04 종가 스냅샷입니다. 실시간 시세가 아니며 페이지를 열어도 갱신되지 않습니다.',
-      summary: { totalValue: 8562050, totalCost: 7946128, totalPl: 615922, totalPlPct: 7.75, count: 2 },
-      holdings: [
-        { id: 'h-tiger-usdividend-dowjones', name: 'TIGER 미국배당다우존스', shortName: '미국배당다우존스', type: 'ETF', shares: 382, sharesLabel: '382좌', value: 5665060, cost: 4868684, pl: 796376, plPct: 16.35, avgPrice: 12745, closePrice: 14830, buyDate: '2025.09.17' },
-        { id: 'h-sol-usdividend-ust50', name: 'SOL 미국배당미국채혼합50', shortName: '미국배당미국채혼합50', type: 'ETF', shares: 271, sharesLabel: '271좌', value: 2896990, cost: 3077444, pl: -180454, plPct: -5.86, avgPrice: 11355, closePrice: 10690, buyDate: '2026.03.30' }
       ]
     },
     ais: [
@@ -1232,17 +1252,9 @@
   const marketBadgesEl = document.getElementById('marketBadges');
   const marketSubEl = document.getElementById('marketSub');
   const marketNoteEl = document.getElementById('marketNote');
-  const pfEl = document.getElementById('portfolio');
-  const pfSumEl = document.getElementById('pfSum');
-  const pfGridEl = document.getElementById('pfGrid');
-  const pfSubEl = document.getElementById('pfSub');
-  const pfStampEl = document.getElementById('pfStamp');
-  const pfNoteEl = document.getElementById('pfNote');
   const newsListEl = document.getElementById('newsList');
   const newsSubEl = document.getElementById('newsSub');
   const newsStampEl = document.getElementById('newsStamp');
-  let locMapEl = null;
-  let locTilesEl = null;
 
   /* ---------- tabs ---------- */
 
@@ -1269,7 +1281,6 @@
         try { history.replaceState(null, '', want); } catch (e) { location.hash = tab; }
       }
     }
-    if (tab === 'home') requestAnimationFrame(buildLocationMap);
   }
 
   if (tabbarEl) {
@@ -1445,7 +1456,7 @@
       return Array.isArray(arr) ? arr.filter(function (r) { return r && typeof r === 'object'; }) : [];
     };
     return {
-      name: str(raw.name) || '진위천 캠핑장',
+      name: str(raw.name) || '캠핑장 예약내역',
       place: str(raw.place),
       checkedAt: str(raw.checkedAt) || new Date().toISOString(),
       weatherCheckedAt: str(raw.weatherCheckedAt),
@@ -1453,9 +1464,16 @@
       source: str(raw.source),
       summary: str(raw.summary),
       notice: str(raw.notice),
+      closed: raw.closed && typeof raw.closed === 'object' ? {
+        start: str(raw.closed.start),
+        end: str(raw.closed.end),
+        label: str(raw.closed.label)
+      } : null,
       reservations: pick(raw.reservations).map(function (r) {
         return {
           id: str(r.id),
+          startDate: str(r.startDate),
+          endDate: str(r.endDate),
           dateLabel: str(r.dateLabel),
           endLabel: str(r.endLabel),
           nights: numOr(r.nights, null),
@@ -1470,6 +1488,8 @@
       watching: pick(raw.watching).map(function (r) {
         return {
           id: str(r.id),
+          startDate: str(r.startDate),
+          endDate: str(r.endDate),
           dateLabel: str(r.dateLabel),
           endLabel: str(r.endLabel),
           nights: numOr(r.nights, null),
@@ -1502,8 +1522,6 @@
     out.weather = normalizeWeather(raw && raw.weather);
     out.camping = normalizeCamping(raw && raw.camping);
     out.market = raw && raw.market && typeof raw.market === 'object' ? raw.market : null;
-    out.portfolio = raw && raw.portfolio && typeof raw.portfolio === 'object' ? raw.portfolio : null;
-    out.location = raw && raw.location && typeof raw.location === 'object' ? raw.location : null;
     return out;
   }
 
@@ -1569,10 +1587,12 @@
     applyTab(tabFromHash(), false);
     renderAll();
     renderMarket();
-    renderPortfolio();
     renderNews();
     renderPlantChips();
     renderPlants();
+    renderCalendar();
+    renderTodos();
+    initMemo();
     refreshLive(false);
     setInterval(function () {
       if (!document.hidden) refreshLive(true);
@@ -1695,20 +1715,18 @@
 
   function renderHome() {
     const w = state.data.weather;
-    const loc = state.data.location;
     const c = state.data.camping;
 
-    if (!w && !loc) {
+    if (!w) {
       homeSig = null;
       heroEl.replaceChildren();
       heroEl.hidden = true;
     } else {
       heroEl.hidden = false;
-      const sig = JSON.stringify([w, loc]);
+      const sig = JSON.stringify(w);
       if (sig !== homeSig) {
         homeSig = sig;
-        heroEl.replaceChildren.apply(heroEl, [buildHomeHero(w, loc)].filter(Boolean));
-        requestAnimationFrame(buildLocationMap);
+        heroEl.replaceChildren(buildHomeHero(w));
       }
     }
 
@@ -1721,24 +1739,20 @@
     }
   }
 
-  function buildHomeHero(w, loc) {
+  function buildHomeHero(w) {
     const headBits = [];
-    if (w) {
-      if (w.place) headBits.push(w.place.split(' ').pop());
-      headBits.push((kstStamp(w.observedAt) || '방금') + ' 관측');
-    }
-    if (loc) headBits.push((loc.place ? loc.place.split(' ').pop() : '현재 위치') + (loc.observedAt ? ' ' + kstClock(loc.observedAt) : '') + (loc.status ? ' · ' + loc.status : ''));
+    if (w.place) headBits.push(w.place.split(' ').pop());
+    headBits.push((kstStamp(w.observedAt) || '방금') + ' 관측');
 
     const head = el('div', { class: 'panel-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, '🌤️'), '평택 날씨 · 현재 위치'),
+        el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, '🌤️'), '평택 날씨'),
         el('p', { class: 'panel-sub' }, headBits.filter(Boolean).join(' · '))
       )
     );
 
     const split = el('div', { class: 'hero-split' });
-    if (w) split.append(buildWeatherCol(w));
-    if (loc) split.append(buildLocCol(loc));
+    split.append(buildWeatherCol(w));
 
     const attrib = w ? el('div', { class: 'hero-attrib' },
       el('a', { href: w.links.weather, target: '_blank', rel: 'noopener noreferrer' },
@@ -1843,7 +1857,7 @@
   }
 
   function renderCampingCard(c) {
-    const card = el('section', { class: 'card info-card', 'aria-label': '진위천캠핑장 예약 정보' });
+    const card = el('section', { class: 'card info-card', 'aria-label': '캠핑장 예약내역' });
     card.style.setProperty('--accent', '#3ddc97');
 
     const checked = fmtShort(c.checkedAt);
@@ -2105,100 +2119,6 @@
     });
   }
 
-  /* ---------- current location & map ---------- */
-
-  const LOC_MAP = { zoom: 15, resizeTimer: null };
-
-  function fmtCoord(v) { return hasNum(v) ? Number(v).toFixed(4) : '–'; }
-
-  function worldPx(lat, lng, z) {
-    const scale = Math.pow(2, z) * 256;
-    const x = (lng + 180) / 360 * scale;
-    const rad = lat * Math.PI / 180;
-    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
-    return { x: x, y: y, n: Math.pow(2, z) };
-  }
-
-  /* Static dark basemap: raster tiles from CARTO (OpenStreetMap data) laid out
-     so the observed coordinates sit in the middle of the box. No API key, no iframe. */
-  function buildLocationMap() {
-    const loc = state.data.location;
-    if (!loc || !locMapEl || !locTilesEl || !locMapEl.isConnected) return;
-    const w = locMapEl.clientWidth, h = locMapEl.clientHeight;
-    if (!w || !h) return;
-    const z = LOC_MAP.zoom;
-    const p = worldPx(Number(loc.lat), Number(loc.lng), z);
-    if (!isFinite(p.x) || !isFinite(p.y)) return;
-    const left = p.x - w / 2, top = p.y - h / 2;
-    const tx0 = Math.floor(left / 256), tx1 = Math.floor((left + w - 1) / 256);
-    const ty0 = Math.floor(top / 256), ty1 = Math.floor((top + h - 1) / 256);
-    const frag = document.createDocumentFragment();
-    let i = 0;
-    for (let ty = ty0; ty <= ty1; ty++) {
-      if (ty < 0 || ty >= p.n) continue;
-      for (let tx = tx0; tx <= tx1; tx++) {
-        const wx = ((tx % p.n) + p.n) % p.n;
-        const img = el('img', {
-          src: 'https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png',
-          alt: '', 'aria-hidden': 'true', referrerpolicy: 'no-referrer', decoding: 'async'
-        });
-        img.style.left = (tx * 256 - left) + 'px';
-        img.style.top = (ty * 256 - top) + 'px';
-        img.addEventListener('load', function () { img.classList.add('on'); });
-        img.addEventListener('error', function () { img.remove(); });
-        frag.append(img);
-        i += 1;
-      }
-    }
-    locTilesEl.replaceChildren(frag);
-  }
-
-  function buildLocCol(loc) {
-    const place = [loc.place, loc.label].filter(Boolean).join(' · ');
-    const short = loc.place ? loc.place.split(' ').pop() : '현재 위치';
-
-    locMapEl = el('div', { class: 'loc-map', id: 'locMap', role: 'img', 'aria-label': place + ' 주변 약도' });
-    locTilesEl = el('div', { class: 'loc-tiles', id: 'locTiles' });
-    locMapEl.append(
-      locTilesEl,
-      el('div', { class: 'loc-veil', 'aria-hidden': 'true' }),
-      el('div', { class: 'loc-pin', 'aria-hidden': 'true' }, el('b'), el('i')),
-      el('div', { class: 'loc-attr' },
-        '© ', el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer' }, 'OpenStreetMap'), ' contributors')
-    );
-
-    const lat = Number(loc.lat), lng = Number(loc.lng);
-    const q = encodeURIComponent(place);
-    const links = el('div', { class: 'loc-links' },
-      el('a', { class: 'primary', href: 'https://map.naver.com/p?c=' + lng + ',' + lat + ',16,0,0,0,dh', target: '_blank', rel: 'noopener noreferrer' }, '네이버 지도'),
-      el('a', { href: 'https://map.kakao.com/link/map/' + q + ',' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '카카오맵'),
-      el('a', { href: 'https://www.google.com/maps?q=' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '구글 지도'),
-      el('a', { href: 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lng + '#map=16/' + lat + '/' + lng, target: '_blank', rel: 'noopener noreferrer' }, 'OSM')
-    );
-
-    const note = loc.note ? el('p', { class: 'loc-note' }, loc.note) : null;
-
-    return el('div', { class: 'loc-col' },
-      el('div', { class: 'loc-top' },
-        el('div', { style: 'min-width:0' },
-          el('div', { class: 'loc-place' }, short, loc.label ? el('span', { class: 'ko' }, loc.label) : null),
-          el('p', { class: 'loc-meta' }, [fmtCoord(loc.lat) + ', ' + fmtCoord(loc.lng), loc.accuracyNote].filter(Boolean).join(' · '))
-        ),
-        el('span', { class: 'pill-live loc' },
-          el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }),
-          (loc.status || '위치') + (loc.observedAt ? ' · ' + kstClock(loc.observedAt) : ''))
-      ),
-      locMapEl,
-      links,
-      note
-    );
-  }
-
-  window.addEventListener('resize', function () {
-    clearTimeout(LOC_MAP.resizeTimer);
-    LOC_MAP.resizeTimer = setTimeout(buildLocationMap, 180);
-  });
-
   /* ---------- market & news ---------- */
 
   const LIVE = {
@@ -2322,87 +2242,6 @@
         + ' · 마지막 확인 ' + kstClock(LIVE.triedAt)
       : ' · 실시간 확인 중');
     marketNoteEl.textContent = m.note || '';
-  }
-
-  function renderPortfolio() {
-    const p = state.data.portfolio;
-    if (!p || !Array.isArray(p.holdings) || !p.holdings.length) {
-      if (pfEl) pfEl.hidden = true;
-      return;
-    }
-    pfEl.hidden = false;
-    const s = p.summary || {};
-
-    const valueText = hasNum(s.totalValue) ? Number(s.totalValue).toLocaleString('ko-KR') : '–';
-    pfSumEl.replaceChildren(
-      el('div', { class: 'pf-sum-top' },
-        el('div', { class: 'pf-sum-main' },
-          el('div', { class: 'pf-sum-label' }, '총 평가금액'),
-          el('div', { class: 'pf-sum-val' }, valueText, el('small', null, '원'))
-        ),
-        el('div', { class: 'pf-sum-pl' },
-          el('div', { class: 'pf-k' }, '총 평가손익'),
-          el('div', { class: 'pf-sum-pl-val pf-d', 'data-dir': dirOf(s.totalPlPct) },
-            signedKrw(s.totalPl),
-            hasNum(s.totalPlPct) ? el('em', null, signedPct(s.totalPlPct)) : null
-          )
-        )
-      ),
-      el('dl', { class: 'pf-facts' },
-        el('div', null, el('dt', null, '총 원금'), el('dd', null, fmtKrw(s.totalCost))),
-        el('div', null, el('dt', null, '보유 종목'), el('dd', null, (hasNum(s.count) ? Number(s.count) : p.holdings.length) + '종 ETF'))
-      )
-    );
-
-    pfGridEl.replaceChildren.apply(pfGridEl, p.holdings.map(function (h) {
-      const isCash = String(h.type || 'ETF').toUpperCase() !== 'ETF';
-      const rows = [];
-      if (h.sharesLabel) rows.push(['보유수량(매도가능)', h.sharesLabel]);
-      else if (hasNum(h.shares)) rows.push(['보유수량', fmtNum(h.shares) + '좌']);
-      if (hasNum(h.avgPrice)) rows.push(['평균단가', fmtKrw(h.avgPrice)]);
-      if (hasNum(h.closePrice)) rows.push(['종가', fmtKrw(h.closePrice)]);
-      if (hasNum(h.cost)) rows.push(['원금', fmtKrw(h.cost)]);
-      if (h.buyDate) rows.push(['매수일', h.buyDate]);
-      if (h.rate) rows.push(['금리', h.rate]);
-
-      return el('article', { class: 'pf-hold' },
-        el('div', { class: 'pf-hold-top' },
-          el('h3', { class: 'pf-hold-name' }, h.name || h.shortName || '보유 종목'),
-          el('span', { class: 'pf-kind' + (isCash ? ' cash' : '') }, h.type || 'ETF')
-        ),
-        el('div', { class: 'pf-hold-val' }, fmtKrw(h.value)),
-        el('div', { class: 'pf-hold-pl pf-d', 'data-dir': dirOf(h.plPct) },
-          signedKrw(h.pl),
-          hasNum(h.plPct) ? el('em', null, signedPct(h.plPct)) : null
-        ),
-        rows.length ? el('dl', { class: 'pf-rows' }, rows.map(function (r) {
-          return el('div', null, el('dt', null, r[0]), el('dd', null, r[1]));
-        })) : null
-      );
-    }));
-
-    pfStampEl.textContent = p.asOfLabel || '종가 기준';
-    pfSubEl.textContent = 'ETF ' + p.holdings.length + '종 · ' + (p.source || '보유자산 스냅샷');
-    pfNoteEl.textContent = p.note || '';
-  }
-
-  function fmtKrw(v) {
-    if (!hasNum(v)) return '–';
-    return Number(v).toLocaleString('ko-KR') + '원';
-  }
-
-  function signedKrw(v) {
-    if (!hasNum(v)) return '–';
-    const n = Number(v);
-    if (n === 0) return '0원';
-    return (n > 0 ? '+' : '-') + Math.abs(n).toLocaleString('ko-KR') + '원';
-  }
-
-  function signedPct(v) {
-    if (!hasNum(v)) return '';
-    const n = Number(v);
-    if (n === 0) return '0.00%';
-    return (n > 0 ? '+' : '-') + Math.abs(n).toFixed(2) + '%';
   }
 
   function renderNews() {
@@ -2541,6 +2380,94 @@
       tips: '가시 사이 물 닿지 않게 흙에만 관수, 마사토 50%+.', caution: "유통명 '눈꽃/라코비 선인장'으로 정확한 종은 꽃·가시로 재확인 권장." }
   ];
 
+  /* 12개월 권장 급수 간격(일). null = 단수/휴면기.
+     하형(여름 성장·겨울 휴면) 7종, 동형(겨울 성장·여름 휴면) 6종, 춘추형 1종 기준. */
+  const PLANT_WATER = {
+    1: { months: [30, null, 21, 14, 7, 7, 7, 7, 7, 14, null, null],
+      grow: '성장기 · 흙이 마르면 흠뻑, 주 1회 내외',
+      rest: '겨울 휴면기 · 단수, 흙 완전 건조 확인 후 월 1회 소량' },
+    2: { months: [30, 30, 21, 14, 14, 10, 10, 10, 14, 21, 30, 30],
+      grow: '성장기 · 완전히 마른 뒤 흠뻑, 10~14일',
+      rest: '겨울 휴면기 · 월 1회 미스트 정도로만' },
+    3: { months: [30, null, 21, 14, 7, 7, 7, 7, 7, 14, null, null],
+      grow: '성장기 · 흙이 마르면 흠뻑, 주 1회 내외',
+      rest: '겨울 휴면기 · 단수, 월 1회 소량까지' },
+    4: { months: [7, 7, 7, 10, null, null, null, null, 14, 7, 7, 7],
+      grow: '동형 성장기 · 흙이 마르면 흠뻑, 주 1회',
+      rest: '여름 휴면기 · 완전 단수, 서늘한 그늘 보관' },
+    5: { months: [14, 14, 14, 14, null, null, null, null, 14, 14, 14, 14],
+      grow: '동형 성장기 · 완전히 마르면 흠뻑, 10~14일',
+      rest: '여름 휴면기 · 단수, 월 1회 극소량까지' },
+    6: { months: [10, 10, 10, 10, null, null, null, null, 14, 10, 10, 10],
+      grow: '동형 성장기 · 흙이 거의 마르면 관수',
+      rest: '여름 휴면기 · 완전 단수, 밑동 썩음 주의' },
+    7: { months: [45, null, 30, 21, 7, 6, 6, 7, 10, 21, null, null],
+      grow: '성장기 · 흙이 마르면 흠뻑, 5~7일',
+      rest: '겨울 휴면기 · 잎이 지면 완전 단수' },
+    8: { months: [30, 30, 21, 14, 7, 7, 7, 7, 10, 14, 30, null],
+      grow: '성장기 · 흙이 마르면 흠뻑, 주 1회',
+      rest: '겨울 휴면기 · 월 1회 미스트 수준' },
+    9: { months: [18, 18, 18, 18, 30, 30, 30, 30, 18, 18, 21, 21],
+      grow: '춘추 성장기 · 완전히 마른 뒤 저면관수, 2~3주',
+      rest: '여름·한겨울 · 월 1~2회 소량' },
+    10: { months: [14, 21, 21, null, null, null, null, null, null, 21, 14, 14],
+      grow: '동형 성장기 · 소량씩 저녁 관수, 2~3주',
+      rest: '여름 휴면기 · 완전 단수, 껍질 속 휴면' },
+    11: { months: [14, 14, 14, 14, null, null, null, null, null, 14, 14, 14],
+      grow: '동형 성장기 · 잎이 있으면 흙 마를 때 저녁 관수',
+      rest: '여름 휴면기 · 완전 단수, 덩이뿌리 썩음 주의' },
+    12: { months: [14, 7, 7, 21, null, null, null, null, 21, 14, 14, 14],
+      grow: '동형 성장기 · 마르면 흠뻑, 1~2주',
+      rest: '여름 휴면기 · 완전 단수, 덩굴 마름은 정상' },
+    13: { months: [21, 30, 14, 14, 21, 21, 21, 21, 14, 14, 30, 30],
+      grow: '성장기 · 흙이 마르면 충분히, 약 2주',
+      rest: '휴면기 · 월 1~2회로 절제' },
+    14: { months: [30, null, 21, 14, 14, 14, 14, 14, 14, 21, null, null],
+      grow: '성장기 · 완전히 마른 뒤 흠뻑, 2주~월 1회',
+      rest: '겨울 휴면기 · 거의 단수, 5~10°C 서늘하게' }
+  };
+
+  function seasonOf(month) {
+    if (month === 12 || month <= 2) return '겨울';
+    if (month <= 5) return '봄';
+    if (month <= 8) return '여름';
+    return '가을';
+  }
+
+  /* 마지막으로 물 준 날짜 + 계절별 관리법 → 다음 물줄 날 추천 */
+  function waterPlan(no, lastISO) {
+    const rule = PLANT_WATER[no];
+    if (!rule || !lastISO || !isoToUTC(lastISO)) return null;
+    const month = Number(lastISO.slice(5, 7));
+    const days = rule.months[month - 1];
+    const season = seasonOf(month);
+
+    if (days) {
+      const base = isoToUTC(lastISO) + days * 86400000;
+      const d = new Date(base);
+      const nextISO = isoOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+      const ago = daysFromToday(nextISO);
+      const diff = ago === null ? null : -ago; /* +면 앞으로 남은 날 */
+      return { kind: 'due', nextISO: nextISO, days: days, diff: diff, season: season, reason: rule.grow };
+    }
+
+    let resumeMonth = month;
+    for (let i = 1; i <= 12; i++) {
+      resumeMonth = resumeMonth % 12 + 1;
+      if (rule.months[resumeMonth - 1]) break;
+    }
+    return {
+      kind: 'rest', season: season, resumeMonth: resumeMonth,
+      resumeDays: rule.months[resumeMonth - 1], reason: rule.rest
+    };
+  }
+
+  function fmtLongDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+
   const PLANT_FILTERS = [
     { id: 'all', label: '전체 14' },
     { id: 'winter', label: '동형 6' },
@@ -2566,13 +2493,20 @@
   function renderPlants() {
     const list = PLANTS.filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; });
     plantGridEl.replaceChildren.apply(plantGridEl, list.map(function (p) {
-      return el('button', { type: 'button', class: 'plant', 'data-no': String(p.no), onclick: function () { openSheet(p); }, 'aria-label': p.no + '. ' + p.name + ' 관리법 보기' },
-        el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async' }),
-        el('div', { class: 'plant-meta' },
-          el('div', { class: 'plant-name' }, p.no + '. ' + p.name),
-          el('span', { class: 'plant-type ' + p.type }, p.typeLabel),
-          p.mix ? el('span', { class: 'plant-mix' }, '합식') : null
-        )
+      return el('article', { class: 'plant', 'data-no': String(p.no) },
+        el('button', {
+          type: 'button', class: 'plant-open',
+          onclick: function () { openSheet(p); },
+          'aria-label': p.no + '. ' + p.name + ' 관리법 보기'
+        },
+          el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async' }),
+          el('div', { class: 'plant-meta' },
+            el('div', { class: 'plant-name' }, p.no + '. ' + p.name),
+            el('span', { class: 'plant-type ' + p.type }, p.typeLabel),
+            p.mix ? el('span', { class: 'plant-mix' }, '합식') : null
+          )
+        ),
+        waterBlock(p.no, false)
       );
     }));
   }
@@ -2595,6 +2529,8 @@
     }).flat());
     sheetTipEl.textContent = '관리 팁 · ' + p.tips;
     sheetWarnEl.textContent = '주의 · ' + p.caution;
+    const sheetWaterEl = document.getElementById('sheetWater');
+    if (sheetWaterEl) sheetWaterEl.replaceChildren(waterBlock(p.no, true));
     sheetEl.classList.add('show');
     sheetEl.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -2608,6 +2544,534 @@
 
   sheetCloseEl.addEventListener('click', closeSheet);
   sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
+
+  /* ---------- home: month calendar ---------- */
+
+  const CAL_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const calendar = { year: 0, month: 0, sel: null, ready: false };
+  const calGridEl = document.getElementById('calGrid');
+  const calDowEl = document.getElementById('calDow');
+  const calTitleEl = document.getElementById('calTitle');
+  const calNoteEl = document.getElementById('calNote');
+  const calPrevEl = document.getElementById('calPrev');
+  const calNextEl = document.getElementById('calNext');
+  const calTodayEl = document.getElementById('calToday');
+
+  function kstTodayISO() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date());
+    } catch (e) {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+
+  function isoToUTC(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return null;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function kstNow() {
+    const d = new Date();
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(d);
+      const get = function (t) { const p = parts.find(function (x) { return x.type === t; }); return p ? Number(p.value) : 0; };
+      return { y: get('year'), m: get('month'), d: get('day') };
+    } catch (e) {
+      return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+    }
+  }
+
+  function isoOf(y, m, d) {
+    return String(y) + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  function monthDays(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  function shiftMonth(delta) {
+    let y = calendar.year, m = calendar.month + delta;
+    while (m < 1) { m += 12; y -= 1; }
+    while (m > 12) { m -= 12; y += 1; }
+    calendar.year = y;
+    calendar.month = m;
+    calendar.sel = null;
+    renderCalendar();
+  }
+
+  /* 진위천 캠핑 일정 → 달력 날짜 표시(예약·감시·휴장) */
+  function calendarEvents() {
+    const c = state.data && state.data.camping;
+    const out = [];
+    if (!c) return out;
+    const now = kstNow();
+    const labelToISO = function (label) {
+      const m = /(\d{1,2})\s*\/\s*(\d{1,2})/.exec(String(label || ''));
+      if (!m) return '';
+      const mm = Number(m[1]), dd = Number(m[2]);
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
+      return isoOf(now.y, mm, dd);
+    };
+    (c.reservations || []).forEach(function (r) {
+      const s = r.startDate || labelToISO(r.dateLabel);
+      const e = r.endDate || labelToISO(r.endLabel) || s;
+      if (s) out.push({ type: 'res', start: s, end: e, site: r.site || '', nights: r.nights });
+    });
+    (c.watching || []).forEach(function (r) {
+      const s = r.startDate || labelToISO(r.dateLabel);
+      const e = r.endDate || labelToISO(r.endLabel) || s;
+      if (s) out.push({ type: 'watch', start: s, end: e, site: r.site || '', nights: r.nights });
+    });
+    if (c.closed && c.closed.start) {
+      out.push({ type: 'closed', start: c.closed.start, end: c.closed.end || c.closed.start, site: '', label: c.closed.label || '휴장' });
+    }
+    return out;
+  }
+
+  function eventsOnDay(events, iso) {
+    const t = isoToUTC(iso);
+    if (t === null) return [];
+    return events.filter(function (ev) {
+      const s = isoToUTC(ev.start);
+      if (s === null) return false;
+      const e = isoToUTC(ev.end);
+      return t >= s && t <= (e === null ? s : e);
+    });
+  }
+
+  function dowOf(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    return CAL_DOW[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()];
+  }
+
+  function renderCalendar() {
+    if (!calGridEl) return;
+    const now = kstNow();
+    const todayISO = isoOf(now.y, now.m, now.d);
+    if (!calendar.ready) {
+      calendar.year = now.y;
+      calendar.month = now.m;
+      calendar.ready = true;
+    }
+    const y = calendar.year, m = calendar.month;
+    if (calTitleEl) calTitleEl.textContent = y + '년 ' + m + '월';
+
+    const events = calendarEvents();
+    const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    const total = monthDays(y, m);
+    const cells = [];
+    for (let i = 0; i < startDow; i++) cells.push(el('span', { class: 'cal-day blank', 'aria-hidden': 'true' }));
+    for (let d = 1; d <= total; d++) {
+      const iso = isoOf(y, m, d);
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      const evs = eventsOnDay(events, iso);
+      const classes = ['cal-day'];
+      if (dow === 0) classes.push('sun');
+      if (dow === 6) classes.push('sat');
+      if (iso === todayISO) classes.push('today');
+      if (calendar.sel === iso) classes.push('sel');
+      const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' },
+        evs.slice(0, 3).map(function (ev) { return el('i', { class: 'cal-dot ' + ev.type }); }));
+      cells.push(el('button', {
+        type: 'button',
+        class: classes.join(' '),
+        'data-iso': iso,
+        'aria-pressed': calendar.sel === iso ? 'true' : 'false',
+        'aria-label': m + '월 ' + d + '일 ' + CAL_DOW[dow] + '요일'
+          + (iso === todayISO ? ' · 오늘' : '')
+          + (evs.length ? ' · 일정 ' + evs.length + '건' : ''),
+        onclick: function () { selectCalDay(iso); }
+      }, el('span', { class: 'd' }, String(d)), dots));
+    }
+    calGridEl.replaceChildren.apply(calGridEl, cells);
+    renderCalNote(events, todayISO);
+  }
+
+  function selectCalDay(iso) {
+    calendar.sel = calendar.sel === iso ? null : iso;
+    renderCalendar();
+  }
+
+  function renderCalNote(events, todayISO) {
+    if (!calNoteEl) return;
+    const y = calendar.year, m = calendar.month;
+
+    if (calendar.sel) {
+      const iso = calendar.sel;
+      const sm = Number(iso.slice(5, 7)), sd = Number(iso.slice(8, 10));
+      const kids = [el('b', null, sm + '/' + sd + '(' + dowOf(iso) + ')')];
+      const evs = eventsOnDay(events, iso);
+      if (!evs.length) {
+        kids.push(document.createTextNode(' · 일정 없음'));
+      } else {
+        evs.forEach(function (ev) {
+          kids.push(document.createTextNode(' · '));
+          if (ev.type === 'closed') {
+            kids.push(el('span', { class: 't closed' }, '휴장'));
+            kids.push(document.createTextNode((ev.start === ev.end
+              ? fmtMonthDay(ev.start)
+              : fmtMonthDay(ev.start) + '~' + fmtMonthDay(ev.end))
+              + (ev.label ? ' · ' + ev.label : '')));
+          } else {
+            kids.push(el('span', { class: 't ' + ev.type }, ev.type === 'res' ? '예약' : '감시'));
+            kids.push(document.createTextNode(
+              (ev.site ? ev.site : '') + (ev.nights ? ' · ' + ev.nights + '박' : '')));
+          }
+        });
+      }
+      calNoteEl.replaceChildren.apply(calNoteEl, kids);
+      return;
+    }
+
+    const monthStart = isoOf(y, m, 1);
+    const monthEnd = isoOf(y, m, monthDays(y, m));
+    const resN = events.filter(function (e) { return e.type === 'res' && e.start >= monthStart && e.start <= monthEnd; }).length;
+    const watchN = events.filter(function (e) { return e.type === 'watch' && e.start >= monthStart && e.start <= monthEnd; }).length;
+    const closed = events.filter(function (e) { return e.type === 'closed' && e.start <= monthEnd && (e.end || e.start) >= monthStart; });
+
+    const kids = [el('b', null, m + '월')];
+    const bits = [];
+    if (resN) bits.push('예약 ' + resN + '건');
+    if (watchN) bits.push('빈자리 감시 ' + watchN + '건');
+    closed.forEach(function (e) {
+      bits.push(e.start === e.end ? fmtMonthDay(e.start) + ' 휴장' : fmtMonthDay(e.start) + '~' + fmtMonthDay(e.end) + ' 휴장');
+    });
+    kids.push(document.createTextNode(bits.length ? ' · ' + bits.join(' · ') : ' · 등록된 캠핑 일정이 없어요'));
+    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정이 표시됩니다.'));
+    calNoteEl.replaceChildren.apply(calNoteEl, kids);
+  }
+
+  if (calDowEl) {
+    calDowEl.replaceChildren.apply(calDowEl, CAL_DOW.map(function (name, i) {
+      return el('span', { class: i === 0 ? 'sun' : (i === 6 ? 'sat' : '') }, name);
+    }));
+  }
+  if (calPrevEl) calPrevEl.addEventListener('click', function () { shiftMonth(-1); });
+  if (calNextEl) calNextEl.addEventListener('click', function () { shiftMonth(1); });
+  if (calTodayEl) calTodayEl.addEventListener('click', function () {
+    const now = kstNow();
+    calendar.year = now.y;
+    calendar.month = now.m;
+    calendar.sel = isoOf(now.y, now.m, now.d);
+    renderCalendar();
+  });
+
+  /* ---------- home: to-do list & memo (localStorage) ---------- */
+
+  const TODO_KEY = 'dashboard.todos.v1';
+  const MEMO_KEY = 'dashboard.memo.v1';
+  let todos = loadTodos();
+  const todoFormEl = document.getElementById('todoForm');
+  const todoInputEl = document.getElementById('todoInput');
+  const todoListEl = document.getElementById('todoList');
+  const todoCountEl = document.getElementById('todoCount');
+  const todoResetEl = document.getElementById('todoReset');
+  const memoEl = document.getElementById('memoInput');
+  const memoSaveEl = document.getElementById('memoSaved');
+  let memoTimer = null;
+
+  function loadTodos() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(TODO_KEY) || 'null');
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
+        .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done }; });
+    } catch (e) { return []; }
+  }
+
+  function saveTodos() {
+    try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch (e) { /* noop */ }
+  }
+
+  function renderTodos() {
+    if (!todoListEl) return;
+    if (!todos.length) {
+      todoListEl.replaceChildren(el('li', { class: 'todo-empty' }, '할 일을 적어 두면 이 브라우저에 저장됩니다.'));
+    } else {
+      todoListEl.replaceChildren.apply(todoListEl, todos.map(function (t) {
+        return el('li', { class: 'todo-item' + (t.done ? ' done' : ''), 'data-id': t.id },
+          el('button', {
+            type: 'button', class: 'todo-check', role: 'checkbox',
+            'aria-checked': t.done ? 'true' : 'false',
+            'aria-label': t.text + (t.done ? ' 완료 취소' : ' 완료 표시'),
+            onclick: function () { toggleTodo(t.id); }
+          }, '✓'),
+          el('span', { class: 'todo-text' }, t.text),
+          el('button', {
+            type: 'button', class: 'todo-del', 'aria-label': t.text + ' 삭제',
+            onclick: function () { deleteTodo(t.id); }
+          }, '✕')
+        );
+      }));
+    }
+    if (todoCountEl) {
+      const left = todos.filter(function (t) { return !t.done; }).length;
+      todoCountEl.textContent = todos.length ? (left ? left + '개 남음' : '모두 완료') : '';
+    }
+    if (todoResetEl) todoResetEl.hidden = !todos.some(function (t) { return t.done; });
+  }
+
+  function addTodo(text) {
+    const t = String(text || '').trim();
+    if (!t) return false;
+    todos.push({ id: uid(), text: t, done: false });
+    saveTodos();
+    renderTodos();
+    return true;
+  }
+
+  function toggleTodo(id) {
+    const t = todos.find(function (x) { return x.id === id; });
+    if (!t) return;
+    t.done = !t.done;
+    saveTodos();
+    renderTodos();
+  }
+
+  function deleteTodo(id) {
+    const i = todos.findIndex(function (x) { return x.id === id; });
+    if (i < 0) return;
+    const removed = todos.splice(i, 1)[0];
+    saveTodos();
+    renderTodos();
+    showToast('할 일을 지웠어요', {
+      label: '실행 취소',
+      action: function () {
+        todos.splice(Math.min(i, todos.length), 0, removed);
+        saveTodos();
+        renderTodos();
+        showToast('되돌렸어요');
+      }
+    });
+  }
+
+  if (todoFormEl) {
+    todoFormEl.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (addTodo(todoInputEl.value)) {
+        todoInputEl.value = '';
+        todoInputEl.focus();
+      }
+    });
+  }
+  if (todoInputEl) {
+    todoInputEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (addTodo(todoInputEl.value)) {
+        todoInputEl.value = '';
+      }
+    });
+  }
+  if (todoResetEl) {
+    todoResetEl.addEventListener('click', function () {
+      const backup = todos.slice();
+      todos = todos.filter(function (t) { return !t.done; });
+      saveTodos();
+      renderTodos();
+      showToast('완료한 할 일을 지웠어요', {
+        label: '실행 취소',
+        action: function () {
+          todos = backup;
+          saveTodos();
+          renderTodos();
+          showToast('되돌렸어요');
+        }
+      });
+    });
+  }
+
+  function clockNow() {
+    try {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(new Date());
+    } catch (e) { return ''; }
+  }
+
+  function initMemo() {
+    if (!memoEl) return;
+    try { memoEl.value = localStorage.getItem(MEMO_KEY) || ''; } catch (e) { /* noop */ }
+    if (memoSaveEl) memoSaveEl.textContent = memoEl.value ? '불러옴' : '자동 저장';
+    memoEl.addEventListener('input', function () {
+      const value = memoEl.value;
+      if (memoSaveEl) {
+        memoSaveEl.textContent = '저장 중…';
+        memoSaveEl.classList.remove('saved');
+      }
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(function () {
+        try { localStorage.setItem(MEMO_KEY, value); } catch (e) { /* noop */ }
+        if (memoSaveEl) {
+          memoSaveEl.textContent = '저장됨 · ' + clockNow();
+          memoSaveEl.classList.add('saved');
+        }
+      }, 350);
+    });
+  }
+
+  /* ---------- plant watering log (localStorage) ---------- */
+
+  const WATER_KEY = 'dashboard.water.v1';
+  let waterLog = loadWater();
+  let waterToastTimer = null;
+
+  function loadWater() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(WATER_KEY) || 'null');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveWater() {
+    try { localStorage.setItem(WATER_KEY, JSON.stringify(waterLog)); } catch (e) { /* noop */ }
+  }
+
+  function fmtMonthDay(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    return Number(m[2]) + '/' + Number(m[3]);
+  }
+
+  function daysFromToday(iso) {
+    const t = isoToUTC(iso);
+    const today = isoToUTC(kstTodayISO());
+    if (t === null || today === null) return null;
+    return Math.round((today - t) / 86400000);
+  }
+
+  function agoLabel(iso) {
+    const diff = daysFromToday(iso);
+    if (diff === null) return '';
+    if (diff === 0) return '오늘';
+    if (diff === 1) return '어제';
+    if (diff === -1) return '내일';
+    return diff > 0 ? diff + '일 전' : Math.abs(diff) + '일 후';
+  }
+
+  function waterBlock(no, wide) {
+    const box = el('div', { class: 'pw' + (wide ? ' pw-wide' : ''), 'data-water-for': String(no) });
+    fillWaterBlock(box);
+    return box;
+  }
+
+  function fillWaterBlock(box) {
+    const no = Number(box.dataset.waterFor);
+    const wide = box.classList.contains('pw-wide');
+    const iso = waterLog[String(no)] || '';
+    const today = kstTodayISO();
+    const diff = iso ? daysFromToday(iso) : null;
+    const state = !iso ? 'none' : (iso === today ? 'today' : (diff !== null && diff > 7 ? 'stale' : 'ok'));
+
+    const kids = [];
+    if (wide) kids.push(el('p', { class: 'pw-k' }, '물주기 기록'));
+    kids.push(el('div', { class: 'pw-status', 'data-state': state },
+      el('span', { 'aria-hidden': 'true' }, '💧'),
+      el('span', null, iso ? fmtMonthDay(iso) + ' · ' + agoLabel(iso) : '물 준 날 없음')));
+
+    const todayBtn = el('button', {
+      type: 'button',
+      class: 'pw-today' + (iso === today ? ' on' : ''),
+      title: '오늘 물 준 것으로 기록',
+      'aria-label': no + '번 식물, 오늘 물 준 것으로 기록',
+      onclick: function (e) {
+        e.stopPropagation();
+        setWater(no, today, true);
+      }
+    }, iso === today ? '오늘 기록됨' : '오늘 물줌');
+
+    const dateInput = el('input', {
+      type: 'date',
+      value: iso,
+      'aria-label': no + '번 식물 물 준 날짜 직접 입력',
+      onclick: function (e) { e.stopPropagation(); },
+      onchange: function (e) {
+        const v = e.target.value;
+        setWater(no, v, false);
+      }
+    });
+
+    const calWrap = el('label', { class: 'pw-cal', title: '다른 날짜로 기록' }, dateInput, el('span', { 'aria-hidden': 'true' }, '📅'));
+    calWrap.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    const clr = el('button', {
+      type: 'button', class: 'pw-clr', title: '기록 지우기',
+      'aria-label': no + '번 식물 물주기 기록 지우기',
+      hidden: !iso,
+      onclick: function (e) {
+        e.stopPropagation();
+        setWater(no, '', false);
+      }
+    }, '✕');
+
+    kids.push(el('div', { class: 'pw-acts' }, todayBtn, calWrap, clr));
+
+    const plan = iso ? waterPlan(no, iso) : null;
+    let nextEl;
+    if (!iso) {
+      nextEl = el('div', { class: 'pw-next muted' },
+        wide ? '다음 물줄 날 · 물 준 날을 기록하면 계산돼요' : '다음 · 기록하면 계산');
+    } else if (!plan) {
+      nextEl = el('div', { class: 'pw-next muted' }, '다음 · 관리법 없음');
+    } else if (plan.kind === 'rest') {
+      const cadence = plan.resumeDays >= 28 ? '월 1회 소량' : plan.resumeDays + '일 간격';
+      nextEl = el('div', { class: 'pw-next rest' }, wide
+        ? el('span', null, plan.season + ' 단수기 · ', el('b', null, plan.resumeMonth + '월'),
+            '부터 ' + cadence + ' 재개')
+        : plan.season + ' 단수 · ' + plan.resumeMonth + '월부터');
+    } else {
+      const overdue = plan.diff !== null && plan.diff < 0;
+      const when = plan.diff === null ? ''
+        : plan.diff === 0 ? '(오늘)'
+        : plan.diff > 0 ? '(' + plan.diff + '일 뒤)'
+        : '(' + Math.abs(plan.diff) + '일 지남)';
+      nextEl = el('div', { class: 'pw-next' + (overdue ? ' due' : '') }, wide
+        ? el('span', null, '다음 물줄 날 · ', el('b', null, fmtLongDate(plan.nextISO)), ' ' + when)
+        : '다음 ' + fmtMonthDay(plan.nextISO) + ' ' + when);
+    }
+    if (wide && plan) nextEl.append(el('div', { class: 'pw-reason' }, plan.reason));
+    kids.push(nextEl);
+
+    box.replaceChildren.apply(box, kids);
+  }
+
+  function refreshWater(no) {
+    const boxes = document.querySelectorAll('[data-water-for="' + no + '"]');
+    Array.prototype.forEach.call(boxes, fillWaterBlock);
+  }
+
+  function setWater(no, iso, fromTodayBtn) {
+    const prev = waterLog[String(no)] || '';
+    const value = iso && isoToUTC(iso) ? iso : '';
+    if (value) waterLog[String(no)] = value;
+    else delete waterLog[String(no)];
+    saveWater();
+    refreshWater(no);
+
+    if (fromTodayBtn) {
+      showToast(prev === value
+        ? fmtMonthDay(value) + ' 물주기로 이미 기록돼 있어요'
+        : fmtMonthDay(value) + ' 물주기로 기록했어요');
+    } else if (value) {
+      showToast(fmtMonthDay(value) + ' 물주기로 기록했어요');
+    } else if (prev) {
+      showToast('물주기 기록을 지웠어요', {
+        label: '실행 취소',
+        action: function () {
+          waterLog[String(no)] = prev;
+          saveWater();
+          refreshWater(no);
+        }
+      });
+    }
+  }
 
   /* ---------- toast ---------- */
 
@@ -2664,9 +3128,7 @@
       updatedAt: new Date().toISOString(),
       weather: state.data.weather,
       camping: state.data.camping,
-      location: state.data.location,
       market: state.data.market,
-      portfolio: state.data.portfolio,
       ais: state.data.ais
     };
     const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });

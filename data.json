@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T17:35:00+09:00",
+  "updatedAt": "2026-12-07T07:45:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -85,7 +85,7 @@
     }
   },
   "camping": {
-    "name": "진위천유원지 캠핑장",
+    "name": "캠핑장 예약내역",
     "place": "평택",
     "checkedAt": "2026-12-06T06:05:00+09:00",
     "weatherCheckedAt": "2026-12-06T14:30:00+09:00",
@@ -109,7 +109,9 @@
           "availableFrom": "2026-12-09",
           "availableFromLabel": "12/9",
           "days": []
-        }
+        },
+        "startDate": "2026-12-18",
+        "endDate": "2026-12-20"
       },
       {
         "id": "r-1226",
@@ -127,7 +129,9 @@
           "availableFrom": "2026-12-16",
           "availableFromLabel": "12/16",
           "days": []
-        }
+        },
+        "startDate": "2026-12-26",
+        "endDate": "2026-12-27"
       }
     ],
     "watching": [
@@ -146,20 +150,17 @@
           "availableFrom": "2026-12-16",
           "availableFromLabel": "12/16",
           "days": []
-        }
+        },
+        "startDate": "2026-12-25",
+        "endDate": "2026-12-26"
       }
     ],
+    "closed": {
+      "start": "2026-12-07",
+      "end": "2026-12-11",
+      "label": "개선공사"
+    },
     "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
-  },
-  "location": {
-    "place": "경기도 평택시 세교동",
-    "label": "세교공원 인근",
-    "lat": 37.0039,
-    "lng": 127.0832,
-    "observedAt": "2026-12-06T14:26:00+09:00",
-    "status": "정지",
-    "accuracyNote": "세교공원 인근 약 150m",
-    "note": "백그라운드 위치가 꺼져 있어 앱을 열 때 갱신됩니다."
   },
   "market": {
     "snapshotAt": "2026-12-04T16:00:00-05:00",
@@ -300,51 +301,6 @@
       }
     ]
   },
-  "portfolio": {
-    "asOf": "2026-12-04",
-    "asOfLabel": "2026.12.04 종가 기준",
-    "source": "증권사 앱 보유자산 화면",
-    "note": "2026.12.04 종가 스냅샷입니다. 실시간 시세가 아니며 페이지를 열어도 갱신되지 않습니다.",
-    "summary": {
-      "totalValue": 8562050,
-      "totalCost": 7946128,
-      "totalPl": 615922,
-      "totalPlPct": 7.75,
-      "count": 2
-    },
-    "holdings": [
-      {
-        "id": "h-tiger-usdividend-dowjones",
-        "name": "TIGER 미국배당다우존스",
-        "shortName": "미국배당다우존스",
-        "type": "ETF",
-        "shares": 382,
-        "sharesLabel": "382좌",
-        "value": 5665060,
-        "cost": 4868684,
-        "pl": 796376,
-        "plPct": 16.35,
-        "avgPrice": 12745,
-        "closePrice": 14830,
-        "buyDate": "2025.09.17"
-      },
-      {
-        "id": "h-sol-usdividend-ust50",
-        "name": "SOL 미국배당미국채혼합50",
-        "shortName": "미국배당미국채혼합50",
-        "type": "ETF",
-        "shares": 271,
-        "sharesLabel": "271좌",
-        "value": 2896990,
-        "cost": 3077444,
-        "pl": -180454,
-        "plPct": -5.86,
-        "avgPrice": 11355,
-        "closePrice": 10690,
-        "buyDate": "2026.03.30"
-      }
-    ]
-  },
   "ais": [
     {
       "id": "pickle",
@@ -384,92 +340,345 @@
   ],
   "plants": {
     "updatedAt": "2026-12-06T17:35:00+09:00",
-    "note": "대표 사진 출처. 실제 수형은 plants-guide 미니앱과 같습니다.",
+    "note": "대표 사진 출처와 12개월 급수 간격. 실제 수형은 plants-guide 미니앱과 같습니다.",
     "items": [
       {
         "no": 1,
         "name": "아라비쿰 DHA",
         "img": "plants/01-arabicum-dha.jpg",
-        "src": "iNaturalist @ronyristow (CC BY 4.0)"
+        "src": "iNaturalist @ronyristow (CC BY 4.0)",
+        "water": {
+          "months": [
+            30,
+            "단수",
+            21,
+            14,
+            7,
+            7,
+            7,
+            7,
+            7,
+            14,
+            "단수",
+            "단수"
+          ],
+          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
+          "restNote": "겨울 휴면기 · 단수, 흙 완전 건조 확인 후 월 1회 소량"
+        }
       },
       {
         "no": 2,
         "name": "미니오베사",
         "img": "plants/02-euphorbia-obesa-mini.jpg",
-        "src": "iNaturalist @sardinemachine (CC0)"
+        "src": "iNaturalist @sardinemachine (CC0)",
+        "water": {
+          "months": [
+            30,
+            30,
+            21,
+            14,
+            14,
+            10,
+            10,
+            10,
+            14,
+            21,
+            30,
+            30
+          ],
+          "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 10~14일",
+          "restNote": "겨울 휴면기 · 월 1회 미스트 정도로만"
+        }
       },
       {
         "no": 3,
         "name": "미니아라비쿰",
         "img": "plants/03-arabicum-mini.jpg",
-        "src": "iNaturalist @conboy (CC BY 4.0)"
+        "src": "iNaturalist @conboy (CC BY 4.0)",
+        "water": {
+          "months": [
+            30,
+            "단수",
+            21,
+            14,
+            7,
+            7,
+            7,
+            7,
+            7,
+            14,
+            "단수",
+            "단수"
+          ],
+          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
+          "restNote": "겨울 휴면기 · 단수, 월 1회 소량까지"
+        }
       },
       {
         "no": 4,
         "name": "알부카 스피랄리스",
         "img": "plants/04-albuca-spiralis.jpg",
-        "src": "iNaturalist photo 44500748"
+        "src": "iNaturalist photo 44500748",
+        "water": {
+          "months": [
+            7,
+            7,
+            7,
+            10,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            14,
+            7,
+            7,
+            7
+          ],
+          "growNote": "동형 성장기 · 흙이 마르면 흠뻑, 주 1회",
+          "restNote": "여름 휴면기 · 완전 단수, 서늘한 그늘 보관"
+        }
       },
       {
         "no": 5,
         "name": "페라고늄 아펜디쿨라텀",
         "img": "plants/05-pelargonium-appendiculatum.jpg",
-        "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)"
+        "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)",
+        "water": {
+          "months": [
+            14,
+            14,
+            14,
+            14,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            14,
+            14,
+            14,
+            14
+          ],
+          "growNote": "동형 성장기 · 완전히 마르면 흠뻑, 10~14일",
+          "restNote": "여름 휴면기 · 단수, 월 1회 극소량까지"
+        }
       },
       {
         "no": 6,
         "name": "틸레코돈 부흐홀지아누스",
         "img": "plants/06-tylecodon-buchholzianus.jpg",
-        "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)"
+        "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)",
+        "water": {
+          "months": [
+            10,
+            10,
+            10,
+            10,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            14,
+            10,
+            10,
+            10
+          ],
+          "growNote": "동형 성장기 · 흙이 거의 마르면 관수",
+          "restNote": "여름 휴면기 · 완전 단수, 밑동 썩음 주의"
+        }
       },
       {
         "no": 7,
         "name": "바이네시",
         "img": "plants/07-cyphostemma-bainesii.jpg",
-        "src": "iNaturalist @anibotani (CC BY-SA 4.0)"
+        "src": "iNaturalist @anibotani (CC BY-SA 4.0)",
+        "water": {
+          "months": [
+            45,
+            "단수",
+            30,
+            21,
+            7,
+            6,
+            6,
+            7,
+            10,
+            21,
+            "단수",
+            "단수"
+          ],
+          "growNote": "성장기 · 흙이 마르면 흠뻑, 5~7일",
+          "restNote": "겨울 휴면기 · 잎이 지면 완전 단수"
+        }
       },
       {
         "no": 8,
         "name": "세로페기아 시모네+기키이",
         "img": "plants/08-ceropegia-simoneae-gikyi.jpg",
-        "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)"
+        "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)",
+        "water": {
+          "months": [
+            30,
+            30,
+            21,
+            14,
+            7,
+            7,
+            7,
+            7,
+            10,
+            14,
+            30,
+            "단수"
+          ],
+          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회",
+          "restNote": "겨울 휴면기 · 월 1회 미스트 수준"
+        }
       },
       {
         "no": 9,
         "name": "하월시아 옵투샤",
         "img": "plants/09-haworthia-obtusa.jpg",
-        "src": "Wikimedia Commons (Tariskal, CC0)"
+        "src": "Wikimedia Commons (Tariskal, CC0)",
+        "water": {
+          "months": [
+            18,
+            18,
+            18,
+            18,
+            30,
+            30,
+            30,
+            30,
+            18,
+            18,
+            21,
+            21
+          ],
+          "growNote": "춘추 성장기 · 완전히 마른 뒤 저면관수, 2~3주",
+          "restNote": "여름·한겨울 · 월 1~2회 소량"
+        }
       },
       {
         "no": 10,
         "name": "미니부르게리",
         "img": "plants/10-conophytum-burgeri.jpg",
-        "src": "Wikimedia Commons (Fauzhaid, CC0)"
+        "src": "Wikimedia Commons (Fauzhaid, CC0)",
+        "water": {
+          "months": [
+            14,
+            21,
+            21,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            21,
+            14,
+            14
+          ],
+          "growNote": "동형 성장기 · 소량씩 저녁 관수, 2~3주",
+          "restNote": "여름 휴면기 · 완전 단수, 껍질 속 휴면"
+        }
       },
       {
         "no": 11,
         "name": "불바인 하월소이데스",
         "img": "plants/11-bulbine-haworthioides.jpg",
-        "src": "iNaturalist photo 16010330"
+        "src": "iNaturalist photo 16010330",
+        "water": {
+          "months": [
+            14,
+            14,
+            14,
+            14,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            14,
+            14,
+            14
+          ],
+          "growNote": "동형 성장기 · 잎이 있으면 흙 마를 때 저녁 관수",
+          "restNote": "여름 휴면기 · 완전 단수, 덩이뿌리 썩음 주의"
+        }
       },
       {
         "no": 12,
         "name": "구갑룡",
         "img": "plants/12-dioscorea-elephantipes.jpg",
-        "src": "iNaturalist @omar_cervantes (CC BY 4.0)"
+        "src": "iNaturalist @omar_cervantes (CC BY 4.0)",
+        "water": {
+          "months": [
+            14,
+            7,
+            7,
+            21,
+            "단수",
+            "단수",
+            "단수",
+            "단수",
+            21,
+            14,
+            14,
+            14
+          ],
+          "growNote": "동형 성장기 · 마르면 흠뻑, 1~2주",
+          "restNote": "여름 휴면기 · 완전 단수, 덩굴 마름은 정상"
+        }
       },
       {
         "no": 13,
         "name": "흑룡각",
         "img": "plants/13-orbea-melanantha.jpg",
-        "src": "iNaturalist @mrpopp (CC BY 4.0)"
+        "src": "iNaturalist @mrpopp (CC BY 4.0)",
+        "water": {
+          "months": [
+            21,
+            30,
+            14,
+            14,
+            21,
+            21,
+            21,
+            21,
+            14,
+            14,
+            30,
+            30
+          ],
+          "growNote": "성장기 · 흙이 마르면 충분히, 약 2주",
+          "restNote": "휴면기 · 월 1~2회로 절제"
+        }
       },
       {
         "no": 14,
         "name": "화이트라코비",
         "img": "plants/14-mammillaria-white-racovi.jpg",
-        "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)"
+        "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)",
+        "water": {
+          "months": [
+            30,
+            "단수",
+            21,
+            14,
+            14,
+            14,
+            14,
+            14,
+            14,
+            21,
+            "단수",
+            "단수"
+          ],
+          "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 2주~월 1회",
+          "restNote": "겨울 휴면기 · 거의 단수, 5~10°C 서늘하게"
+        }
       }
-    ]
+    ],
+    "waterNote": "months는 1~12월 권장 급수 간격(일)이며 \"단수\"는 물을 주지 않는 휴면기입니다. index.html의 PLANT_WATER와 같은 값입니다."
   }
 }
