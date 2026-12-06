@@ -1,42 +1,42 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T06:10:00+09:00",
+  "updatedAt": "2026-12-06T14:05:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
-    "observedAt": "2026-12-06T06:05:00+09:00",
+    "observedAt": "2026-12-06T14:02:00+09:00",
     "now": {
       "condition": "흐림",
       "icon": "☁️",
-      "temperature": 10,
-      "feelsLike": 8,
-      "humidity": 91,
+      "temperature": 14,
+      "feelsLike": 10,
+      "humidity": 77,
       "windDirection": "동풍",
-      "windSpeedMs": 3.3,
-      "uvIndex": 0
+      "windSpeedMs": 4.2,
+      "uvIndex": 1
     },
     "today": {
       "date": "2026-12-06",
       "weekday": "일",
       "condition": "흐림 후 이슬비",
       "icon": "🌦️",
-      "summary": "낮 동안 흐림, 저녁 19시부터 이슬비",
-      "precipitation": "강수확률 39~59%",
+      "summary": "낮 동안 흐림, 저녁부터 이슬비 · 밤에는 비",
+      "precipitation": "강수확률 낮 0~28% · 밤 91%",
       "high": 14,
       "low": 10,
       "sunrise": "07:31",
       "sunset": "17:15"
     },
     "forecast": [
-      { "date": "2026-12-07", "weekday": "월", "condition": "비", "icon": "🌧️", "high": 13, "low": 10, "precipitationChance": 95 },
-      { "date": "2026-12-08", "weekday": "화", "condition": "비", "icon": "🌧️", "high": 10, "low": 8, "precipitationChance": 95 },
-      { "date": "2026-12-09", "weekday": "수", "condition": "비", "icon": "🌧️", "high": 8, "low": 5, "precipitationChance": 92 },
-      { "date": "2026-12-10", "weekday": "목", "condition": "이슬비", "icon": "🌦️", "high": 7, "low": 4, "precipitationChance": 84 }
+      { "date": "2026-12-07", "weekday": "월", "condition": "비", "icon": "🌧️", "high": 13, "low": 10, "precipitationChance": 98 },
+      { "date": "2026-12-08", "weekday": "화", "condition": "비", "icon": "🌧️", "high": 10, "low": 8, "precipitationChance": 97 },
+      { "date": "2026-12-09", "weekday": "수", "condition": "비", "icon": "🌧️", "high": 8, "low": 5, "precipitationChance": 95 },
+      { "date": "2026-12-10", "weekday": "목", "condition": "이슬비", "icon": "🌦️", "high": 8, "low": 4, "precipitationChance": 88 }
     ],
     "air": {
       "station": "평택항",
-      "observedAt": "2026-12-06T05:00:00+09:00",
-      "pm10": { "value": 12, "unit": "µg/m³", "grade": "좋음" },
+      "observedAt": "2026-12-06T13:00:00+09:00",
+      "pm10": { "value": 9, "unit": "µg/m³", "grade": "좋음" },
       "pm25": { "value": 7, "unit": "µg/m³", "grade": "좋음" }
     },
     "links": {
@@ -83,10 +83,44 @@
         "site": "G-124",
         "note": "연박용",
         "cadence": "30분 주기 자동 감시",
-        "status": "06:05 기준 전석 마감"
+        "status": "13:35 기준 전석 마감"
       }
     ],
     "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
+  },
+  "market": {
+    "snapshotAt": "2026-12-04T16:00:00-05:00",
+    "snapshotLabel": "12/4(금) 종가",
+    "note": "지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 업비트 시세를 페이지를 열 때마다 새로 읽습니다.",
+    "indexes": [
+      { "id": "dow", "label": "다우존스", "market": "US", "value": 50760.79, "changeAbs": -396.08, "changePct": -0.77 },
+      { "id": "sp500", "label": "S&P 500", "market": "US", "value": 7297.07, "changeAbs": -108.91, "changePct": -1.47 },
+      { "id": "nasdaq", "label": "나스닥", "market": "US", "value": 24186.78, "changeAbs": -586.24, "changePct": -2.37 },
+      { "id": "kospi", "label": "코스피", "market": "KR", "value": 5241.55, "changeAbs": -276.72, "changePct": -5.01 },
+      { "id": "kosdaq", "label": "코스닥", "market": "KR", "value": 711.39, "changeAbs": -44.74, "changePct": -5.92 }
+    ],
+    "fx": {
+      "id": "usdkrw",
+      "label": "원/달러",
+      "value": 1318.85,
+      "prevClose": 1322.7,
+      "prevCloseLabel": "12/4 주간종가",
+      "asOf": "2026-12-06T09:02:00+09:00",
+      "source": "exchangerate-api.com",
+      "cadence": "일 1회 갱신"
+    },
+    "crypto": [
+      { "id": "btc", "label": "비트코인", "symbol": "BTC", "valueKrw": 60770000, "changePct": 2.38, "asOf": "2026-12-06T14:06:00+09:00", "source": "업비트" },
+      { "id": "eth", "label": "이더리움", "symbol": "ETH", "valueKrw": 1919000, "changePct": 4.69, "asOf": "2026-12-06T14:06:00+09:00", "source": "업비트" }
+    ],
+    "news": [
+      { "id": "n1", "tag": "증시", "title": "'검은 금요일' 코스피 5.01% 급락…7거래일 만에 하락", "summary": "5,241.55 마감, 코스닥도 5.92% 내린 711.39. 오픈AI 성장 우려 보도에 오후 급반전, 양 시장 매도 사이드카 발동.", "source": "연합뉴스", "time": "12/4 16:25", "url": "https://www.yna.co.kr/view/AKR20261204135100008" },
+      { "id": "n2", "tag": "증시", "title": "뉴욕증시 AI주 급락…나스닥 2.37%↓, 다우 50,760.79", "summary": "엔비디아 분기보고서 지연 가능성에 7.81% 급락. S&P 500 1.47% 내린 7,297.07로 주간 상승분 반납.", "source": "뉴스1", "time": "12/5 07:01", "url": "https://www.news1.kr/world/usa-canada/6377017" },
+      { "id": "n3", "tag": "가상자산", "title": "비트코인 4만달러선까지 급락…한 달 만에 반토막", "summary": "양자컴퓨터·AI로 암호체계가 무력화할 것이라는 공포에 투자심리 위축. 코인베이스 기준 24시간 14.7% 하락.", "source": "연합뉴스", "time": "12/6 01:34", "url": "https://www.yna.co.kr/view/AKR20261206002000091" },
+      { "id": "n4", "tag": "경제", "title": "한은 4.1% vs 노무라 2.9%…엇갈리는 내년 한국 경제 전망", "summary": "한은은 반도체 호황을 반영해 4.1%로 상향, 노무라·바클리는 각각 2.9%·3.4% 유지. 기준금리 전망도 3.25~3.75%로 갈려.", "source": "연합뉴스", "time": "12/6 06:11", "url": "https://www.yna.co.kr/view/AKR20261205040600002" },
+      { "id": "n5", "tag": "테크", "title": "테슬라 FSD, 프랑스 찬성으로 EU 승인 초읽기…국내 도입은 안갯속", "summary": "15일 EU 회원국 표결을 앞두고 프랑스가 찬성으로 선회. 국내 등록 테슬라 77%인 중국산 모델3·Y는 여전히 쓸 수 없어.", "source": "브릿지경제", "time": "12/6 09:52", "url": "https://www.viva100.com/article/20261206500208" },
+      { "id": "n6", "tag": "사회", "title": "주말 전국 폭우·강풍 피해 속출…최대 103.5㎜", "summary": "강풍에 간판·지붕 낙하, 항공편 결항·지연 잇따라. 오후부터 다시 바람이 강해질 전망.", "source": "연합뉴스", "time": "12/6 10:30", "url": "https://www.yna.co.kr/view/AKR20261206012900053" }
+    ]
   },
   "ais": [
     {
@@ -97,55 +131,35 @@
       "role": "일상 비서",
       "accent": "#8b7bff",
       "status": "가동 중",
-      "plan": "Free Plan",
-      "credit": "미입력",
-      "creditNote": "앱에서 직접 입력",
+      "plan": "Free plan",
+      "credit": "앱에서 확인",
+      "creditNote": "Free plan · 잔여 크레딧은 피클 앱 설정에서 확인",
       "tasks": [
         {
           "id": "pickle-t1",
           "title": "진위천캠핑장 12/25~26 G-124 빈자리 감시",
           "status": "진행 중",
-          "detail": "30분 주기 자동 점검 · 현재 전석 매진"
+          "detail": "30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림"
         },
         {
           "id": "pickle-t2",
           "title": "매일 아침 06:32 일일 브리핑",
           "status": "진행 중",
-          "detail": "증시·환율·가상자산·평택 날씨·일정 요약"
+          "detail": "미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약"
         },
         {
           "id": "pickle-t3",
+          "title": "GitHub AI 대시보드",
+          "status": "진행 중",
+          "detail": "Clarks0nn/dashboard 관리 · 피클 현황/날씨/캠핑 통합"
+        },
+        {
+          "id": "pickle-t4",
           "title": "식물 14종 관리표 미니앱",
           "status": "완료",
           "detail": "대표사진·특징·관리법 정리 및 합식 반영"
         }
       ]
-    },
-    {
-      "id": "muse",
-      "name": "Muse",
-      "nameKo": "뮤즈",
-      "alias": "",
-      "role": "AI 앱",
-      "accent": "#ff9f66",
-      "status": "수동 관리",
-      "plan": "",
-      "credit": "미입력",
-      "creditNote": "확인한 값을 직접 입력",
-      "tasks": []
-    },
-    {
-      "id": "keyring",
-      "name": "Keyring",
-      "nameKo": "키링",
-      "alias": "",
-      "role": "AI 앱",
-      "accent": "#3ac9c0",
-      "status": "수동 관리",
-      "plan": "",
-      "credit": "미입력",
-      "creditNote": "확인한 값을 직접 입력",
-      "tasks": []
     }
   ]
 }

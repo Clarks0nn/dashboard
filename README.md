@@ -1,9 +1,9 @@
-# AI 대시보드
+# Dashboard
 
-피클(Pickle) · 뮤즈(Muse) · 키링(Keyring)의 **현재 작업 상태**와 **잔여 크레딧**, 그리고 **평택 날씨**와 **진위천캠핑장 예약 정보**를 한 화면에서 보는 다크 모드 대시보드입니다.
+피클(Pickle, 조조)의 **현재 작업 상태**와 **플랜·잔여 크레딧**, **증시·환율·가상자산 시세와 짧은 뉴스**, **평택 날씨**, **진위천캠핑장 예약 정보**, 그리고 **식물 14종 관리표**를 한 화면에서 보는 다크 모드 대시보드입니다.
 
 - 외부 라이브러리·CDN 없이 `index.html` 하나로 동작합니다.
-- 휴대폰(갤럭시 Z 폴드7 포함)과 데스크톱 모두에 맞춰 반응형으로 배치됩니다.
+- 휴대폰(갤럭시 Z 폴드7 포함)과 데스크톱 모두에 맞춰 반응형으로 배치됩니다. AI 카드는 현재 피클(조조) 하나뿐이라, 넓은 화면에서는 카드 안을 왼쪽(이름·상태·플랜·크레딧)과 오른쪽(작업 목록) 두 단으로 나눠 폭을 고르게 씁니다.
 - 크레딧과 작업 항목은 화면에서 바로 고칠 수 있고, 수정 내용은 그 브라우저의 `localStorage`에 저장됩니다.
 
 ## 파일 구성
@@ -11,8 +11,34 @@
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 대시보드 화면 (HTML + CSS + JS, 자기완결형) |
-| `data.json` | 화면에 표시할 데이터 (AI 목록·상태·플랜·크레딧·작업, 평택 날씨, 진위천캠핑장 예약 정보) |
+| `data.json` | 화면에 표시할 데이터 (AI 목록·상태·플랜·크레딧·작업, 시장 지수·뉴스, 평택 날씨, 진위천캠핑장 예약 정보) |
+| `plants/` | 식물 14종 대표 사진 (원본) |
+| `plants/thumbs/` | 식물 카드용 정사각 썸네일 (420×420) |
 | `README.md` | 이 문서 |
+
+## 시장 · 뉴스
+
+AI 카드 아래에 시장 카드와 뉴스 목록이 있습니다. **실시간으로 읽는 항목과 `data.json`에 담아 두는 기준값을 섞지 않습니다.**
+
+| 항목 | 방식 | 표시 |
+| --- | --- | --- |
+| 비트코인(BTC), 이더리움(ETH) 원화 시세 | **실시간** — 브라우저에서 업비트 공개 API(`api.upbit.com/v1/ticker`)를 직접 호출. 페이지를 열 때 + 60초마다 갱신 | 타일 오른쪽 위 `LIVE`, 아래 `업비트 · HH:MM 기준` |
+| 원/달러 환율 | **실시간(하루 1회 갱신)** — `open.er-api.com` 공개 API | `LIVE`, `exchangerate-api.com · M/D HH:MM 기준 · 일 1회 갱신` |
+| 다우 · S&P 500 · 나스닥 · 코스피 · 코스닥 | **기준값(스냅샷)** — 휴장일에는 지수가 갱신되지 않고, 브라우저에서 직접 부를 수 있는 무료 지수 API도 CORS로 막혀 있어 `data.json`에 마지막 종가를 적어 둡니다 | `종가` 태그, `미국/한국 거래소 · 12/4(금) 마감` |
+| 짧은 뉴스 6건 | **기준값(스냅샷)** — 확인한 기사 제목·요약·원문 링크를 `data.json`에 적어 둡니다 | `지수·뉴스 12/4(금) 종가` 배지, 항목마다 출처·시각 |
+
+- 실시간 호출이 실패하면(오프라인, API 차단) 그 타일은 조용히 `data.json` 값으로 남고 태그도 `기준`으로 바뀝니다. 되지 않는 연동을 `LIVE`로 표시하지 않습니다.
+- 지수·뉴스를 새 값으로 바꿀 때는 `data.json`의 `market.indexes`·`market.news`와 `market.snapshotLabel`을 함께 고쳐 커밋합니다.
+- 뉴스 링크는 새 탭에서 열립니다.
+
+## 식물 14종 관리표
+
+`plants-guide`에 정리한 14종(대표 사진·특징·햇빛·물주기·최저온도·관리 팁·주의사항)을 대시보드 안에 그대로 옮겼습니다.
+
+- 사진 타일을 누르면 아래에서 상세 시트가 올라와 사진·특징·햇빛·물(성장기/휴면기)·최저온도·합식 여부·관리 팁·주의사항을 봅니다. `Esc` 또는 바깥을 누르면 닫힙니다.
+- 위쪽 칩으로 `전체 14` / `동형 6` / `하형 7` / `춘추형 1`을 골라 볼 수 있습니다.
+- 타일은 `plants/thumbs/`의 정사각 썸네일, 상세 시트는 `plants/`의 원본 사진을 씁니다.
+- 사진은 각 종의 대표 개체라 실제 개체와 수형이 다를 수 있습니다. 출처: Wikimedia Commons(Yercaud-elango, C T Johansson, HelenaH, Petar43, Tariskal, Siamadenium) · iNaturalist.
 
 ## 날씨 · 캠핑장 정보
 
@@ -63,14 +89,14 @@
 ```json
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T06:10:00+09:00",
+  "updatedAt": "2026-12-06T14:05:00+09:00",
   "weather": {
     "place": "경기도 평택시",
-    "observedAt": "2026-12-06T06:05:00+09:00",
-    "now": { "condition": "흐림", "icon": "☁️", "temperature": 10, "feelsLike": 8, "humidity": 91, "windDirection": "동풍", "windSpeedMs": 3.3 },
-    "today": { "summary": "낮 동안 흐림, 저녁 19시부터 이슬비", "precipitation": "강수확률 39~59%", "high": 14, "low": 10, "sunrise": "07:31", "sunset": "17:15" },
-    "forecast": [{ "date": "2026-12-07", "weekday": "월", "condition": "비", "icon": "🌧️", "high": 13, "low": 10, "precipitationChance": 95 }],
-    "air": { "station": "평택항", "observedAt": "2026-12-06T05:00:00+09:00", "pm10": { "value": 12, "unit": "µg/m³", "grade": "좋음" }, "pm25": { "value": 7, "unit": "µg/m³", "grade": "좋음" } },
+    "observedAt": "2026-12-06T14:02:00+09:00",
+    "now": { "condition": "흐림", "icon": "☁️", "temperature": 14, "feelsLike": 10, "humidity": 77, "windDirection": "동풍", "windSpeedMs": 4.2 },
+    "today": { "summary": "낮 동안 흐림, 저녁부터 이슬비 · 밤에는 비", "precipitation": "강수확률 낮 0~28% · 밤 91%", "high": 14, "low": 10, "sunrise": "07:31", "sunset": "17:15" },
+    "forecast": [{ "date": "2026-12-07", "weekday": "월", "condition": "비", "icon": "🌧️", "high": 13, "low": 10, "precipitationChance": 98 }],
+    "air": { "station": "평택항", "observedAt": "2026-12-06T13:00:00+09:00", "pm10": { "value": 9, "unit": "µg/m³", "grade": "좋음" }, "pm25": { "value": 7, "unit": "µg/m³", "grade": "좋음" } },
     "links": { "weather": "https://developer.apple.com/weatherkit/data-source-attribution/", "air": "https://www.airkorea.or.kr/" }
   },
   "camping": {
@@ -83,7 +109,7 @@
       { "dateLabel": "12/18(금)", "endLabel": "12/20(일)", "nights": 2, "site": "H-129", "zone": "H구역", "size": "9m×6m", "parking": "주차 파쇄석", "freeCancel": "무료취소 ~12/13 00:00 · ~12/14 00:00" }
     ],
     "watching": [
-      { "dateLabel": "12/25(금)", "endLabel": "12/26(토)", "nights": 1, "site": "G-124", "note": "연박용", "cadence": "30분 주기 자동 감시", "status": "06:05 기준 전석 마감" }
+      { "dateLabel": "12/25(금)", "endLabel": "12/26(토)", "nights": 1, "site": "G-124", "note": "연박용", "cadence": "30분 주기 자동 감시", "status": "13:35 기준 전석 마감" }
     ],
     "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
   },
@@ -96,9 +122,9 @@
       "role": "일상 비서",
       "accent": "#8b7bff",
       "status": "가동 중",
-      "plan": "Free Plan",
-      "credit": "미입력",
-      "creditNote": "앱에서 직접 입력",
+      "plan": "Free plan",
+      "credit": "앱에서 확인",
+      "creditNote": "Free plan · 잔여 크레딧은 피클 앱 설정에서 확인",
       "tasks": [
         {
           "id": "pickle-t1",
@@ -112,13 +138,16 @@
 }
 ```
 
-- `weather` · `camping`은 선택 항목입니다. 없으면 해당 카드가 나타나지 않습니다.
+- `weather` · `camping` · `market`은 선택 항목입니다. 없으면 해당 카드가 나타나지 않습니다.
+- `market`은 `indexes[]`(label·market·value·changePct), `fx`(value·prevClose·prevCloseLabel·asOf·source·cadence), `crypto[]`(label·symbol·valueKrw·changePct·asOf·source), `news[]`(tag·title·summary·source·time·url)로 이루어집니다. 이 값은 화면에서 고칠 수 없고 `data.json`에서만 바뀝니다(가상자산·환율 타일은 페이지를 열 때 실시간 값으로 덮어씁니다).
 - `alias`는 피클 비서의 이름으로, 카드 부제에 `피클 · 조조 · 일상 비서`처럼 표시됩니다.
 - 날씨 아이콘(`icon`)은 이모지를 그대로 씁니다. 대기질 `grade`는 `좋음` · `보통` · `나쁨` · `매우나쁨`이며 색으로 구분됩니다.
 
 - `status`(카드): `가동 중` · `수동 관리` · `점검 중` · `대기` · `중지`
 - `status`(작업): `진행 중` · `완료`
-- `credit`은 숫자든 글자든 그대로 표시됩니다. (예: `"12,500"`, `"미입력"`)
+- `credit`은 숫자든 글자든 그대로 표시됩니다. (예: `"12,500"`, `"앱에서 확인"`)
+- 피클의 잔여 크레딧은 대시보드에서 실시간으로 읽어올 수 없어 `"앱에서 확인"`으로 두고, 실제 숫자는 피클 앱의 설정 화면에서 확인합니다. 숫자를 확인하지 않은 상태에서 임의의 값을 넣지 않습니다.
+- `ais` 배열에는 현재 피클 하나만 들어 있습니다. 카드가 하나면 넓은 화면(880px 이상)에서 카드 안이 두 단으로 나뉘고, 좁은 화면에서는 한 단으로 쌓입니다.
 - 작업을 추가·수정했다면 `updatedAt`도 함께 바꿔 주세요.
 - 날씨·캠핑장 값은 화면에서 고칠 수 없고 `data.json`에서만 바뀝니다. `현재 상태를 data.json으로 내려받기`는 그 두 값을 함께 담아 내려받습니다.
 
@@ -130,6 +159,7 @@
 ## 동작 방식
 
 - 페이지를 열면 `data.json`을 읽어 표시합니다.
+- 이어서 업비트(비트코인·이더리움)와 `open.er-api.com`(원/달러)을 브라우저에서 직접 호출해 시세 타일을 실시간 값으로 바꾸고, 60초마다 다시 확인합니다. 두 호출은 API가 CORS를 허용해 실제로 브라우저에서 200 OK가 나오는 것을 확인한 뒤 붙였습니다.
 - `data.json`을 읽지 못하면(오프라인, `file://`로 직접 열기 등) `index.html`에 내장된 기본 데이터로 표시합니다.
 - 브라우저에 저장된 수정이 있으면 그 내용을 우선 적용합니다. 저장 키는 `ai-dashboard.v1`입니다.
 

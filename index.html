@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080f">
-<meta name="description" content="피클·뮤즈·키링의 현재 작업 상태와 잔여 크레딧, 평택 날씨와 진위천캠핑장 예약 정보를 한눈에 보는 대시보드">
-<title>AI 대시보드</title>
+<meta name="description" content="피클(조조)의 현재 작업 상태와 플랜·크레딧, 평택 날씨와 진위천캠핑장 예약 정보를 한눈에 보는 대시보드">
+<title>Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
@@ -202,6 +202,30 @@
   .card:nth-child(3){animation-delay:.12s}
   .card:nth-child(4){animation-delay:.18s}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* AI 카드가 하나뿐일 때: 한 열로 좁게 남거나 오른쪽이 비지 않도록 두 단으로 나눠 배치 */
+  .grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+  @media (min-width:880px){
+    .grid[data-count="1"] > .card{
+      display:grid;
+      grid-template-columns:minmax(0,.92fr) minmax(0,1.5fr);
+      grid-template-rows:auto auto 1fr auto;
+      grid-template-areas:
+        "head  thead"
+        "stats tasks"
+        ".     tasks"
+        "add   tasks";
+      column-gap:clamp(20px,2.6vw,34px);
+      align-items:start;
+      padding:22px 24px 20px;
+    }
+    .grid[data-count="1"] > .card > .card-top{grid-area:head}
+    .grid[data-count="1"] > .card > .stats{grid-area:stats;margin:16px 0 0}
+    .grid[data-count="1"] > .card > .tasks-head{grid-area:thead;margin:0 0 8px;align-self:end}
+    .grid[data-count="1"] > .card > .tasks{grid-area:tasks}
+    .grid[data-count="1"] > .card > .add-toggle{grid-area:add;align-self:end}
+    .grid[data-count="1"] > .card > .add-form{grid-area:add}
+  }
 
   .card-top{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}
   .mono{
@@ -540,6 +564,138 @@
   }
   .camp-privacy{margin:10px 0 0;font-size:10.5px;color:var(--dim);position:relative;z-index:1}
 
+  /* ---------- panels: market / news / plants ---------- */
+  .panel{
+    position:relative;
+    margin-top:clamp(16px,2.2vw,22px);
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 20px 18px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .panel::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent,#8b7bff),transparent);opacity:.5;
+  }
+  .panel::after{
+    content:"";position:absolute;width:190px;height:190px;right:-80px;top:-100px;
+    border-radius:50%;background:var(--accent,#8b7bff);opacity:.12;filter:blur(46px);pointer-events:none;
+  }
+  .panel-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:16px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:center;gap:7px}
+  .panel-head h2 .p-ico{color:var(--accent,#8b7bff);flex:0 0 auto}
+  .panel-head h2 .p-ico path{vector-effect:non-scaling-stroke}
+  .panel-sub{margin:3px 0 0;font-size:11.5px;color:var(--dim);letter-spacing:-.01em}
+  .panel-head .badge-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--live);flex:0 0 auto;box-shadow:0 0 0 3px rgba(61,220,151,.18);animation:pulse-live 2.4s ease-in-out infinite}
+  .pill-live{
+    display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.06em;
+    color:#8ee9c0;background:rgba(61,220,151,.11);border:1px solid rgba(61,220,151,.26);
+    border-radius:999px;padding:3px 8px;text-transform:uppercase;
+  }
+  .pill-snap{
+    display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:-.01em;
+    color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:999px;padding:3px 8px;white-space:nowrap;
+  }
+
+  .mk-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;
+  }
+  .mk{
+    background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;
+    padding:10px 12px;min-width:0;
+  }
+  .mk-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .mk-k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mk-tag{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:999px;flex:0 0 auto}
+  .mk-tag.live{color:#8ee9c0;background:rgba(61,220,151,.13)}
+  .mk-tag.snap{color:var(--dim);background:rgba(255,255,255,.05)}
+  .mk-v{font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mk-v small{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:0;margin-left:2px}
+  .mk-d{font-size:11.5px;font-weight:750;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--dim)}
+  .mk-d[data-dir="up"]{color:#ff8f9b}
+  .mk-d[data-dir="down"]{color:#8bbcff}
+  .mk-src{font-size:10px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all}
+  @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .mk-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
+
+  .news-list{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+  .news-item{padding:11px 2px;border-top:1px solid rgba(255,255,255,.05)}
+  .news-list .news-item:first-child{border-top:0;padding-top:4px}
+  .news-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;color:var(--dim)}
+  .news-tag{font-size:9.5px;font-weight:800;letter-spacing:.02em;padding:1px 7px;border-radius:999px;background:rgba(139,123,255,.14);color:#c9bcff;border:1px solid rgba(139,123,255,.24)}
+  .news-title{margin:5px 0 0;font-size:13.5px;font-weight:700;line-height:1.45;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+  .news-title a{color:var(--text);text-decoration:none;border-bottom:1px solid transparent}
+  .news-title a:hover{color:#fff;border-bottom-color:rgba(255,255,255,.35)}
+  .news-sum{margin:4px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted);word-break:keep-all;overflow-wrap:break-word}
+
+  /* plants */
+  .plant-tools{position:relative;z-index:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px}
+  .plant-chip{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+    font:inherit;font-size:12px;font-weight:650;padding:5px 11px;border-radius:999px;cursor:pointer;
+    transition:all .15s ease;white-space:nowrap;
+  }
+  .plant-chip:hover{color:var(--text)}
+  .plant-chip.on{background:rgba(139,123,255,.16);border-color:rgba(139,123,255,.42);color:#d9d2ff}
+  .plant-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin-top:12px;
+  }
+  .plant{
+    appearance:none;border:1px solid var(--line-soft);background:rgba(0,0,0,.22);padding:0;cursor:pointer;
+    border-radius:13px;overflow:hidden;text-align:left;color:inherit;font:inherit;min-width:0;
+    transition:transform .14s ease,border-color .14s ease,background .14s ease;
+  }
+  .plant:hover{transform:translateY(-2px);border-color:rgba(139,123,255,.4);background:rgba(139,123,255,.06)}
+  .plant:active{transform:none}
+  .plant img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#0e1018}
+  .plant-meta{padding:7px 9px 9px}
+  .plant-name{font-size:11.8px;font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;min-height:2.6em}
+  .plant-type{margin-top:4px;font-size:9.5px;font-weight:750;letter-spacing:-.01em;display:inline-block;padding:1px 6px;border-radius:999px}
+  .plant-type.winter{color:#8fd3f4;background:rgba(99,179,255,.14)}
+  .plant-type.summer{color:#ffbd94;background:rgba(255,159,102,.14)}
+  .plant-type.spring{color:#a8e6bb;background:rgba(61,220,151,.13)}
+  .plant-mix{margin-left:4px;font-size:9px;font-weight:800;color:#d9d2ff;background:rgba(139,123,255,.18);border-radius:999px;padding:1px 6px}
+
+  /* plant detail sheet */
+  .sheet-back{
+    position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(4,6,12,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:0;
+  }
+  .sheet-back.show{display:flex}
+  .sheet{
+    width:min(560px,100%);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:#11131b;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+    box-shadow:0 -20px 60px -20px rgba(0,0,0,.9);animation:sheet-up .22s ease both;
+  }
+  @keyframes sheet-up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-photo{position:relative}
+  .sheet-photo img{display:block;width:100%;max-height:44vh;object-fit:cover;background:#080a10}
+  .sheet-close{
+    position:absolute;top:10px;right:10px;appearance:none;border:1px solid rgba(255,255,255,.2);
+    background:rgba(10,12,18,.72);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;
+    font-size:15px;line-height:1;display:grid;place-content:center;
+  }
+  .sheet-body{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet-name{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sheet-sci{margin:3px 0 0;font-size:11.5px;color:var(--dim);font-style:italic}
+  .sheet-feat{margin:10px 0 0;font-size:12.8px;line-height:1.6;color:#dfe4f0;word-break:keep-all;overflow-wrap:break-word}
+  .sheet-specs{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;margin-top:12px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;font-size:12px}
+  .sheet-specs dt{color:var(--dim);font-weight:700;font-size:11px;letter-spacing:.01em}
+  .sheet-specs dd{margin:0;color:var(--text);word-break:keep-all;overflow-wrap:break-word}
+  .sheet-tip{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--muted);word-break:keep-all;overflow-wrap:break-word}
+  .sheet-warn{margin:8px 0 0;font-size:12px;line-height:1.55;color:#ffd9a3;background:rgba(255,196,61,.08);border:1px solid rgba(255,196,61,.2);border-radius:10px;padding:8px 10px;word-break:keep-all;overflow-wrap:break-word}
+  @media (min-width:720px){
+    .sheet-back{align-items:center;padding:24px}
+    .sheet{border:1px solid var(--line);border-radius:20px}
+  }
+
   /* footer */
   .foot{
     margin-top:34px;padding-top:18px;border-top:1px solid var(--line-soft);
@@ -595,6 +751,13 @@
     .wx-days{gap:5px}
     .wx-metric{padding:8px 9px}
     .chip{padding:7px 10px}
+    .panel{padding:17px 15px 15px;border-radius:19px}
+    .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .mk{padding:9px 10px}
+    .mk-v{font-size:17px}
+    .plant-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .plant-meta{padding:6px 7px 8px}
+    .plant-name{font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -607,8 +770,8 @@
     <div class="brand">
       <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
       <div>
-        <h1>AI 대시보드</h1>
-        <p class="sub">피클 · 뮤즈 · 키링의 작업 상태와 크레딧 · 평택 날씨 · 캠핑 예약</p>
+        <h1>Dashboard</h1>
+        <p class="sub">피클 · 조조의 작업 상태와 크레딧 · 시장·뉴스 · 평택 날씨 · 캠핑 예약</p>
       </div>
     </div>
     <div class="meta">
@@ -629,10 +792,62 @@
 
   <main class="grid" id="cards"></main>
 
+  <section class="panel" id="market" aria-label="증시·환율·가상자산 시세" style="--accent:#63b3ff">
+    <div class="panel-head">
+      <div>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 16.8 8.6 11l3.7 3.6L21 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 6.6H21v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 시장</h2>
+        <p class="panel-sub" id="marketSub">증시 · 환율 · 가상자산</p>
+      </div>
+      <div class="badge-wrap" id="marketBadges"></div>
+    </div>
+    <div class="mk-grid" id="marketGrid"></div>
+    <p class="mk-note" id="marketNote"></p>
+  </section>
+
+  <section class="panel" id="news" aria-label="주요 뉴스" style="--accent:#ff9f66">
+    <div class="panel-head">
+      <div>
+        <h2>📰 주요 뉴스</h2>
+        <p class="panel-sub" id="newsSub">짧게 정리한 6건 · 원문 링크</p>
+      </div>
+      <div class="badge-wrap"><span class="pill-snap" id="newsStamp">불러오는 중</span></div>
+    </div>
+    <ul class="news-list" id="newsList"></ul>
+  </section>
+
+  <section class="panel" id="plants" aria-label="식물 14종 관리표" style="--accent:#3ddc97">
+    <div class="panel-head">
+      <div>
+        <h2>🪴 식물 14종 관리표</h2>
+        <p class="panel-sub">12월 겨울 기준 · 동형 6종은 지금 성장기, 하형 7종은 휴면기, 옵투샤는 춘추형</p>
+      </div>
+      <div class="badge-wrap"><span class="pill-snap">사진을 누르면 관리법</span></div>
+    </div>
+    <div class="plant-tools" id="plantChips" role="group" aria-label="식물 유형 필터"></div>
+    <div class="plant-grid" id="plantGrid"></div>
+  </section>
+
   <footer class="foot">
     <p>연락처·주소·예약번호 같은 개인정보 없이, 작업 상태와 크레딧만 표시합니다.<br>크레딧·작업 수정은 이 브라우저에만 저장됩니다.</p>
     <button class="link" id="downloadBtn" type="button">현재 상태를 data.json으로 내려받기</button>
   </footer>
+</div>
+
+<div class="sheet-back" id="plantSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <div class="sheet-photo">
+      <img id="sheetImg" alt="">
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <h3 class="sheet-name" id="sheetName"></h3>
+      <p class="sheet-sci" id="sheetSci"></p>
+      <p class="sheet-feat" id="sheetFeat"></p>
+      <dl class="sheet-specs" id="sheetSpecs"></dl>
+      <p class="sheet-tip" id="sheetTip"></p>
+      <p class="sheet-warn" id="sheetWarn"></p>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -649,27 +864,27 @@
   /* data.json을 못 읽어도 화면이 뜨도록 하는 기본값 (data.json과 같은 내용) */
   const DEFAULT_DATA = {
     schemaVersion: 2,
-    updatedAt: '2026-12-06T06:10:00+09:00',
+    updatedAt: '2026-12-06T14:05:00+09:00',
     weather: {
       place: '경기도 평택시',
       placeEn: 'Pyeongtaek-si, Gyeonggi-do, South Korea',
-      observedAt: '2026-12-06T06:05:00+09:00',
-      now: { condition: '흐림', icon: '☁️', temperature: 10, feelsLike: 8, humidity: 91, windDirection: '동풍', windSpeedMs: 3.3, uvIndex: 0 },
+      observedAt: '2026-12-06T14:02:00+09:00',
+      now: { condition: '흐림', icon: '☁️', temperature: 14, feelsLike: 10, humidity: 77, windDirection: '동풍', windSpeedMs: 4.2, uvIndex: 1 },
       today: {
         date: '2026-12-06', weekday: '일', condition: '흐림 후 이슬비', icon: '🌦️',
-        summary: '낮 동안 흐림, 저녁 19시부터 이슬비',
-        precipitation: '강수확률 39~59%',
+        summary: '낮 동안 흐림, 저녁부터 이슬비 · 밤에는 비',
+        precipitation: '강수확률 낮 0~28% · 밤 91%',
         high: 14, low: 10, sunrise: '07:31', sunset: '17:15'
       },
       forecast: [
-        { date: '2026-12-07', weekday: '월', condition: '비', icon: '🌧️', high: 13, low: 10, precipitationChance: 95 },
-        { date: '2026-12-08', weekday: '화', condition: '비', icon: '🌧️', high: 10, low: 8, precipitationChance: 95 },
-        { date: '2026-12-09', weekday: '수', condition: '비', icon: '🌧️', high: 8, low: 5, precipitationChance: 92 },
-        { date: '2026-12-10', weekday: '목', condition: '이슬비', icon: '🌦️', high: 7, low: 4, precipitationChance: 84 }
+        { date: '2026-12-07', weekday: '월', condition: '비', icon: '🌧️', high: 13, low: 10, precipitationChance: 98 },
+        { date: '2026-12-08', weekday: '화', condition: '비', icon: '🌧️', high: 10, low: 8, precipitationChance: 97 },
+        { date: '2026-12-09', weekday: '수', condition: '비', icon: '🌧️', high: 8, low: 5, precipitationChance: 95 },
+        { date: '2026-12-10', weekday: '목', condition: '이슬비', icon: '🌦️', high: 8, low: 4, precipitationChance: 88 }
       ],
       air: {
-        station: '평택항', observedAt: '2026-12-06T05:00:00+09:00',
-        pm10: { value: 12, unit: 'µg/m³', grade: '좋음' },
+        station: '평택항', observedAt: '2026-12-06T13:00:00+09:00',
+        pm10: { value: 9, unit: 'µg/m³', grade: '좋음' },
         pm25: { value: 7, unit: 'µg/m³', grade: '좋음' }
       },
       links: {
@@ -688,32 +903,50 @@
         { id: 'r-1226', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00' }
       ],
       watching: [
-        { id: 'w-1225', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '06:05 기준 전석 마감' }
+        { id: 'w-1225', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감' }
       ],
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
+    },
+    market: {
+      snapshotAt: '2026-12-04T16:00:00-05:00',
+      snapshotLabel: '12/4(금) 종가',
+      note: '지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 업비트 시세를 페이지를 열 때마다 새로 읽습니다.',
+      indexes: [
+        { id: 'dow', label: '다우존스', market: 'US', value: 50760.79, changeAbs: -396.08, changePct: -0.77 },
+        { id: 'sp500', label: 'S&P 500', market: 'US', value: 7297.07, changeAbs: -108.91, changePct: -1.47 },
+        { id: 'nasdaq', label: '나스닥', market: 'US', value: 24186.78, changeAbs: -586.24, changePct: -2.37 },
+        { id: 'kospi', label: '코스피', market: 'KR', value: 5241.55, changeAbs: -276.72, changePct: -5.01 },
+        { id: 'kosdaq', label: '코스닥', market: 'KR', value: 711.39, changeAbs: -44.74, changePct: -5.92 }
+      ],
+      fx: {
+        id: 'usdkrw', label: '원/달러', value: 1318.85,
+        prevClose: 1322.7, prevCloseLabel: '12/4 주간종가',
+        asOf: '2026-12-06T09:02:00+09:00', source: 'exchangerate-api.com', cadence: '일 1회 갱신'
+      },
+      crypto: [
+        { id: 'btc', label: '비트코인', symbol: 'BTC', valueKrw: 60770000, changePct: 2.38, asOf: '2026-12-06T14:06:00+09:00', source: '업비트' },
+        { id: 'eth', label: '이더리움', symbol: 'ETH', valueKrw: 1919000, changePct: 4.69, asOf: '2026-12-06T14:06:00+09:00', source: '업비트' }
+      ],
+      news: [
+        { id: 'n1', tag: '증시', title: "'검은 금요일' 코스피 5.01% 급락…7거래일 만에 하락", summary: '5,241.55 마감, 코스닥도 5.92% 내린 711.39. 오픈AI 성장 우려 보도에 오후 급반전, 양 시장 매도 사이드카 발동.', source: '연합뉴스', time: '12/4 16:25', url: 'https://www.yna.co.kr/view/AKR20261204135100008' },
+        { id: 'n2', tag: '증시', title: '뉴욕증시 AI주 급락…나스닥 2.37%↓, 다우 50,760.79', summary: '엔비디아 분기보고서 지연 가능성에 7.81% 급락. S&P 500 1.47% 내린 7,297.07로 주간 상승분 반납.', source: '뉴스1', time: '12/5 07:01', url: 'https://www.news1.kr/world/usa-canada/6377017' },
+        { id: 'n3', tag: '가상자산', title: '비트코인 4만달러선까지 급락…한 달 만에 반토막', summary: '양자컴퓨터·AI로 암호체계가 무력화할 것이라는 공포에 투자심리 위축. 코인베이스 기준 24시간 14.7% 하락.', source: '연합뉴스', time: '12/6 01:34', url: 'https://www.yna.co.kr/view/AKR20261206002000091' },
+        { id: 'n4', tag: '경제', title: '한은 4.1% vs 노무라 2.9%…엇갈리는 내년 한국 경제 전망', summary: '한은은 반도체 호황을 반영해 4.1%로 상향, 노무라·바클리는 각각 2.9%·3.4% 유지. 기준금리 전망도 3.25~3.75%로 갈려.', source: '연합뉴스', time: '12/6 06:11', url: 'https://www.yna.co.kr/view/AKR20261205040600002' },
+        { id: 'n5', tag: '테크', title: '테슬라 FSD, 프랑스 찬성으로 EU 승인 초읽기…국내 도입은 안갯속', summary: '15일 EU 회원국 표결을 앞두고 프랑스가 찬성으로 선회. 국내 등록 테슬라 77%인 중국산 모델3·Y는 여전히 쓸 수 없어.', source: '브릿지경제', time: '12/6 09:52', url: 'https://www.viva100.com/article/20261206500208' },
+        { id: 'n6', tag: '사회', title: '주말 전국 폭우·강풍 피해 속출…최대 103.5㎜', summary: '강풍에 간판·지붕 낙하, 항공편 결항·지연 잇따라. 오후부터 다시 바람이 강해질 전망.', source: '연합뉴스', time: '12/6 10:30', url: 'https://www.yna.co.kr/view/AKR20261206012900053' }
+      ]
     },
     ais: [
       {
         id: 'pickle', name: 'Pickle', nameKo: '피클', alias: '조조', role: '일상 비서',
-        accent: '#8b7bff', status: '가동 중', plan: 'Free Plan',
-        credit: '미입력', creditNote: '앱에서 직접 입력',
+        accent: '#8b7bff', status: '가동 중', plan: 'Free plan',
+        credit: '앱에서 확인', creditNote: 'Free plan · 잔여 크레딧은 피클 앱 설정에서 확인',
         tasks: [
-          { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 현재 전석 매진' },
-          { id: 'pickle-t2', title: '매일 아침 06:32 일일 브리핑', status: '진행 중', detail: '증시·환율·가상자산·평택 날씨·일정 요약' },
-          { id: 'pickle-t3', title: '식물 14종 관리표 미니앱', status: '완료', detail: '대표사진·특징·관리법 정리 및 합식 반영' }
+          { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림' },
+          { id: 'pickle-t2', title: '매일 아침 06:32 일일 브리핑', status: '진행 중', detail: '미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약' },
+          { id: 'pickle-t3', title: 'GitHub AI 대시보드', status: '진행 중', detail: 'Clarks0nn/dashboard 관리 · 피클 현황/날씨/캠핑 통합' },
+          { id: 'pickle-t4', title: '식물 14종 관리표 미니앱', status: '완료', detail: '대표사진·특징·관리법 정리 및 합식 반영' }
         ]
-      },
-      {
-        id: 'muse', name: 'Muse', nameKo: '뮤즈', alias: '', role: 'AI 앱',
-        accent: '#ff9f66', status: '수동 관리', plan: '',
-        credit: '미입력', creditNote: '확인한 값을 직접 입력',
-        tasks: []
-      },
-      {
-        id: 'keyring', name: 'Keyring', nameKo: '키링', alias: '', role: 'AI 앱',
-        accent: '#3ac9c0', status: '수동 관리', plan: '',
-        credit: '미입력', creditNote: '확인한 값을 직접 입력',
-        tasks: []
       }
     ]
   };
@@ -741,6 +974,25 @@
   const downloadBtn = document.getElementById('downloadBtn');
   const toastEl = document.getElementById('toast');
   const glanceEl = document.getElementById('glance');
+  const marketEl = document.getElementById('market');
+  const marketGridEl = document.getElementById('marketGrid');
+  const marketBadgesEl = document.getElementById('marketBadges');
+  const marketSubEl = document.getElementById('marketSub');
+  const marketNoteEl = document.getElementById('marketNote');
+  const newsListEl = document.getElementById('newsList');
+  const newsSubEl = document.getElementById('newsSub');
+  const newsStampEl = document.getElementById('newsStamp');
+  const plantGridEl = document.getElementById('plantGrid');
+  const plantChipsEl = document.getElementById('plantChips');
+  const sheetEl = document.getElementById('plantSheet');
+  const sheetImgEl = document.getElementById('sheetImg');
+  const sheetNameEl = document.getElementById('sheetName');
+  const sheetSciEl = document.getElementById('sheetSci');
+  const sheetFeatEl = document.getElementById('sheetFeat');
+  const sheetSpecsEl = document.getElementById('sheetSpecs');
+  const sheetTipEl = document.getElementById('sheetTip');
+  const sheetWarnEl = document.getElementById('sheetWarn');
+  const sheetCloseEl = document.getElementById('sheetClose');
 
   /* ---------- helpers ---------- */
 
@@ -924,6 +1176,7 @@
     }
     out.weather = normalizeWeather(raw && raw.weather);
     out.camping = normalizeCamping(raw && raw.camping);
+    out.market = raw && raw.market && typeof raw.market === 'object' ? raw.market : null;
     return out;
   }
 
@@ -990,6 +1243,14 @@
     }
 
     renderAll();
+    renderMarket();
+    renderNews();
+    renderPlantChips();
+    renderPlants();
+    refreshLive(false);
+    setInterval(function () {
+      if (!document.hidden) refreshLive(true);
+    }, 60000);
   }
 
   /* ---------- render ---------- */
@@ -1266,6 +1527,7 @@
     const frag = document.createDocumentFragment();
     for (const ai of state.data.ais) frag.append(renderCard(ai));
     cardsEl.replaceChildren(frag);
+    cardsEl.dataset.count = String(state.data.ais.length);
   }
 
   function renderCard(ai) {
@@ -1483,6 +1745,311 @@
     });
   }
 
+  /* ---------- market & news ---------- */
+
+  const LIVE = {
+    cryptoUrl: 'https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH',
+    fxUrl: 'https://open.er-api.com/v6/latest/USD',
+    cryptoOk: false, fxOk: false, cryptoAt: null, fxAt: null, triedAt: null, pending: false
+  };
+
+  function fmtNum(n, d) {
+    if (!hasNum(n)) return '–';
+    return Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+
+  function dirOf(pct) {
+    if (!hasNum(pct) || Number(pct) === 0) return 'flat';
+    return Number(pct) > 0 ? 'up' : 'down';
+  }
+
+  function chgText(pct) {
+    if (!hasNum(pct)) return '–';
+    const v = Number(pct);
+    if (v === 0) return '보합';
+    return (v > 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(2) + '%';
+  }
+
+  function kstStamp(dateInput) {
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return '';
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(d);
+      const get = function (t) { const p = parts.find(function (x) { return x.type === t; }); return p ? p.value : ''; };
+      return get('month').replace(/^0/, '') + '/' + get('day').replace(/^0/, '') + ' ' + get('hour') + ':' + get('minute');
+    } catch (e) { return ''; }
+  }
+
+  function kstClock(dateInput) {
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(d);
+    } catch (e) { return ''; }
+  }
+
+  function renderMarket() {
+    const m = state.data.market;
+    if (!m) { marketEl.hidden = true; return; }
+    marketEl.hidden = false;
+
+    const tiles = [];
+    for (const idx of (m.indexes || [])) {
+      tiles.push(el('div', { class: 'mk' },
+        el('div', { class: 'mk-top' },
+          el('span', { class: 'mk-k' }, idx.label),
+          el('span', { class: 'mk-tag snap' }, '종가')
+        ),
+        el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
+        el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
+        el('div', { class: 'mk-src' }, [(idx.market === 'US' ? '미국' : '한국') + ' 거래소', m.snapshotLabel ? m.snapshotLabel.replace('종가', '마감') : ''].filter(Boolean).join(' · '))
+      ));
+    }
+
+    if (m.fx) {
+      const live = LIVE.fxOk;
+      tiles.push(el('div', { class: 'mk' },
+        el('div', { class: 'mk-top' },
+          el('span', { class: 'mk-k' }, m.fx.label),
+          el('span', { class: 'mk-tag ' + (live ? 'live' : 'snap') }, live ? 'LIVE' : (m.fx.cadence || '기준'))
+        ),
+        el('div', { class: 'mk-v' }, fmtNum(m.fx.value, 2), el('small', null, '원')),
+        el('div', { class: 'mk-d' }, (m.fx.prevCloseLabel || '직전') + ' ' + fmtNum(m.fx.prevClose, 2)),
+        el('div', { class: 'mk-src' }, [m.fx.source, m.fx.asOf ? kstStamp(m.fx.asOf) + ' 기준' : '', m.fx.cadence].filter(Boolean).join(' · '))
+      ));
+    }
+
+    for (const c of (m.crypto || [])) {
+      tiles.push(el('div', { class: 'mk' },
+        el('div', { class: 'mk-top' },
+          el('span', { class: 'mk-k' }, c.label + ' ' + (c.symbol || '')),
+          el('span', { class: 'mk-tag ' + (LIVE.cryptoOk ? 'live' : 'snap') }, LIVE.cryptoOk ? 'LIVE' : c.source || '기준')
+        ),
+        el('div', { class: 'mk-v' }, fmtNum(c.valueKrw, 0), el('small', null, '원')),
+        el('div', { class: 'mk-d', 'data-dir': dirOf(c.changePct) }, chgText(c.changePct) + ' (24h)'),
+        el('div', { class: 'mk-src' }, [c.source, c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
+      ));
+    }
+    marketGridEl.replaceChildren.apply(marketGridEl, tiles);
+
+    const liveCount = (LIVE.cryptoOk ? 1 : 0) + (LIVE.fxOk ? 1 : 0);
+    marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
+      el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE'),
+      el('span', { class: 'pill-snap' }, (m.snapshotLabel || '종가') + ' 기준')
+    ].filter(Boolean));
+
+    marketSubEl.textContent = '증시 · 환율 · 가상자산' + (LIVE.triedAt
+      ? ' · ' + (liveCount >= 2 ? '실시간 ' + liveCount + '종 연결' : liveCount === 1 ? '실시간 1종 연결 · 나머지 기준값' : '실시간 연결 안 됨 · 기준값 표시')
+        + ' · 마지막 확인 ' + kstClock(LIVE.triedAt)
+      : ' · 실시간 확인 중');
+    marketNoteEl.textContent = m.note || '';
+  }
+
+  function renderNews() {
+    const m = state.data.market;
+    const list = (m && m.news) || [];
+    if (!list.length) { document.getElementById('news').hidden = true; return; }
+    document.getElementById('news').hidden = false;
+    newsListEl.replaceChildren.apply(newsListEl, list.map(function (n) {
+      return el('li', { class: 'news-item' },
+        el('div', { class: 'news-meta' },
+          el('span', { class: 'news-tag' }, n.tag || '뉴스'),
+          el('span', null, n.source || ''),
+          n.time ? el('span', null, '· ' + n.time) : null
+        ),
+        el('p', { class: 'news-title' },
+          el('a', { href: n.url, target: '_blank', rel: 'noopener noreferrer' }, n.title)
+        ),
+        n.summary ? el('p', { class: 'news-sum' }, n.summary) : null
+      );
+    }));
+    newsSubEl.textContent = '짧게 정리한 ' + list.length + '건 · 원문 링크';
+    newsStampEl.textContent = m.snapshotLabel ? '지수·뉴스 ' + m.snapshotLabel : '기준 시점 표시';
+  }
+
+  async function refreshLive(silent) {
+    if (LIVE.pending) return;
+    LIVE.pending = true;
+    const m = state.data.market;
+    let changed = false;
+
+    if (m && m.crypto) {
+      try {
+        const res = await fetch(LIVE.cryptoUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const rows = await res.json();
+          for (const t of rows) {
+            const id = t.market === 'KRW-BTC' ? 'btc' : (t.market === 'KRW-ETH' ? 'eth' : null);
+            if (!id) continue;
+            const row = m.crypto.find(function (c) { return c.id === id; });
+            if (!row) continue;
+            row.valueKrw = Number(t.trade_price);
+            row.changePct = Math.round(Number(t.change_rate) * 10000) / 100;
+            row.asOf = t.trade_timestamp ? new Date(Number(t.trade_timestamp)).toISOString() : row.asOf;
+            changed = true;
+          }
+          LIVE.cryptoOk = true;
+          LIVE.cryptoAt = new Date();
+        }
+      } catch (e) { LIVE.cryptoOk = false; }
+    }
+
+    if (m && m.fx) {
+      try {
+        const res = await fetch(LIVE.fxUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          const krw = json && json.rates && Number(json.rates.KRW);
+          if (krw && isFinite(krw)) {
+            m.fx.value = Math.round(krw * 100) / 100;
+            if (json.time_last_update_unix) m.fx.asOf = new Date(Number(json.time_last_update_unix) * 1000).toISOString();
+            changed = true;
+          }
+          LIVE.fxOk = true;
+          LIVE.fxAt = new Date();
+        }
+      } catch (e) { LIVE.fxOk = false; }
+    }
+
+    LIVE.triedAt = new Date();
+    LIVE.pending = false;
+    if (changed || !silent) renderMarket();
+  }
+
+  /* ---------- plants ---------- */
+
+  const PLANTS = [
+    { no: 1, name: '아라비쿰 DHA', sci: "Adenium arabicum 'DHA'", type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/01-arabicum-dha.jpg',
+      feat: '굵은 괴근에서 짧은 가지가 뻗는 드워프 아데니움. 잎이 안으로 말리는 ‘사자엽’과 극짧은 마디가 특징(실생 발현 3~5%).',
+      light: '직사광 5~6시간+', grow: '속까지 바짝 마르면 흠뻑 (장마 단수)', dorm: '11~2월 단수 또는 월 1회 극소량', temp: '10°C+ (안전 15°C)',
+      tips: '마사토·펄라이트 50%+ 배합, 낮고 넓은 분에 밑동 노출 식재.', caution: '수액 독성(협죽도과). 만진 뒤 손 씻기.' },
+    { no: 2, name: '미니오베사', sci: 'Euphorbia obesa', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/02-euphorbia-obesa-mini.jpg',
+      feat: '야구공 구형에 8개 능선, 회록색 청어뼈 무늬. 미니오베사는 작은 개체가 여러 두 붙은 군생 형태 유통명.',
+      light: '밝은 빛 4~6시간 (한여름 오후 30~40% 차광)', grow: '완전히 마른 뒤 흠뻑 (10~14일)', dorm: '겨울 거의 단수 (월 1회 미스트/소량)', temp: '5°C+ (안전 10°C)',
+      tips: '마사토 60%+ 배수 최우선. 오래 말린 뒤 첫 물은 소량부터.', caution: '유백색 수액 독성 주의.' },
+    { no: 3, name: '미니아라비쿰', sci: 'Adenium arabicum (소형 선발)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/03-arabicum-mini.jpg',
+      feat: '아라비쿰 소형 선발. 밑동이 낮고 넓게 퍼지며 가지가 짧고 조밀해 분재 수형에 적합. 잎은 DHA보다 평평.',
+      light: '직사광 5~6시간+', grow: '속까지 마르면 흠뻑 (주 1회 내외)', dorm: '겨울 단수 또는 월 1회 소량', temp: '10°C+ (안전 15°C)',
+      tips: 'DHA와 관리 동일. 분갈이 때마다 밑동을 조금씩 올려 심기.', caution: '수액 독성. 서리 금지.' },
+    { no: 4, name: '알부카 스피랄리스', sci: 'Albuca spiralis', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/04-albuca-spiralis.jpg',
+      feat: '구근에서 나온 잎이 끝으로 갈수록 나선으로 말림. 봄에 바닐라 향 노란 꽃이 피고, 여름엔 잎이 마르고 휴면.',
+      light: '직사광 4~6시간+ (빛 부족 시 덜 말림)', grow: '흙이 마르면 흠뻑 (주 1회, 화분 가장자리로)', dorm: '여름 완전 단수, 서늘·통풍 그늘 보관', temp: '5°C+ (안전 10°C)',
+      tips: '마사토·펄라이트 50%+. 구근 목에 물 고임 금지.', caution: '여름에 잎이 마르는 건 정상 휴면.' },
+    { no: 5, name: '페라고늄 아펜디쿨라텀', sci: 'Pelargonium appendiculatum', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/05-pelargonium-appendiculatum.jpg',
+      feat: '괴근에서 은빛 가는 잎이 나고, 크림색 꽃잎에 붉은 점이 찍힌 꽃이 핌. 여름에는 잎이 모두 지고 괴근만 남음.',
+      light: '성장기 직사광 충분, 여름 밝은 그늘', grow: '완전히 마르면 흠뻑 (10~14일, 4~5월 감량)', dorm: '여름 단수 또는 월 1회 극소량', temp: '5°C+ (서리 금지)',
+      tips: '괴근 윗면을 흙 표면 가까이 얕게 식재. 통풍이 핵심.', caution: '여름 고온다습이 가장 흔한 실패 원인.' },
+    { no: 6, name: '틸레코돈 부흐홀지아누스', sci: 'Tylecodon buchholzianus', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/06-tylecodon-buchholzianus.jpg',
+      feat: '작은 괴근에서 회백색 가는 가지가 분재처럼 뻗음. 잎 없이 줄기로 광합성하며 봄에 분홍 꽃이 핌.',
+      light: '성장기 밝은 빛 4~5시간, 여름 30~50% 차광', grow: '흙이 거의 마르면 관수', dorm: '여름 완전 단수 (가지·잎 없이 휴식)', temp: '5°C+ (안전 8°C)',
+      tips: '얕은 화분 + 경석 위주 배합. 여름 습기에 매우 약함.', caution: '여름 급수는 밑동 썩음 직행.' },
+    { no: 7, name: '바이네시', sci: 'Cyphostemma bainesii', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/07-cyphostemma-bainesii.jpg',
+      feat: '굵은 병 모양 괴근에 종이처럼 벗겨지는 황백색 껍질, 붉은 테두리 은백색 잎. 유타에보다 작고 둥글게 자람.',
+      light: '직사광 4~8시간 (차광 불필요)', grow: '5~9월 흙 마르면 흠뻑 (5~7일)', dorm: '잎 지면 완전 단수, 괴근만 월동', temp: '10°C+ (건조 휴면 시 5~8°C)',
+      tips: '경석 50~70% 배수토, 무거운 화분 추천.', caution: '수액·열매 섭취 금지(옥살산칼슘).' },
+    { no: 8, name: '세로페기아 시모네+기키이', sci: 'Ceropegia simoneae + C. gikyi (합식)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/08-ceropegia-simoneae-gikyi.jpg', mix: '두 종 합식 (관리 동일)',
+      feat: '시모네(청룡, 청록색 줄기)와 기키이(용꼬리, 적갈색 줄기) 두 종을 한 화분에 합식. 사마귀 진 네모 줄기가 구불구불 자라며 가을에 낙하산 꽃이 핌.',
+      light: '반양지~직사광 (한여름 강광 차광)', grow: '흙 마르면 흠뻑 (주 1회)', dorm: '겨울 월 1회 미스트 수준 절제', temp: '10°C+ (안전 12~15°C)',
+      tips: '두 종 모두 하형·관리 동일해 합식에 잘 맞음. 통풍 필수, 줄기 말랑하면 물 부족 신호.', caution: '꽃 냄새로 파리를 유인하는 게 정상.' },
+    { no: 9, name: '하월시아 옵투샤', sci: 'Haworthia cooperi var. truncata', type: 'spring', typeLabel: '춘추형 · 겨울 완만', img: 'plants/09-haworthia-obtusa.jpg',
+      feat: "물방울처럼 통통한 잎 끝에 투명한 '창(window)'이 있어 빛을 받으면 영롱하게 비침. 자구를 내며 군생.",
+      light: '밝은 간접광·반양지 2~3시간 (직사광 시 창 탁해짐)', grow: '완전히 마른 뒤 흠뻑 (2~3주, 저면관수 추천)', dorm: '여름·한겨울 월 1~2회 소량', temp: '5°C+ (안전 10°C)',
+      tips: '잎 사이 물 고임 피하고 통풍 확보, 마사토 위주 배합.', caution: '과습 시 뿌리·줄기 무름.' },
+    { no: 10, name: '미니부르게리', sci: 'Conophytum burgeri', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/10-conophytum-burgeri.jpg',
+      feat: '반투명 녹색~자주빛 달걀형 몸통이 하나로 자라고 겨울엔 흰 껍질에 싸임. 지름 3~4cm, 가을에 분홍 꽃.',
+      light: '밝은 빛 30~50% 차광, 여름엔 그늘', grow: '소량씩 흙 마르면 저녁 관수 (2~3주, 겨울 미스트)', dorm: '여름 완전 단수', temp: '5°C+ (건조 시 0~-2°C)',
+      tips: '6~8cm 작은 분 + 광물질 위주 배합, 환기 필수.', caution: '갑작스러운 과수 시 몸통 갈라짐.' },
+    { no: 11, name: '불바인 하월소이데스', sci: 'Bulbine haworthioides', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/11-bulbine-haworthioides.jpg',
+      feat: '작은 덩이뿌리에서 하월시아 닮은 회록색 줄무늬 로제트와 흰 털이 남. 늦봄~초여름 노란 별꽃.',
+      light: '밝은 빛~약한 직사광 (한낮 강광 피함)', grow: '잎 있는 동안 흙 마르면 저녁 관수', dorm: '잎 마르면 단수, 여름 완전 건조', temp: '0~5°C (서리 금지)',
+      tips: '덩이뿌리 얕게 식재, 여름 건조·통풍 유지.', caution: '휴면 중 물주면 덩이뿌리 썩음.' },
+    { no: 12, name: '구갑룡', sci: 'Dioscorea elephantipes', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/12-dioscorea-elephantipes.jpg',
+      feat: '거북 등딱지처럼 육각판으로 갈라지는 반구형 괴근에서 가는 덩굴과 하트 잎이 나옴.',
+      light: '성장기 직사광, 여름 밝은 그늘', grow: '마르면 흠뻑 (12~1월 2주 1회, 2~3월 주 1회)', dorm: '여름 완전 단수 (덩굴 마름 정상)', temp: '5°C+ (안전 10°C)',
+      tips: '괴근 절반 이상 노출 식재, 덩굴 지지대 설치.', caution: '여름 직사광은 괴근 화상 유발.' },
+    { no: 13, name: '흑룡각', sci: 'Orbea melanantha', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/13-orbea-melanantha.jpg',
+      feat: '네모난 줄기에 톱니 돌기가 촘촘하고 회록색에 자주빛 얼룩. 용 뿔처럼 비틀리며 가을에 자주색 별꽃.',
+      light: '양지~반양지 (한여름 강광 차광)', grow: '흙 마르면 충분히 (약 2주 1회)', dorm: '여름·겨울 모두 월 1~2회 절제', temp: '5~10°C (안전 10°C)',
+      tips: '저온 다습 극취약. 통풍·배수 최우선, 줄기 삽목 번식.', caution: '꽃 특유 냄새로 파리 유인.' },
+    { no: 14, name: '화이트라코비', sci: 'Mammillaria sp. (라벨 미확인)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/14-mammillaria-white-racovi.jpg',
+      feat: '흰 별가시가 눈송이처럼 몸통을 덮고 부드러워 거의 찌르지 않음. 군생하며 봄에 분홍 꽃이 둘레에 핌.',
+      light: '직사광 4시간+', grow: '완전히 마른 뒤 흠뻑 (2주~월 1회)', dorm: '겨울 거의 단수 (5~10°C 서늘하게 두면 꽃 잘 옴)', temp: '5°C+ (건조 시 -5°C)',
+      tips: '가시 사이 물 닿지 않게 흙에만 관수, 마사토 50%+.', caution: "유통명 '눈꽃/라코비 선인장'으로 정확한 종은 꽃·가시로 재확인 권장." }
+  ];
+
+  const PLANT_FILTERS = [
+    { id: 'all', label: '전체 14' },
+    { id: 'winter', label: '동형 6' },
+    { id: 'summer', label: '하형 7' },
+    { id: 'spring', label: '춘추형 1' }
+  ];
+  let plantFilter = 'all';
+
+  function renderPlantChips() {
+    plantChipsEl.replaceChildren.apply(plantChipsEl, PLANT_FILTERS.map(function (f) {
+      return el('button', {
+        type: 'button', class: 'plant-chip' + (plantFilter === f.id ? ' on' : ''),
+        'data-t': f.id, 'aria-pressed': plantFilter === f.id ? 'true' : 'false',
+        onclick: function () { plantFilter = f.id; renderPlantChips(); renderPlants(); }
+      }, f.label);
+    }));
+  }
+
+  function thumbOf(src) {
+    return src.replace(/^plants\//, 'plants/thumbs/');
+  }
+
+  function renderPlants() {
+    const list = PLANTS.filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; });
+    plantGridEl.replaceChildren.apply(plantGridEl, list.map(function (p) {
+      return el('button', { type: 'button', class: 'plant', 'data-no': String(p.no), onclick: function () { openSheet(p); }, 'aria-label': p.no + '. ' + p.name + ' 관리법 보기' },
+        el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async' }),
+        el('div', { class: 'plant-meta' },
+          el('div', { class: 'plant-name' }, p.no + '. ' + p.name),
+          el('span', { class: 'plant-type ' + p.type }, p.typeLabel),
+          p.mix ? el('span', { class: 'plant-mix' }, '합식') : null
+        )
+      );
+    }));
+  }
+
+  function openSheet(p) {
+    sheetImgEl.src = p.img;
+    sheetImgEl.alt = p.name;
+    sheetNameEl.replaceChildren(document.createTextNode(p.no + '. ' + p.name), el('span', { class: 'plant-type ' + p.type }, p.typeLabel));
+    sheetSciEl.textContent = p.sci;
+    sheetFeatEl.textContent = p.feat;
+    const rows = [
+      ['햇빛', p.light],
+      ['물 · 성장기', p.grow],
+      ['물 · 휴면기', p.dorm],
+      ['최저온도', p.temp],
+      ['합식', p.mix || '–']
+    ];
+    sheetSpecsEl.replaceChildren.apply(sheetSpecsEl, rows.map(function (r) {
+      return [el('dt', null, r[0]), el('dd', null, r[1])];
+    }).flat());
+    sheetTipEl.textContent = '관리 팁 · ' + p.tips;
+    sheetWarnEl.textContent = '주의 · ' + p.caution;
+    sheetEl.classList.add('show');
+    sheetEl.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSheet() {
+    sheetEl.classList.remove('show');
+    sheetEl.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  sheetCloseEl.addEventListener('click', closeSheet);
+  sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
+
   /* ---------- toast ---------- */
 
   function showToast(message, opts) {
@@ -1553,7 +2120,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') hideToast();
+    if (e.key === 'Escape') { hideToast(); closeSheet(); }
   });
 
   boot();
