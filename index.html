@@ -390,7 +390,7 @@
 
   /* weather */
   .wx-hero{display:flex;align-items:center;gap:13px;margin:15px 0 2px;position:relative;z-index:1}
-  .wx-icon{font-size:32px;line-height:1;flex:0 0 auto}
+  .wx-icon{width:32px;height:32px;line-height:1;flex:0 0 auto}
   .wx-temp{
     font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1;
     font-variant-numeric:tabular-nums;
@@ -438,7 +438,8 @@
   }
   .wx-day .dow{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
   .wx-day .dow em{font-style:normal;color:var(--dim);font-weight:600;margin-left:2px}
-  .wx-day .ic{font-size:14px;line-height:1.5}
+  .wx-day .ic{display:flex;justify-content:center;line-height:1.5}
+  .wx-day .ic svg{width:15px;height:15px}
   .wx-day .deg{font-size:11px;font-weight:700;color:#e6eaf4;font-variant-numeric:tabular-nums;white-space:nowrap}
   .wx-day .deg i{font-style:normal;color:var(--dim);font-weight:600}
   .attrib{
@@ -502,7 +503,9 @@
     font-size:11.5px;line-height:1.5;color:#ffd9a3;word-break:keep-all;overflow-wrap:break-word;
     background:rgba(255,196,61,.09);border:1px solid rgba(255,196,61,.22);
     position:relative;z-index:1;
+    display:flex;align-items:flex-start;gap:6px;
   }
+  .camp-notice svg{width:14px;height:14px;flex:0 0 auto;margin-top:1.5px;color:#ffc43d}
   .camp-privacy{margin:10px 0 0;font-size:10.5px;color:var(--dim);position:relative;z-index:1}
 
   /* ---------- panels: market / news / plants ---------- */
@@ -527,7 +530,7 @@
   }
   .panel-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
   .panel-head h2{margin:0;font-size:16px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:center;gap:7px}
-  .panel-head h2 .p-ico{color:var(--accent,#8b7bff);flex:0 0 auto}
+  .panel-head h2 .p-ico{color:var(--accent,#8b7bff);flex:0 0 auto;width:16px;height:16px}
   .panel-head h2 .p-ico path{vector-effect:non-scaling-stroke}
   .panel-sub{margin:3px 0 0;font-size:11.5px;color:var(--dim);letter-spacing:-.01em}
   .panel-head .badge-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -698,7 +701,7 @@
     .info-card{padding:17px 15px 15px}
     .wx-hero{gap:11px;margin-top:13px}
     .wx-temp{font-size:34px}
-    .wx-icon{font-size:28px}
+    .wx-icon{width:28px;height:28px}
     .wx-days{gap:5px}
     .wx-metric{padding:8px 9px}
     .chip{padding:7px 10px}
@@ -733,7 +736,7 @@
     background:linear-gradient(160deg,rgba(139,123,255,.9),rgba(108,94,226,.9));
     box-shadow:0 8px 20px -14px rgba(139,123,255,.95),inset 0 1px 0 rgba(255,255,255,.2);
   }
-  .tab .tab-ico{font-size:13px;line-height:1;opacity:.95}
+  .tab .tab-ico{width:15px;height:15px;flex:0 0 auto;opacity:.95;display:block}
   .tab .tab-n{font-size:10.5px;font-weight:750;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:0 5px;border-radius:999px;line-height:16px}
   .tab.on .tab-n{color:#fff;background:rgba(255,255,255,.2)}
   @media (max-width:620px){
@@ -762,7 +765,7 @@
   .hero-split{position:relative;z-index:1;margin-top:12px}
   .wx-col{min-width:0}
   .wx-now{display:flex;align-items:center;gap:12px;margin:0}
-  .wx-now .wx-icon{font-size:34px}
+  .wx-now .wx-icon{width:34px;height:34px}
   .wx-now .wx-temp{font-size:46px}
   .wx-now .wx-cond{font-size:14px}
   .wx-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px}
@@ -806,6 +809,7 @@
   }
   .res-wx-k{font-size:9px;font-weight:750;letter-spacing:.05em;color:var(--dim);text-transform:uppercase;flex:0 0 auto}
   .res-wx-note{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+  .res-wx-note svg{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
   .res-wx-note b{color:var(--muted);font-weight:700}
   .res-wx-days{display:flex;gap:4px;flex-wrap:wrap}
   .res-wx-day{
@@ -814,7 +818,8 @@
     background:rgba(99,179,255,.08);border:1px solid rgba(99,179,255,.18);color:#d5e2f5;
   }
   .res-wx-day b{font-weight:800;color:#eaf1fb}
-  .res-wx-day .rain{color:#9fc3ff}
+  .res-wx-day .rain{color:#9fc3ff;display:inline-flex;align-items:center;gap:2px}
+  .res-wx-day .rain svg{width:9px;height:9px;flex:0 0 auto}
   .res-wx-day .wind{color:var(--muted)}
 
   /* market crypto tile extras */
@@ -867,7 +872,8 @@
   .cal-dot.res{background:#3ddc97}
   .cal-dot.watch{background:#ffc862}
   .cal-dot.closed{background:#8b94a8}
-  .cal-mark{display:block;flex:0 0 auto;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
+  .cal-mark{display:block;flex:0 0 auto;width:12px;height:12px;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
+  .cal-mark.res{color:#3ddc97}
   .cal-legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:11px;position:relative;z-index:1;font-size:10px;color:var(--dim)}
   .cal-legend span{display:inline-flex;align-items:center;gap:4px}
   .cal-legend .cal-dot{width:5px;height:5px}
@@ -936,6 +942,8 @@
   .pw{position:relative;z-index:1;padding:6px 8px 8px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:5px}
   .pw-status{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
   .pw-status span{overflow:hidden;text-overflow:ellipsis}
+  .pw-status svg{width:12px;height:12px;flex:0 0 auto}
+  .pw-wide .pw-status svg{width:13px;height:13px}
   .pw-status[data-state="today"]{color:#8ee9c0}
   .pw-status[data-state="stale"]{color:#ffc97a}
   .pw-acts{display:flex;align-items:center;gap:4px}
@@ -952,6 +960,7 @@
     display:grid;place-content:center;overflow:hidden;font-size:12px;line-height:1;
   }
   .pw-cal:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+  .pw-cal svg{width:13px;height:13px}
   .pw-cal input{
     position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;
     cursor:pointer;background:transparent;appearance:none;font-size:16px;
@@ -977,6 +986,7 @@
   .pw-wide .pw-status{font-size:12px;white-space:normal}
   .pw-wide .pw-today{font-size:12px;padding:8px 8px}
   .pw-wide .pw-cal{width:34px;height:33px;font-size:13px}
+  .pw-wide .pw-cal svg{width:15px;height:15px}
   .sheet-water{margin-top:12px;padding:11px 12px;border:1px solid var(--line-soft);background:rgba(99,179,255,.055);border-radius:12px}
   .sheet-water .pw-k{margin:0 0 7px;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--dim)}
 
@@ -986,6 +996,96 @@
 </style>
 </head>
 <body>
+<!-- Icon sprite: every UI icon is inline SVG so it looks the same on phones and on
+     PCs whose emoji font is older than the character (🪴 U+1FAB4 draws as an empty
+     box on many Windows fonts). Nothing here depends on a system emoji font. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">
+  <defs>
+    <symbol id="ico-home" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.8 11.4 12 4.3l8.2 7.1" vector-effect="non-scaling-stroke"/>
+        <path d="M6.3 9.8v9.9h11.4V9.8" vector-effect="non-scaling-stroke"/>
+        <path d="M10.1 19.7v-4.3h3.8v4.3" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24">
+      <path d="M3 16.8 8.6 11l3.7 3.6L21 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="M15.6 6.6H21v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-plant" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <path d="M12 10.6c.3-3.3 2.6-5.6 5.9-5.8-.2 3.4-2.6 5.8-5.9 5.8z"/>
+        <path d="M12 12.9c-.1-3-2.2-5.1-5.2-5.3.1 3.1 2.2 5.3 5.2 5.3z"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15.3V8.8" vector-effect="non-scaling-stroke"/>
+        <path d="M6.1 15.3h11.8" vector-effect="non-scaling-stroke"/>
+        <path d="M7.4 15.3 8.6 21h6.8l1.2-5.7" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.2" y="5.8" width="15.6" height="14.1" rx="2.4" vector-effect="non-scaling-stroke"/>
+        <path d="M4.2 10.4h15.6" vector-effect="non-scaling-stroke"/>
+        <path d="M8.5 3.5v3.5M15.5 3.5v3.5" vector-effect="non-scaling-stroke"/>
+        <path d="M8.3 14.3h3M8.3 17h5.6" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-note" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3.9h8.2l3.8 3.8v12.4H6z" vector-effect="non-scaling-stroke"/>
+        <path d="M14 3.9v4h4" vector-effect="non-scaling-stroke"/>
+        <path d="M9.1 12.4h6M9.1 16.1h4.2" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-news" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.3" y="5.6" width="15.4" height="13.2" rx="2.2" vector-effect="non-scaling-stroke"/>
+        <path d="M7.5 9.7h6.3M7.5 12.8h9M7.5 15.9h5" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-tent" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4.4 2.9 20.1h18.2z" vector-effect="non-scaling-stroke"/>
+        <path d="M12 12.6 9.2 20.1h5.6z" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-drop" viewBox="0 0 24 24">
+      <path d="M12 3.2c3.2 3.9 6 7.2 6 10.1a6 6 0 0 1-12 0c0-2.9 2.8-6.2 6-10.1z" fill="currentColor"/>
+    </symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4.3 20.9 19.9H3.1z" vector-effect="non-scaling-stroke"/>
+        <path d="M12 9.9v4.4" vector-effect="non-scaling-stroke"/>
+        <path d="M12 17.2h.01" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-wx-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.1" fill="none" stroke="#ffca5e" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4 17.1 6.9M6.9 17.1l-1.5 1.5" fill="none" stroke="#ffca5e" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-wx-cloud" viewBox="0 0 24 24">
+      <path d="M7.6 17.6h8.6a3.5 3.5 0 0 0 .5-6.9 5.2 5.2 0 0 0-9.9-1.5 3.6 3.6 0 0 0 .8 8.4z" fill="none" stroke="#a9bcd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-wx-rain" viewBox="0 0 24 24">
+      <path d="M7.6 14.6h8.6a3.5 3.5 0 0 0 .5-6.9 5.2 5.2 0 0 0-9.9-1.5 3.6 3.6 0 0 0 .8 8.4z" fill="none" stroke="#a9bcd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="M8.7 18.1 8.1 20.6M12.3 18.1 11.7 20.6M15.9 18.1 15.3 20.6" fill="none" stroke="#7fb0ff" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-wx-drizzle" viewBox="0 0 24 24">
+      <path d="M7.6 14.6h8.6a3.5 3.5 0 0 0 .5-6.9 5.2 5.2 0 0 0-9.9-1.5 3.6 3.6 0 0 0 .8 8.4z" fill="none" stroke="#a9bcd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="M9.6 18.3 9.2 20.3M14.4 18.3 14 20.3" fill="none" stroke="#9fc3ff" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-wx-suncloud" viewBox="0 0 24 24">
+      <circle cx="8.2" cy="7.9" r="2.9" fill="none" stroke="#ffca5e" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <path d="M8.2 2.2v1.5M2.4 7.9H3.9M4.2 3.9l1.1 1.1" fill="none" stroke="#ffca5e" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <path d="M10.6 19.3h7.2a3.1 3.1 0 0 0 .5-6.1 4.6 4.6 0 0 0-8.7-1.3 3.2 3.2 0 0 0 1 7.4z" fill="none" stroke="#a9bcd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="ico-wx-snow" viewBox="0 0 24 24">
+      <path d="M7.6 14.6h8.6a3.5 3.5 0 0 0 .5-6.9 5.2 5.2 0 0 0-9.9-1.5 3.6 3.6 0 0 0 .8 8.4z" fill="none" stroke="#a9bcd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="M9.4 18.2v2.6M8.3 19.5h2.2M14.6 18.2v2.6M13.5 19.5h2.2" fill="none" stroke="#bfe0ff" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
 <div class="wrap">
   <header class="top bare">
     <h1 class="vh">Dashboard</h1>
@@ -999,9 +1099,9 @@
   </header>
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
-    <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><span class="tab-ico" aria-hidden="true">🏠</span>홈</button>
-    <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><span class="tab-ico" aria-hidden="true">📈</span>증시·뉴스</button>
-    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><span class="tab-ico" aria-hidden="true">🪴</span>화분관리<span class="tab-n">14</span></button>
+    <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
+    <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시·뉴스</button>
+    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-n">14</span></button>
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
@@ -1011,7 +1111,7 @@
       <section class="panel" id="calendarPanel" aria-label="월간 달력" style="--accent:#8b7bff">
         <div class="panel-head">
           <div style="min-width:0">
-            <h2><span class="p-ico" aria-hidden="true">🗓️</span> <span id="calTitle">이번 달</span></h2>
+            <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-calendar"/></svg> <span id="calTitle">이번 달</span></h2>
             <p class="panel-sub">캠핑 예약·빈자리 감시·휴장이 날짜에 표시됩니다</p>
           </div>
           <div class="cal-nav">
@@ -1023,7 +1123,7 @@
         <div class="cal-dow" id="calDow" aria-hidden="true"></div>
         <div class="cal-grid" id="calGrid" role="group" aria-label="월간 날짜"></div>
         <div class="cal-legend">
-          <span><i class="cal-mark res" aria-hidden="true">🏕️</i>예약</span>
+          <span><svg class="cal-mark res" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-tent"/></svg>예약</span>
           <span><i class="cal-dot watch" aria-hidden="true"></i>빈자리 감시</span>
           <span><i class="cal-dot closed" aria-hidden="true"></i>휴장</span>
         </div>
@@ -1033,7 +1133,7 @@
       <section class="panel" id="todoPanel" aria-label="할 일 메모" style="--accent:#ffc862">
         <div class="panel-head">
           <div style="min-width:0">
-            <h2><span class="p-ico" aria-hidden="true">📝</span> 할 일 메모</h2>
+            <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-note"/></svg> 할 일 메모</h2>
             <p class="panel-sub">이 브라우저에 자동 저장됩니다</p>
           </div>
         </div>
@@ -1065,7 +1165,7 @@
   <section class="panel" id="market" aria-label="증시·환율·가상자산 시세" style="--accent:#63b3ff">
     <div class="panel-head">
       <div>
-        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 16.8 8.6 11l3.7 3.6L21 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 6.6H21v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 시장</h2>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg> 시장</h2>
         <p class="panel-sub" id="marketSub">증시 · 환율 · 가상자산</p>
       </div>
       <div class="badge-wrap" id="marketBadges"></div>
@@ -1079,7 +1179,7 @@
   <section class="panel" id="news" aria-label="주요 뉴스" style="--accent:#ff9f66">
     <div class="panel-head">
       <div>
-        <h2>📰 주요 뉴스</h2>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-news"/></svg> 주요 뉴스</h2>
         <p class="panel-sub" id="newsSub">짧게 정리한 6건 · 원문 링크</p>
       </div>
       <div class="badge-wrap"><span class="pill-snap" id="newsStamp">불러오는 중</span></div>
@@ -1092,7 +1192,7 @@
   <section class="panel" id="plants" aria-label="화분관리" style="--accent:#3ddc97">
     <div class="panel-head">
       <div>
-        <h2>🪴 화분관리 · 14종</h2>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg> 화분관리 · 14종</h2>
         <p class="panel-sub">12월 겨울 기준 · 물 준 날을 체크하면 계절에 맞는 다음 물줄 날을 계산합니다 · 앰버 테두리 = 지금 휴면기</p>
       </div>
       <div class="badge-wrap"><span class="pill-snap">사진 누르면 관리법 · 물주기 체크</span></div>
@@ -1703,6 +1803,31 @@
     return el('span', { class: 'air-pill', 'data-grade': grade || null }, pieces);
   }
 
+  /* Inline-SVG icons (see the sprite at the top of <body>). Emoji glyphs are drawn
+     by the system font and the newest ones (🪴 U+1FAB4, 2020) are missing from many
+     Windows fonts, where they show up as an empty box. SVG always looks the same. */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function icon(name, size, cls) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', cls || 'ico');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size || 14));
+    svg.setAttribute('height', String(size || 14));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#ico-' + name);
+    svg.append(use);
+    return svg;
+  }
+
+  const WX_ICONS = { '☁': 'wx-cloud', '⛅': 'wx-suncloud', '🌤': 'wx-suncloud', '☀': 'wx-sun', '🌞': 'wx-sun',
+                     '🌧': 'wx-rain', '🌦': 'wx-drizzle', '🌨': 'wx-snow', '❄': 'wx-snow' };
+  function wxIcon(emoji, size, cls) {
+    const key = String(emoji || '').replace(/\uFE0F/g, '').trim();
+    return icon(WX_ICONS[key] || 'wx-cloud', size, cls);
+  }
+
   /* Apple Weather mark: drawn as SVG so the logo shows on any device (the
      private-use glyph drops out as a box on Android browsers). */
   function appleMark() {
@@ -1756,7 +1881,7 @@
 
     const head = el('div', { class: 'panel-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, '🌤️'), '평택 날씨'),
+        el('h2', null, icon('wx-suncloud', 16, 'p-ico'), '평택 날씨'),
         el('p', { class: 'panel-sub' }, headBits.filter(Boolean).join(' · '))
       )
     );
@@ -1783,7 +1908,7 @@
     const col = el('div', { class: 'wx-col' });
 
     const hero = el('div', { class: 'wx-now' },
-      el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, now.icon),
+      wxIcon(now.icon, 32, 'wx-icon'),
       el('div', { class: 'wx-temp' }, orDash(now.temperature), el('sup', null, '°C')),
       el('div', { class: 'wx-side' },
         el('div', { class: 'wx-cond' }, now.condition || '–'),
@@ -1825,7 +1950,7 @@
           .filter(Boolean).join(' · ');
         return el('div', { class: 'wx-day', title: tip || null },
           el('div', { class: 'dow' }, d.weekday, dayNum ? el('em', null, dayNum) : null),
-          el('div', { class: 'ic', 'aria-hidden': 'true' }, d.icon),
+          el('div', { class: 'ic', 'aria-hidden': 'true' }, wxIcon(d.icon, 15)),
           el('div', { class: 'deg' }, orDash(d.low) + '° ', el('i', null, '/ ' + orDash(d.high) + '°'))
         );
       }));
@@ -1847,9 +1972,9 @@
           hasNum(d.windMs) ? '바람 ' + d.windMs + ' m/s' : ''].filter(Boolean).join(' · ');
         return el('span', { class: 'res-wx-day', title: tip || null },
           el('b', null, d.weekday || (d.date ? d.date.slice(5) : '')),
-          el('span', { 'aria-hidden': 'true' }, d.icon),
+          el('span', { 'aria-hidden': 'true' }, wxIcon(d.icon, 12)),
           (hasNum(d.low) || hasNum(d.high)) ? el('span', null, orDash(d.low) + '°/' + orDash(d.high) + '°') : null,
-          hasNum(d.precipitationChance) ? el('span', { class: 'rain' }, '💧' + d.precipitationChance + '%') : null,
+          hasNum(d.precipitationChance) ? el('span', { class: 'rain' }, icon('drop', 9), d.precipitationChance + '%') : null,
           hasNum(d.windMs) ? el('span', { class: 'wind' }, d.windMs + ' m/s') : null
         );
       });
@@ -1862,7 +1987,7 @@
     const from = wx.availableFromLabel ? wx.availableFromLabel + '부터 10일 예보 확인 가능' : '';
     return el('div', { class: 'res-wx' },
       el('span', { class: 'res-wx-k' }, '날씨'),
-      el('span', { class: 'res-wx-note' }, '🌤️ ', el('b', null, note), from ? ' · ' + from : '')
+      el('span', { class: 'res-wx-note' }, icon('wx-suncloud', 11), el('b', null, note), from ? ' · ' + from : '')
     );
   }
 
@@ -1925,7 +2050,7 @@
       );
     });
 
-    const notice = c.notice ? el('p', { class: 'camp-notice' }, '⚠️ ' + c.notice) : null;
+    const notice = c.notice ? el('p', { class: 'camp-notice' }, icon('alert', 14), el('span', null, c.notice)) : null;
 
     card.append.apply(card, [head, list].concat(watches, [notice]).filter(Boolean));
     return card;
@@ -2675,14 +2800,8 @@
   }
 
   /* 예약일 표시: 작은 캠핑 텐트 아이콘(다크 모드·모바일 칸 크기에 맞춤) */
-  const TENT = '\uD83C\uDFD5\uFE0F';
-
   function tentMark() {
-    const i = document.createElement('i');
-    i.className = 'cal-mark res';
-    i.setAttribute('aria-hidden', 'true');
-    i.textContent = TENT;
-    return i;
+    return icon('tent', 11, 'cal-mark res');
   }
 
   function dowOf(iso) {
@@ -3015,7 +3134,7 @@
     const kids = [];
     if (wide) kids.push(el('p', { class: 'pw-k' }, '물주기 기록'));
     kids.push(el('div', { class: 'pw-status', 'data-state': state },
-      el('span', { 'aria-hidden': 'true' }, '💧'),
+      el('span', { 'aria-hidden': 'true' }, icon('drop', 12)),
       el('span', null, iso ? fmtMonthDay(iso) + ' · ' + agoLabel(iso) : '물 준 날 없음')));
 
     const todayBtn = el('button', {
@@ -3040,7 +3159,7 @@
       }
     });
 
-    const calWrap = el('label', { class: 'pw-cal', title: '다른 날짜로 기록' }, dateInput, el('span', { 'aria-hidden': 'true' }, '📅'));
+    const calWrap = el('label', { class: 'pw-cal', title: '다른 날짜로 기록' }, dateInput, icon('calendar', 13));
     calWrap.addEventListener('click', function (e) { e.stopPropagation(); });
 
     const clr = el('button', {
