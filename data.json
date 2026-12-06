@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-06T14:20:00+09:00",
+  "updatedAt": "2026-12-06T14:30:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -88,6 +88,8 @@
     "name": "진위천유원지 캠핑장",
     "place": "평택",
     "checkedAt": "2026-12-06T06:05:00+09:00",
+    "weatherCheckedAt": "2026-12-06T14:30:00+09:00",
+    "weatherNote": "예약일 날씨는 Apple Weather 10일 예보 범위에 들어오면 자동으로 표시됩니다.",
     "source": "야놀자 예약내역",
     "summary": "확정 2건 · 3박",
     "reservations": [
@@ -100,7 +102,14 @@
         "zone": "H구역",
         "size": "9m×6m",
         "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~12/13 00:00 · ~12/14 00:00"
+        "freeCancel": "무료취소 ~12/13 00:00 · ~12/14 00:00",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2026-12-09",
+          "availableFromLabel": "12/9",
+          "days": []
+        }
       },
       {
         "id": "r-1226",
@@ -111,7 +120,14 @@
         "zone": "G구역",
         "size": "9m×8m",
         "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~12/21 00:00"
+        "freeCancel": "무료취소 ~12/21 00:00",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2026-12-16",
+          "availableFromLabel": "12/16",
+          "days": []
+        }
       }
     ],
     "watching": [
@@ -123,7 +139,14 @@
         "site": "G-124",
         "note": "연박용",
         "cadence": "30분 주기 자동 감시",
-        "status": "13:35 기준 전석 마감"
+        "status": "13:35 기준 전석 마감",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2026-12-16",
+          "availableFromLabel": "12/16",
+          "days": []
+        }
       }
     ],
     "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
@@ -133,15 +156,15 @@
     "label": "세교공원 인근",
     "lat": 37.0039,
     "lng": 127.0832,
-    "observedAt": "2026-12-06T14:15:00+09:00",
+    "observedAt": "2026-12-06T14:26:00+09:00",
     "status": "정지",
     "accuracyNote": "세교공원 인근 약 150m",
-    "note": "앱 백그라운드 위치가 꺼져 있어 앱을 열었을 때 기준으로 갱신됩니다."
+    "note": "백그라운드 위치가 꺼져 있어 앱을 열 때 갱신됩니다."
   },
   "market": {
     "snapshotAt": "2026-12-04T16:00:00-05:00",
     "snapshotLabel": "12/4(금) 종가",
-    "note": "지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 업비트 시세를 페이지를 열 때마다 새로 읽습니다.",
+    "note": "지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 바이낸스 USDT(BTCUSDT·ETHUSDT) 시세를 페이지를 열 때마다 새로 읽습니다. 실시간 연결이 안 되면 아래 값은 12/6 14:28 기준값입니다.",
     "indexes": [
       {
         "id": "dow",
@@ -199,19 +222,25 @@
         "id": "btc",
         "label": "비트코인",
         "symbol": "BTC",
-        "valueKrw": 60770000,
-        "changePct": 2.38,
-        "asOf": "2026-12-06T14:06:00+09:00",
-        "source": "업비트"
+        "pair": "BTCUSDT",
+        "valueUsdt": 44048.59,
+        "changePct": -2.31,
+        "highUsdt": 45427.81,
+        "lowUsdt": 40832.87,
+        "asOf": "2026-12-06T14:28:00+09:00",
+        "source": "바이낸스 USDT"
       },
       {
         "id": "eth",
         "label": "이더리움",
         "symbol": "ETH",
-        "valueKrw": 1919000,
-        "changePct": 4.69,
-        "asOf": "2026-12-06T14:06:00+09:00",
-        "source": "업비트"
+        "pair": "ETHUSDT",
+        "valueUsdt": 1390.22,
+        "changePct": -1.66,
+        "highUsdt": 1424.1,
+        "lowUsdt": 1243.2,
+        "asOf": "2026-12-06T14:28:00+09:00",
+        "source": "바이낸스 USDT"
       }
     ],
     "news": [

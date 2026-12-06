@@ -59,7 +59,7 @@
     z-index:1;
     width:min(1180px,100%);
     margin:0 auto;
-    padding:clamp(18px,3.2vw,40px) clamp(14px,3vw,32px) 56px;
+    padding:clamp(18px,3.2vw,40px) clamp(14px,3vw,32px) 44px;
     padding-top:calc(clamp(18px,3.2vw,40px) + env(safe-area-inset-top));
   }
 
@@ -752,7 +752,7 @@
 
   /* footer */
   .foot{
-    margin-top:34px;padding-top:18px;border-top:1px solid var(--line-soft);
+    margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);
     display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   }
   .foot p{margin:0;color:var(--dim);font-size:11.5px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
@@ -785,17 +785,23 @@
 
   @media (max-width:620px){
     body{font-size:14px}
-    .top{align-items:flex-start;gap:14px}
+    .top{align-items:flex-start;gap:12px;padding-bottom:15px}
+    .brand{gap:11px}
+    .mark{width:40px;height:40px;border-radius:13px}
+    h1{font-size:19px}
+    .sub{font-size:11.5px;line-height:1.4}
     .meta{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
     .updated{font-size:11.5px;gap:5px}
     .updated-label{display:none}
-    .btn{padding:7px 12px;font-size:12.5px}
-    .toolbar{margin:16px 0 18px}
+    .btn{padding:6px 11px;font-size:12px}
+    .tabbar{margin:11px 0 13px}
     .source{display:none}
-    .card{padding:17px 15px 15px;border-radius:19px}
-    .stats{grid-template-columns:1.25fr 1fr;padding:11px}
+    .card{padding:15px 14px 13px;border-radius:19px}
+    .stats{grid-template-columns:1.25fr 1fr;padding:10px 11px;margin:12px 0 0}
     .task-del{opacity:.55}
-    .task{padding:10px 2px}
+    .task{padding:8px 2px 8px 0}
+    .task-detail{font-size:11px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+    .tasks-head{margin:12px 0 2px}
     .grid{grid-template-columns:1fr}
     .glance-grid{grid-template-columns:1fr}
     .info-card{padding:17px 15px 15px}
@@ -805,7 +811,7 @@
     .wx-days{gap:5px}
     .wx-metric{padding:8px 9px}
     .chip{padding:7px 10px}
-    .panel{padding:17px 15px 15px;border-radius:19px}
+    .panel{padding:15px 14px 13px;border-radius:19px}
     .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
     .mk{padding:9px 10px}
     .mk-v{font-size:17px}
@@ -813,6 +819,136 @@
     .plant-meta{padding:6px 7px 8px}
     .plant-name{font-size:11px}
   }
+  /* ================= tabs ================= */
+  .tabbar{
+    position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:30;
+    display:flex;gap:4px;padding:5px;margin:16px 0 18px;
+    width:max-content;max-width:100%;
+    background:rgba(11,13,22,.86);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+    border:1px solid var(--line-soft);border-radius:16px;
+    box-shadow:0 12px 34px -22px rgba(0,0,0,.95);
+  }
+  .tab{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.01em;
+    padding:9px 18px;border-radius:12px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.055)}
+  .tab.on{
+    color:#fff;
+    background:linear-gradient(160deg,rgba(139,123,255,.9),rgba(108,94,226,.9));
+    box-shadow:0 8px 20px -14px rgba(139,123,255,.95),inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .tab .tab-ico{font-size:13px;line-height:1;opacity:.95}
+  .tab .tab-n{font-size:10.5px;font-weight:750;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:0 5px;border-radius:999px;line-height:16px}
+  .tab.on .tab-n{color:#fff;background:rgba(255,255,255,.2)}
+  @media (max-width:620px){
+    .tabbar{width:100%;position:sticky;top:calc(env(safe-area-inset-top) + 4px);margin:14px 0 16px}
+    .tab{flex:1 1 0;padding:9px 6px;font-size:13px;gap:5px}
+  }
+
+  .tabpane[hidden]{display:none !important}
+  .tabpane{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);animation:fadein .22s ease both}
+  @keyframes fadein{from{opacity:.35}to{opacity:1}}
+  .tabpane > .panel,.tabpane .home-grid > .panel{margin-top:0}
+
+  /* ================= home ================= */
+  .home-grid{
+    display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
+    gap:clamp(14px,2vw,20px);align-items:start;
+  }
+  @media (max-width:980px){ .home-grid{grid-template-columns:1fr} }
+  .home-grid .glance{margin:0}
+  .home-grid .glance-grid{grid-template-columns:1fr}
+  .home-grid .grid{grid-template-columns:1fr}
+  .home-grid .grid[data-count="1"] > .card{display:block;padding:20px 20px 18px}
+  @media (max-width:620px){ .home-grid .grid[data-count="1"] > .card{padding:17px 15px 15px} }
+
+  /* merged weather + location hero */
+  .hero-split{
+    position:relative;z-index:1;display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    gap:clamp(14px,2.2vw,24px);margin-top:12px;align-items:start;
+  }
+  @media (max-width:780px){ .hero-split{grid-template-columns:1fr;gap:13px} }
+  .wx-col{min-width:0}
+  .wx-now{display:flex;align-items:center;gap:12px;margin:0}
+  .wx-now .wx-icon{font-size:34px}
+  .wx-now .wx-temp{font-size:46px}
+  .wx-now .wx-cond{font-size:14px}
+  .wx-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px}
+  .wx-metric{padding:8px 9px}
+  .wx-v{font-size:12px}
+  .wx-today{margin-top:8px;padding:8px 10px;font-size:11.5px}
+  .wx-days{margin-top:8px}
+  .wx-day{padding:6px 4px}
+  .wx-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .wx-foot .air{margin-top:0}
+  .hero-attrib{
+    position:relative;z-index:1;margin-top:10px;padding-top:7px;
+    border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:10.5px;color:var(--dim);
+  }
+  .hero-attrib a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:2px;display:inline-flex;align-items:center;gap:4px}
+  .hero-attrib a:hover{color:var(--muted)}
+  .hero-attrib .sep{opacity:.45}
+
+  .loc-col{min-width:0;border-left:1px solid var(--line-soft);padding-left:clamp(12px,1.8vw,20px)}
+  @media (max-width:780px){ .loc-col{border-left:0;padding-left:0;border-top:1px solid var(--line-soft);padding-top:12px} }
+  .loc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .loc-place{font-size:14.5px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .loc-place .ko{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .loc-meta{margin:2px 0 0;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  #locMap{height:clamp(126px,14vw,150px);margin-top:9px}
+  .loc-col .loc-links{margin-top:9px;gap:5px}
+  .loc-col .loc-links a{font-size:11px;padding:5px 9px;border-radius:8px}
+  .loc-col .loc-note{margin-top:6px;font-size:10.5px}
+  @media (max-width:620px){
+    #locMap{height:112px}
+    .res{padding:9px 10px}
+    .watch{padding:9px 10px}
+    .res-wx{margin-top:5px;padding-top:5px}
+    .hero-split{gap:11px}
+    .loc-col{padding-top:10px}
+    .wx-v{font-size:11.5px;letter-spacing:-.015em}
+    .wx-metric{padding:7px 8px}
+  }
+
+  .card-chips{
+    position:relative;z-index:1;display:flex;gap:3px;flex-wrap:wrap;
+    margin-top:12px;padding:3px;width:max-content;max-width:100%;
+    background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:12px;
+  }
+  .card-chips .chip{font-size:12px;padding:5px 10px;border-radius:9px}
+  .home-grid .task{padding:9px 2px 9px 0}
+  .home-grid .tasks-head{margin:14px 0 4px}
+
+  /* reservation weather slot */
+  .res-wx{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.07);
+  }
+  .res-wx-k{font-size:9px;font-weight:750;letter-spacing:.05em;color:var(--dim);text-transform:uppercase;flex:0 0 auto}
+  .res-wx-note{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+  .res-wx-note b{color:var(--muted);font-weight:700}
+  .res-wx-days{display:flex;gap:4px;flex-wrap:wrap}
+  .res-wx-day{
+    display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:650;
+    padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;
+    background:rgba(99,179,255,.08);border:1px solid rgba(99,179,255,.18);color:#d5e2f5;
+  }
+  .res-wx-day b{font-weight:800;color:#eaf1fb}
+  .res-wx-day .rain{color:#9fc3ff}
+  .res-wx-day .wind{color:var(--muted)}
+
+  /* market crypto tile extras */
+  .mk-pair{font-size:9.5px;font-weight:700;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .mk-v.usd{font-size:17.5px;letter-spacing:-.04em}
+  .mk-v.usd small{font-size:9.5px;font-weight:750;letter-spacing:.02em;margin-left:3px}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
@@ -825,7 +961,7 @@
       <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
       <div>
         <h1>Dashboard</h1>
-        <p class="sub">피클 · 조조의 작업 상태와 크레딧 · 시장·뉴스 · 평택 날씨 · 캠핑 예약</p>
+        <p class="sub">피클 · 조조의 작업 상태 · 평택 날씨·현재 위치 · 증시·뉴스 · 캠핑 예약</p>
       </div>
     </div>
     <div class="meta">
@@ -837,36 +973,22 @@
     </div>
   </header>
 
-  <div class="toolbar">
-    <div class="chips" id="chips" role="group" aria-label="작업 상태 필터"></div>
-    <div class="source" id="source" title="데이터 출처">데이터: 불러오는 중</div>
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
+    <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><span class="tab-ico" aria-hidden="true">🏠</span>홈</button>
+    <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><span class="tab-ico" aria-hidden="true">📈</span>증시·뉴스</button>
+    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><span class="tab-ico" aria-hidden="true">🪴</span>식물 14종<span class="tab-n">14</span></button>
+  </nav>
+
+  <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
+    <section class="panel" id="homeHero" aria-label="평택 날씨와 현재 위치" style="--accent:#63b3ff"></section>
+
+    <div class="home-grid">
+      <section class="glance" id="glance" aria-label="진위천캠핑장 예약 정보"></section>
+      <main class="grid" id="cards"></main>
+    </div>
   </div>
 
-  <section class="glance" id="glance" aria-label="평택 날씨와 진위천캠핑장 예약 정보"></section>
-
-  <section class="panel loc-panel" id="location" aria-label="현재 위치와 약도" style="--accent:#3ac9c0">
-    <div class="panel-head">
-      <div>
-        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg> 현재 위치</h2>
-        <p class="panel-sub" id="locSub">불러오는 중</p>
-      </div>
-      <div class="badge-wrap" id="locBadge"></div>
-    </div>
-    <div class="loc-map" id="locMap" role="img">
-      <div class="loc-tiles" id="locTiles"></div>
-      <div class="loc-veil" aria-hidden="true"></div>
-      <div class="loc-pin" aria-hidden="true"><b></b><i></i></div>
-      <div class="loc-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div>
-    </div>
-    <div class="loc-body">
-      <dl class="loc-facts" id="locFacts"></dl>
-      <p class="loc-note" id="locNote"></p>
-      <div class="loc-links" id="locLinks"></div>
-    </div>
-  </section>
-
-  <main class="grid" id="cards"></main>
-
+  <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시·뉴스" hidden>
   <section class="panel" id="market" aria-label="증시·환율·가상자산 시세" style="--accent:#63b3ff">
     <div class="panel-head">
       <div>
@@ -889,7 +1011,9 @@
     </div>
     <ul class="news-list" id="newsList"></ul>
   </section>
+  </div>
 
+  <div class="tabpane" id="pane-plants" role="tabpanel" aria-label="식물 14종 관리표" hidden>
   <section class="panel" id="plants" aria-label="식물 14종 관리표" style="--accent:#3ddc97">
     <div class="panel-head">
       <div>
@@ -901,9 +1025,11 @@
     <div class="plant-tools" id="plantChips" role="group" aria-label="식물 유형 필터"></div>
     <div class="plant-grid" id="plantGrid"></div>
   </section>
+  </div>
 
   <footer class="foot">
     <p>연락처·주소·예약번호 같은 개인정보 없이, 작업 상태와 크레딧만 표시합니다.<br>크레딧·작업 수정은 이 브라우저에만 저장됩니다.</p>
+    <span class="source" id="source" title="데이터 출처">데이터: 불러오는 중</span>
     <button class="link" id="downloadBtn" type="button">현재 상태를 data.json으로 내려받기</button>
   </footer>
 </div>
@@ -939,7 +1065,7 @@
   /* data.json을 못 읽어도 화면이 뜨도록 하는 기본값 (data.json과 같은 내용) */
   const DEFAULT_DATA = {
     schemaVersion: 2,
-    updatedAt: '2026-12-06T14:20:00+09:00',
+    updatedAt: '2026-12-06T14:30:00+09:00',
     weather: {
       place: '경기도 평택시',
       placeEn: 'Pyeongtaek-si, Gyeonggi-do, South Korea',
@@ -971,28 +1097,30 @@
       name: '진위천유원지 캠핑장',
       place: '평택',
       checkedAt: '2026-12-06T06:05:00+09:00',
+      weatherCheckedAt: '2026-12-06T14:30:00+09:00',
+      weatherNote: '예약일 날씨는 Apple Weather 10일 예보 범위에 들어오면 자동으로 표시됩니다.',
       source: '야놀자 예약내역',
       summary: '확정 2건 · 3박',
       reservations: [
-        { id: 'r-1218', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/13 00:00 · ~12/14 00:00' },
-        { id: 'r-1226', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00' }
+        { id: 'r-1218', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/13 00:00 · ~12/14 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-09', availableFromLabel: '12/9', days: [] } },
+        { id: 'r-1226', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
       ],
       watching: [
-        { id: 'w-1225', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감' }
+        { id: 'w-1225', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
       ],
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
     },
     location: {
       place: '경기도 평택시 세교동', label: '세교공원 인근',
       lat: 37.0039, lng: 127.0832,
-      observedAt: '2026-12-06T14:15:00+09:00', status: '정지',
+      observedAt: '2026-12-06T14:26:00+09:00', status: '정지',
       accuracyNote: '세교공원 인근 약 150m',
-      note: '앱 백그라운드 위치가 꺼져 있어 앱을 열었을 때 기준으로 갱신됩니다.'
+      note: '백그라운드 위치가 꺼져 있어 앱을 열 때 갱신됩니다.'
     },
     market: {
       snapshotAt: '2026-12-04T16:00:00-05:00',
       snapshotLabel: '12/4(금) 종가',
-      note: '지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 업비트 시세를 페이지를 열 때마다 새로 읽습니다.',
+      note: '지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 바이낸스 USDT(BTCUSDT·ETHUSDT) 시세를 페이지를 열 때마다 새로 읽습니다. 실시간 연결이 안 되면 아래 값은 12/6 14:28 기준값입니다.',
       indexes: [
         { id: 'dow', label: '다우존스', market: 'US', value: 50760.79, changeAbs: -396.08, changePct: -0.77 },
         { id: 'sp500', label: 'S&P 500', market: 'US', value: 7297.07, changeAbs: -108.91, changePct: -1.47 },
@@ -1006,8 +1134,8 @@
         asOf: '2026-12-06T09:02:00+09:00', source: 'exchangerate-api.com', cadence: '일 1회 갱신'
       },
       crypto: [
-        { id: 'btc', label: '비트코인', symbol: 'BTC', valueKrw: 60770000, changePct: 2.38, asOf: '2026-12-06T14:06:00+09:00', source: '업비트' },
-        { id: 'eth', label: '이더리움', symbol: 'ETH', valueKrw: 1919000, changePct: 4.69, asOf: '2026-12-06T14:06:00+09:00', source: '업비트' }
+        { id: 'btc', label: '비트코인', symbol: 'BTC', pair: 'BTCUSDT', valueUsdt: 44048.59, changePct: -2.31, highUsdt: 45427.81, lowUsdt: 40832.87, asOf: '2026-12-06T14:28:00+09:00', source: '바이낸스 USDT' },
+        { id: 'eth', label: '이더리움', symbol: 'ETH', pair: 'ETHUSDT', valueUsdt: 1390.22, changePct: -1.66, highUsdt: 1424.1, lowUsdt: 1243.2, asOf: '2026-12-06T14:28:00+09:00', source: '바이낸스 USDT' }
       ],
       news: [
         { id: 'n1', tag: '증시', title: "'검은 금요일' 코스피 5.01% 급락…7거래일 만에 하락", summary: '5,241.55 마감, 코스닥도 5.92% 내린 711.39. 오픈AI 성장 우려 보도에 오후 급반전, 양 시장 매도 사이드카 발동.', source: '연합뉴스', time: '12/4 16:25', url: 'https://www.yna.co.kr/view/AKR20261204135100008' },
@@ -1033,10 +1161,13 @@
     ]
   };
 
+  const TABS = ['home', 'market', 'plants'];
+
   const state = {
     data: null,
     base: null,
     filter: '전체',
+    tab: 'home',
     sourceLabel: '내장 기본값',
     savedAt: null,
     openAdd: new Set(),
@@ -1046,7 +1177,8 @@
   };
 
   const cardsEl = document.getElementById('cards');
-  const chipsEl = document.getElementById('chips');
+  const heroEl = document.getElementById('homeHero');
+  const tabbarEl = document.getElementById('tabbar');
   const updatedEl = document.getElementById('updated');
   const updatedTextEl = document.getElementById('updatedText');
   const editedBadgeEl = document.getElementById('editedBadge');
@@ -1064,14 +1196,46 @@
   const newsListEl = document.getElementById('newsList');
   const newsSubEl = document.getElementById('newsSub');
   const newsStampEl = document.getElementById('newsStamp');
-  const locSectionEl = document.getElementById('location');
-  const locMapEl = document.getElementById('locMap');
-  const locTilesEl = document.getElementById('locTiles');
-  const locSubEl = document.getElementById('locSub');
-  const locBadgeEl = document.getElementById('locBadge');
-  const locFactsEl = document.getElementById('locFacts');
-  const locNoteEl = document.getElementById('locNote');
-  const locLinksEl = document.getElementById('locLinks');
+  let locMapEl = null;
+  let locTilesEl = null;
+
+  /* ---------- tabs ---------- */
+
+  function tabFromHash() {
+    const h = (location.hash || '').replace(/^#/, '').split('?')[0];
+    return TABS.indexOf(h) >= 0 ? h : 'home';
+  }
+
+  function applyTab(tab, pushHash) {
+    if (TABS.indexOf(tab) < 0) tab = 'home';
+    state.tab = tab;
+    TABS.forEach(function (t) {
+      const pane = document.getElementById('pane-' + t);
+      if (pane) pane.hidden = t !== tab;
+      const btn = tabbarEl ? tabbarEl.querySelector('.tab[data-tab="' + t + '"]') : null;
+      if (btn) {
+        btn.classList.toggle('on', t === tab);
+        btn.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      }
+    });
+    if (pushHash) {
+      const want = '#' + tab;
+      if (location.hash !== want) {
+        try { history.replaceState(null, '', want); } catch (e) { location.hash = tab; }
+      }
+    }
+    if (tab === 'home') requestAnimationFrame(buildLocationMap);
+  }
+
+  if (tabbarEl) {
+    tabbarEl.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('.tab') : null;
+      if (!btn) return;
+      applyTab(btn.dataset.tab, true);
+      window.scrollTo(0, 0);
+    });
+  }
+  window.addEventListener('hashchange', function () { applyTab(tabFromHash(), false); });
   const plantGridEl = document.getElementById('plantGrid');
   const plantChipsEl = document.getElementById('plantChips');
   const sheetEl = document.getElementById('plantSheet');
@@ -1205,6 +1369,31 @@
     };
   }
 
+  function normalizeCampWeather(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const days = Array.isArray(raw.days) ? raw.days.filter(function (d) {
+      return d && typeof d === 'object';
+    }).map(function (d) {
+      return {
+        date: str(d.date),
+        weekday: str(d.weekday),
+        condition: str(d.condition),
+        icon: str(d.icon) || '☁️',
+        low: numOr(d.low, null),
+        high: numOr(d.high, null),
+        precipitationChance: numOr(d.precipitationChance, null),
+        windMs: numOr(d.windMs, null)
+      };
+    }) : [];
+    return {
+      status: str(raw.status),
+      note: str(raw.note),
+      availableFrom: str(raw.availableFrom),
+      availableFromLabel: str(raw.availableFromLabel),
+      days: days
+    };
+  }
+
   function normalizeCamping(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const pick = function (arr) {
@@ -1214,6 +1403,8 @@
       name: str(raw.name) || '진위천 캠핑장',
       place: str(raw.place),
       checkedAt: str(raw.checkedAt) || new Date().toISOString(),
+      weatherCheckedAt: str(raw.weatherCheckedAt),
+      weatherNote: str(raw.weatherNote),
       source: str(raw.source),
       summary: str(raw.summary),
       notice: str(raw.notice),
@@ -1227,7 +1418,8 @@
           zone: str(r.zone),
           size: str(r.size),
           parking: str(r.parking),
-          freeCancel: str(r.freeCancel)
+          freeCancel: str(r.freeCancel),
+          weather: normalizeCampWeather(r.weather)
         };
       }),
       watching: pick(raw.watching).map(function (r) {
@@ -1239,7 +1431,8 @@
           site: str(r.site),
           note: str(r.note),
           cadence: str(r.cadence),
-          status: str(r.status)
+          status: str(r.status),
+          weather: normalizeCampWeather(r.weather)
         };
       })
     };
@@ -1333,8 +1526,8 @@
       state.savedAt = typeof stored.savedAt === 'string' ? stored.savedAt : null;
     }
 
+    applyTab(tabFromHash(), false);
     renderAll();
-    renderLocation();
     renderMarket();
     renderNews();
     renderPlantChips();
@@ -1360,24 +1553,25 @@
   }
 
   function renderAll() {
-    renderGlance();
-    renderChips();
+    renderHome();
     renderCards();
     renderUpdated();
     renderSource();
   }
 
-  function renderChips() {
+  function renderTaskChips() {
     const counts = countTasks();
-    chipsEl.replaceChildren.apply(chipsEl, FILTERS.map(function (name) {
-      const active = state.filter === name;
-      return el('button', {
-        type: 'button',
-        class: 'chip' + (active ? ' on' : ''),
-        'aria-pressed': active ? 'true' : 'false',
-        onclick: function () { state.filter = name; renderAll(); }
-      }, name, el('span', { class: 'chip-n' }, counts[name]));
-    }));
+    return el('div', { class: 'card-chips', role: 'group', 'aria-label': '작업 상태 필터' },
+      FILTERS.map(function (name) {
+        const active = state.filter === name;
+        return el('button', {
+          type: 'button',
+          class: 'chip' + (active ? ' on' : ''),
+          'aria-pressed': active ? 'true' : 'false',
+          onclick: function () { state.filter = name; renderAll(); }
+        }, name, el('span', { class: 'chip-n' }, counts[name]));
+      })
+    );
   }
 
   function renderUpdated() {
@@ -1397,9 +1591,7 @@
       : 'data.json을 읽지 못해 내장된 기본값으로 표시 중입니다.';
   }
 
-  /* ---------- glance: weather + camping ---------- */
-
-  let glanceSig = null;
+  /* ---------- shared formatters for the home cards ---------- */
 
   function fmtShort(iso) {
     const d = new Date(iso);
@@ -1457,40 +1649,75 @@
     return svg;
   }
 
-  function renderGlance() {
+  /* home = merged weather + location card, camping card, Pickle card */
+  let homeSig = null;
+
+  function renderHome() {
     const w = state.data.weather;
+    const loc = state.data.location;
     const c = state.data.camping;
-    if (!w && !c) {
-      glanceSig = null;
+
+    if (!w && !loc) {
+      homeSig = null;
+      heroEl.replaceChildren();
+      heroEl.hidden = true;
+    } else {
+      heroEl.hidden = false;
+      const sig = JSON.stringify([w, loc]);
+      if (sig !== homeSig) {
+        homeSig = sig;
+        heroEl.replaceChildren.apply(heroEl, [buildHomeHero(w, loc)].filter(Boolean));
+        requestAnimationFrame(buildLocationMap);
+      }
+    }
+
+    if (!c) {
       glanceEl.replaceChildren();
       glanceEl.hidden = true;
-      return;
+    } else {
+      glanceEl.hidden = false;
+      glanceEl.replaceChildren(renderCampingCard(c));
     }
-    const sig = JSON.stringify([w, c]);
-    if (sig === glanceSig) return;
-    glanceSig = sig;
-    const grid = el('div', { class: 'glance-grid' });
-    if (w) grid.append(renderWeatherCard(w));
-    if (c) grid.append(renderCampingCard(c));
-    glanceEl.replaceChildren(grid);
-    glanceEl.hidden = false;
   }
 
-  function renderWeatherCard(w) {
-    const card = el('section', { class: 'card info-card', 'aria-label': '평택 날씨' });
-    card.style.setProperty('--accent', '#63b3ff');
+  function buildHomeHero(w, loc) {
+    const headBits = [];
+    if (w) {
+      if (w.place) headBits.push(w.place.split(' ').pop());
+      headBits.push((kstStamp(w.observedAt) || '방금') + ' 관측');
+    }
+    if (loc) headBits.push((loc.place ? loc.place.split(' ').pop() : '현재 위치') + (loc.observedAt ? ' ' + kstClock(loc.observedAt) : '') + (loc.status ? ' · ' + loc.status : ''));
 
-    const now = w.now;
-    const today = w.today;
-
-    const head = el('div', { class: 'info-head' },
+    const head = el('div', { class: 'panel-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', { class: 'info-title' }, '평택 날씨'),
-        el('p', { class: 'info-sub' }, [w.place, (fmtShort(w.observedAt) || '방금') + ' 기준'].filter(Boolean).join(' · '))
+        el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, '🌤️'), '평택 날씨 · 현재 위치'),
+        el('p', { class: 'panel-sub' }, headBits.filter(Boolean).join(' · '))
       )
     );
 
-    const hero = el('div', { class: 'wx-hero' },
+    const split = el('div', { class: 'hero-split' });
+    if (w) split.append(buildWeatherCol(w));
+    if (loc) split.append(buildLocCol(loc));
+
+    const attrib = w ? el('div', { class: 'hero-attrib' },
+      el('a', { href: w.links.weather, target: '_blank', rel: 'noopener noreferrer' },
+        appleMark(), 'Weather'),
+      el('span', { class: 'sep', 'aria-hidden': 'true' }, '·'),
+      el('a', { href: w.links.air, target: '_blank', rel: 'noopener noreferrer' },
+        'AirKorea · 한국환경공단')
+    ) : null;
+
+    const frag = document.createDocumentFragment();
+    frag.append.apply(frag, [head, split, attrib].filter(Boolean));
+    return frag;
+  }
+
+  function buildWeatherCol(w) {
+    const now = w.now;
+    const today = w.today;
+    const col = el('div', { class: 'wx-col' });
+
+    const hero = el('div', { class: 'wx-now' },
       el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, now.icon),
       el('div', { class: 'wx-temp' }, orDash(now.temperature), el('sup', null, '°C')),
       el('div', { class: 'wx-side' },
@@ -1502,9 +1729,9 @@
     const wind = [now.windDirection, hasNum(now.windSpeedMs) ? now.windSpeedMs + ' m/s' : ''].filter(Boolean).join(' ');
 
     const metrics = el('div', { class: 'wx-metrics' },
-      metric('최저 / 최고', orDash(today.low) + '° / ' + orDash(today.high) + '°'),
       metric('습도', hasNum(now.humidity) ? now.humidity + '%' : '–'),
       metric('바람', wind || '–'),
+      metric('최저 / 최고', orDash(today.low) + '° / ' + orDash(today.high) + '°'),
       metric('일출 / 일몰', (today.sunrise || '–') + ' / ' + (today.sunset || '–'))
     );
 
@@ -1539,16 +1766,39 @@
       }));
     }
 
-    const attrib = el('div', { class: 'attrib' },
-      el('a', { href: w.links.weather, target: '_blank', rel: 'noopener noreferrer' },
-        appleMark(), 'Weather'),
-      el('span', { class: 'sep', 'aria-hidden': 'true' }, '·'),
-      el('a', { href: w.links.air, target: '_blank', rel: 'noopener noreferrer' },
-        'AirKorea · 한국환경공단')
-    );
+    col.append.apply(col, [hero, metrics, todayBox, airRow, days].filter(Boolean));
+    return col;
+  }
 
-    card.append.apply(card, [head, hero, metrics, todayBox, airRow, days, attrib].filter(Boolean));
-    return card;
+  /* Reservation-day weather slot: renders the day chips as soon as
+     camping.reservations[].weather.days is filled; until the date is inside the
+     10-day forecast window it says when the forecast becomes available. */
+  function campWeatherSlot(wx) {
+    if (!wx) return null;
+    if (wx.days && wx.days.length) {
+      const days = wx.days.slice(0, 6).map(function (d) {
+        const tip = [d.date, d.condition,
+          hasNum(d.precipitationChance) ? '강수 ' + d.precipitationChance + '%' : '',
+          hasNum(d.windMs) ? '바람 ' + d.windMs + ' m/s' : ''].filter(Boolean).join(' · ');
+        return el('span', { class: 'res-wx-day', title: tip || null },
+          el('b', null, d.weekday || (d.date ? d.date.slice(5) : '')),
+          el('span', { 'aria-hidden': 'true' }, d.icon),
+          (hasNum(d.low) || hasNum(d.high)) ? el('span', null, orDash(d.low) + '°/' + orDash(d.high) + '°') : null,
+          hasNum(d.precipitationChance) ? el('span', { class: 'rain' }, '💧' + d.precipitationChance + '%') : null,
+          hasNum(d.windMs) ? el('span', { class: 'wind' }, d.windMs + ' m/s') : null
+        );
+      });
+      return el('div', { class: 'res-wx' },
+        el('span', { class: 'res-wx-k' }, '날씨'),
+        el('span', { class: 'res-wx-days' }, days)
+      );
+    }
+    const note = wx.note || '예보 대기';
+    const from = wx.availableFromLabel ? wx.availableFromLabel + '부터 10일 예보 확인 가능' : '';
+    return el('div', { class: 'res-wx' },
+      el('span', { class: 'res-wx-k' }, '날씨'),
+      el('span', { class: 'res-wx-note' }, '🌤️ ', el('b', null, note), from ? ' · ' + from : '')
+    );
   }
 
   function renderCampingCard(c) {
@@ -1587,7 +1837,8 @@
             r.site ? el('span', { class: 'res-site' }, r.site) : null
           ),
           el('div', { class: 'res-meta' }, meta),
-          r.freeCancel ? el('div', { class: 'res-cancel' }, r.freeCancel) : null
+          r.freeCancel ? el('div', { class: 'res-cancel' }, r.freeCancel) : null,
+          campWeatherSlot(r.weather)
         ));
       });
     }
@@ -1604,14 +1855,14 @@
           r.site ? el('span', { class: 'res-site' }, r.site) : null,
           r.note ? el('span', { class: 'note' }, '· ' + r.note) : null
         ),
-        el('div', { class: 'watch-note' }, [r.cadence, r.status].filter(Boolean).join(' · '))
+        el('div', { class: 'watch-note' }, [r.cadence, r.status].filter(Boolean).join(' · ')),
+        campWeatherSlot(r.weather)
       );
     });
 
     const notice = c.notice ? el('p', { class: 'camp-notice' }, '⚠️ ' + c.notice) : null;
-    const privacy = el('p', { class: 'camp-privacy' }, '예약번호·예약자 이름·연락처는 표시하지 않습니다.');
 
-    card.append.apply(card, [head, list].concat(watches, [notice, privacy]).filter(Boolean));
+    card.append.apply(card, [head, list].concat(watches, [notice]).filter(Boolean));
     return card;
   }
 
@@ -1729,7 +1980,7 @@
     addForm.hidden = !state.openAdd.has(ai.id);
     if (state.openAdd.has(ai.id)) addToggle.hidden = true;
 
-    card.append(header, stats, head, list, addToggle, addForm);
+    card.append(header, stats, renderTaskChips(), head, list, addToggle, addForm);
     return card;
   }
 
@@ -1855,7 +2106,7 @@
      so the observed coordinates sit in the middle of the box. No API key, no iframe. */
   function buildLocationMap() {
     const loc = state.data.location;
-    if (!loc || !locMapEl || !locTilesEl) return;
+    if (!loc || !locMapEl || !locTilesEl || !locMapEl.isConnected) return;
     const w = locMapEl.clientWidth, h = locMapEl.clientHeight;
     if (!w || !h) return;
     const z = LOC_MAP.zoom;
@@ -1885,40 +2136,45 @@
     locTilesEl.replaceChildren(frag);
   }
 
-  function renderLocation() {
-    const loc = state.data.location;
-    if (!loc) { locSectionEl.hidden = true; return; }
-    locSectionEl.hidden = false;
-
+  function buildLocCol(loc) {
     const place = [loc.place, loc.label].filter(Boolean).join(' · ');
-    locMapEl.setAttribute('aria-label', place + ' 주변 약도');
-    locSubEl.textContent = [place, loc.observedAt ? kstStamp(loc.observedAt) + ' 기준' : ''].filter(Boolean).join(' · ');
-    locBadgeEl.replaceChildren.apply(locBadgeEl, [
-      el('span', { class: 'pill-live loc' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), loc.status || '위치'),
-      el('span', { class: 'pill-snap' }, loc.observedAt ? kstStamp(loc.observedAt) : '기준 시각 없음')
-    ]);
+    const short = loc.place ? loc.place.split(' ').pop() : '현재 위치';
 
-    const facts = [
-      ['장소', place],
-      ['좌표', fmtCoord(loc.lat) + ', ' + fmtCoord(loc.lng)],
-      ['정확도', loc.accuracyNote || '–'],
-      ['상태', (loc.status || '–') + (loc.observedAt ? ' · ' + kstClock(loc.observedAt) : '')]
-    ];
-    locFactsEl.replaceChildren.apply(locFactsEl, facts.map(function (f) {
-      return el('div', null, el('dt', null, f[0]), el('dd', null, f[1]));
-    }));
-    locNoteEl.textContent = loc.note || '';
+    locMapEl = el('div', { class: 'loc-map', id: 'locMap', role: 'img', 'aria-label': place + ' 주변 약도' });
+    locTilesEl = el('div', { class: 'loc-tiles', id: 'locTiles' });
+    locMapEl.append(
+      locTilesEl,
+      el('div', { class: 'loc-veil', 'aria-hidden': 'true' }),
+      el('div', { class: 'loc-pin', 'aria-hidden': 'true' }, el('b'), el('i')),
+      el('div', { class: 'loc-attr' },
+        '© ', el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer' }, 'OpenStreetMap'), ' contributors')
+    );
 
     const lat = Number(loc.lat), lng = Number(loc.lng);
     const q = encodeURIComponent(place);
-    locLinksEl.replaceChildren.apply(locLinksEl, [
+    const links = el('div', { class: 'loc-links' },
       el('a', { class: 'primary', href: 'https://map.naver.com/p?c=' + lng + ',' + lat + ',16,0,0,0,dh', target: '_blank', rel: 'noopener noreferrer' }, '네이버 지도'),
       el('a', { href: 'https://map.kakao.com/link/map/' + q + ',' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '카카오맵'),
       el('a', { href: 'https://www.google.com/maps?q=' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '구글 지도'),
       el('a', { href: 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lng + '#map=16/' + lat + '/' + lng, target: '_blank', rel: 'noopener noreferrer' }, 'OSM')
-    ]);
+    );
 
-    requestAnimationFrame(buildLocationMap);
+    const note = loc.note ? el('p', { class: 'loc-note' }, loc.note) : null;
+
+    return el('div', { class: 'loc-col' },
+      el('div', { class: 'loc-top' },
+        el('div', { style: 'min-width:0' },
+          el('div', { class: 'loc-place' }, short, loc.label ? el('span', { class: 'ko' }, loc.label) : null),
+          el('p', { class: 'loc-meta' }, [fmtCoord(loc.lat) + ', ' + fmtCoord(loc.lng), loc.accuracyNote].filter(Boolean).join(' · '))
+        ),
+        el('span', { class: 'pill-live loc' },
+          el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }),
+          (loc.status || '위치') + (loc.observedAt ? ' · ' + kstClock(loc.observedAt) : ''))
+      ),
+      locMapEl,
+      links,
+      note
+    );
   }
 
   window.addEventListener('resize', function () {
@@ -1929,10 +2185,24 @@
   /* ---------- market & news ---------- */
 
   const LIVE = {
-    cryptoUrl: 'https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH',
+    /* Binance's public market-data host (data-api.binance.vision) answers 200 with
+       Access-Control-Allow-Origin: * from a browser, unlike api.binance.com (451 here). */
+    cryptoUrl: 'https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent('["BTCUSDT","ETHUSDT"]'),
     fxUrl: 'https://open.er-api.com/v6/latest/USD',
     cryptoOk: false, fxOk: false, cryptoAt: null, fxAt: null, triedAt: null, pending: false
   };
+
+  function fmtManwon(krw) {
+    if (!hasNum(krw)) return '';
+    const v = Number(krw);
+    if (v <= 0) return '';
+    if (v >= 100000000) {
+      const eok = Math.floor(v / 100000000);
+      const man = Math.round((v % 100000000) / 10000);
+      return '₩' + eok + (man ? '억 ' + man.toLocaleString('ko-KR') + '만' : '억');
+    }
+    return '₩' + Math.round(v / 10000).toLocaleString('ko-KR') + '만';
+  }
 
   function fmtNum(n, d) {
     if (!hasNum(n)) return '–';
@@ -2005,27 +2275,33 @@
       ));
     }
 
+    const fxKrw = m.fx && hasNum(m.fx.value) ? Number(m.fx.value) : null;
     for (const c of (m.crypto || [])) {
+      const live = LIVE.cryptoOk;
+      const krw = (fxKrw && hasNum(c.valueUsdt)) ? fmtManwon(Number(c.valueUsdt) * fxKrw) : '';
       tiles.push(el('div', { class: 'mk' },
         el('div', { class: 'mk-top' },
           el('span', { class: 'mk-k' }, c.label + ' ' + (c.symbol || '')),
-          el('span', { class: 'mk-tag ' + (LIVE.cryptoOk ? 'live' : 'snap') }, LIVE.cryptoOk ? 'LIVE' : c.source || '기준')
+          el('span', { class: 'mk-tag ' + (live ? 'live' : 'snap') }, live ? 'LIVE' : '기준')
         ),
-        el('div', { class: 'mk-v' }, fmtNum(c.valueKrw, 0), el('small', null, '원')),
+        el('div', { class: 'mk-v usd' }, '$' + fmtNum(c.valueUsdt, 2), el('small', null, 'USDT')),
         el('div', { class: 'mk-d', 'data-dir': dirOf(c.changePct) }, chgText(c.changePct) + ' (24h)'),
-        el('div', { class: 'mk-src' }, [c.source, c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
+        krw ? el('div', { class: 'mk-pair' }, '≈ ' + krw) : null,
+        el('div', { class: 'mk-src' }, ['바이낸스 USDT', c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
       ));
     }
     marketGridEl.replaceChildren.apply(marketGridEl, tiles);
 
-    const liveCount = (LIVE.cryptoOk ? 1 : 0) + (LIVE.fxOk ? 1 : 0);
     marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
-      el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE'),
+      LIVE.cryptoOk
+        ? el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE · Binance USDT')
+        : el('span', { class: 'pill-snap' }, '가상자산 기준값'),
       el('span', { class: 'pill-snap' }, (m.snapshotLabel || '종가') + ' 기준')
     ].filter(Boolean));
 
-    marketSubEl.textContent = '증시 · 환율 · 가상자산' + (LIVE.triedAt
-      ? ' · ' + (liveCount >= 2 ? '실시간 ' + liveCount + '종 연결' : liveCount === 1 ? '실시간 1종 연결 · 나머지 기준값' : '실시간 연결 안 됨 · 기준값 표시')
+    marketSubEl.textContent = '증시 지수 · 환율 · 가상자산(USDT)' + (LIVE.triedAt
+      ? ' · ' + (LIVE.cryptoOk ? '비트코인·이더리움 실시간' : '가상자산 기준값')
+        + ' · ' + (LIVE.fxOk ? '환율 실시간' : '환율 기준값')
         + ' · 마지막 확인 ' + kstClock(LIVE.triedAt)
       : ' · 실시간 확인 중');
     marketNoteEl.textContent = m.note || '';
@@ -2064,18 +2340,22 @@
         const res = await fetch(LIVE.cryptoUrl, { cache: 'no-store' });
         if (res.ok) {
           const rows = await res.json();
+          if (!Array.isArray(rows)) throw new Error('bad payload');
           for (const t of rows) {
-            const id = t.market === 'KRW-BTC' ? 'btc' : (t.market === 'KRW-ETH' ? 'eth' : null);
-            if (!id) continue;
-            const row = m.crypto.find(function (c) { return c.id === id; });
+            const sym = String(t.symbol || '').replace(/USDT$/, '');
+            const row = m.crypto.find(function (c) { return c.symbol === sym; });
             if (!row) continue;
-            row.valueKrw = Number(t.trade_price);
-            row.changePct = Math.round(Number(t.change_rate) * 10000) / 100;
-            row.asOf = t.trade_timestamp ? new Date(Number(t.trade_timestamp)).toISOString() : row.asOf;
+            row.valueUsdt = Number(t.lastPrice);
+            row.changePct = Math.round(Number(t.priceChangePercent) * 100) / 100;
+            row.highUsdt = Number(t.highPrice);
+            row.lowUsdt = Number(t.lowPrice);
+            row.asOf = t.closeTime ? new Date(Number(t.closeTime)).toISOString() : row.asOf;
             changed = true;
           }
           LIVE.cryptoOk = true;
           LIVE.cryptoAt = new Date();
+        } else {
+          LIVE.cryptoOk = false;
         }
       } catch (e) { LIVE.cryptoOk = false; }
     }
@@ -2286,6 +2566,8 @@
       updatedAt: new Date().toISOString(),
       weather: state.data.weather,
       camping: state.data.camping,
+      location: state.data.location,
+      market: state.data.market,
       ais: state.data.ais
     };
     const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
