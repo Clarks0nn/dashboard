@@ -564,6 +564,60 @@
   }
   .camp-privacy{margin:10px 0 0;font-size:10.5px;color:var(--dim);position:relative;z-index:1}
 
+  /* current location + map */
+  .loc-panel{margin-top:clamp(16px,2.2vw,22px)}
+  .loc-map{
+    position:relative;z-index:1;margin-top:14px;
+    height:clamp(190px,30vw,252px);border-radius:16px;overflow:hidden;
+    border:1px solid var(--line-soft);background:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
+      #0b0e15;
+  }
+  .loc-tiles{position:absolute;inset:0}
+  .loc-tiles img{
+    position:absolute;width:256px;height:256px;pointer-events:none;-webkit-user-select:none;user-select:none;
+    opacity:0;transition:opacity .35s ease;
+    /* OSM 기본 타일을 반전시켜 다크 테마에 맞춤 */
+    filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55);
+  }
+  .loc-tiles img.on{opacity:1}
+  .loc-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(58% 58% at 50% 52%,transparent,rgba(7,8,15,.55) 100%)}
+  .loc-pin{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);z-index:2}
+  .loc-pin i{
+    position:absolute;inset:0;border-radius:50%;background:#3ac9c0;border:2px solid #06251a;
+    box-shadow:0 0 0 4px rgba(58,201,192,.28),0 6px 16px rgba(0,0,0,.75);
+  }
+  .loc-pin b{
+    position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(58,201,192,.55);
+    animation:locpulse 2.8s ease-out infinite;
+  }
+  @keyframes locpulse{0%{transform:scale(.65);opacity:.85}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+  .loc-attr{
+    position:absolute;right:6px;bottom:5px;z-index:2;
+    font-size:9px;color:rgba(255,255,255,.62);background:rgba(6,8,14,.6);
+    padding:2px 6px;border-radius:6px;line-height:1.5;
+  }
+  .loc-attr a{color:inherit;text-decoration:underline;text-underline-offset:1px}
+  .loc-body{position:relative;z-index:1;margin-top:12px}
+  .loc-facts{display:flex;flex-wrap:wrap;gap:7px 20px;margin:0;font-size:12px}
+  .loc-facts div{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .loc-facts dt{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+  .loc-facts dd{margin:0;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+  .loc-note{margin:9px 0 0;font-size:11px;line-height:1.5;color:var(--dim);word-break:keep-all;overflow-wrap:break-word}
+  .loc-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .loc-links a{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11.5px;font-weight:650;padding:6px 11px;border-radius:9px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    text-decoration:none;transition:all .15s ease;white-space:nowrap;
+  }
+  .loc-links a:hover{color:var(--text);border-color:rgba(58,201,192,.45);background:rgba(58,201,192,.08)}
+  .loc-links a.primary{color:#06251a;background:linear-gradient(160deg,#8ee9c0,#3ac9c0);border-color:transparent}
+  .loc-links a.primary:hover{background:linear-gradient(160deg,#a5f0cf,#45d8cf)}
+  .pill-live.loc{color:#8fe8e2;background:rgba(58,201,192,.12);border-color:rgba(58,201,192,.3)}
+  .pill-live.loc .pulse-dot{background:#3ac9c0;box-shadow:0 0 0 3px rgba(58,201,192,.18)}
+
   /* ---------- panels: market / news / plants ---------- */
   .panel{
     position:relative;
@@ -790,6 +844,27 @@
 
   <section class="glance" id="glance" aria-label="평택 날씨와 진위천캠핑장 예약 정보"></section>
 
+  <section class="panel loc-panel" id="location" aria-label="현재 위치와 약도" style="--accent:#3ac9c0">
+    <div class="panel-head">
+      <div>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg> 현재 위치</h2>
+        <p class="panel-sub" id="locSub">불러오는 중</p>
+      </div>
+      <div class="badge-wrap" id="locBadge"></div>
+    </div>
+    <div class="loc-map" id="locMap" role="img">
+      <div class="loc-tiles" id="locTiles"></div>
+      <div class="loc-veil" aria-hidden="true"></div>
+      <div class="loc-pin" aria-hidden="true"><b></b><i></i></div>
+      <div class="loc-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div>
+    </div>
+    <div class="loc-body">
+      <dl class="loc-facts" id="locFacts"></dl>
+      <p class="loc-note" id="locNote"></p>
+      <div class="loc-links" id="locLinks"></div>
+    </div>
+  </section>
+
   <main class="grid" id="cards"></main>
 
   <section class="panel" id="market" aria-label="증시·환율·가상자산 시세" style="--accent:#63b3ff">
@@ -864,7 +939,7 @@
   /* data.json을 못 읽어도 화면이 뜨도록 하는 기본값 (data.json과 같은 내용) */
   const DEFAULT_DATA = {
     schemaVersion: 2,
-    updatedAt: '2026-12-06T14:05:00+09:00',
+    updatedAt: '2026-12-06T14:20:00+09:00',
     weather: {
       place: '경기도 평택시',
       placeEn: 'Pyeongtaek-si, Gyeonggi-do, South Korea',
@@ -907,6 +982,13 @@
       ],
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
     },
+    location: {
+      place: '경기도 평택시 세교동', label: '세교공원 인근',
+      lat: 37.0039, lng: 127.0832,
+      observedAt: '2026-12-06T14:15:00+09:00', status: '정지',
+      accuracyNote: '세교공원 인근 약 150m',
+      note: '앱 백그라운드 위치가 꺼져 있어 앱을 열었을 때 기준으로 갱신됩니다.'
+    },
     market: {
       snapshotAt: '2026-12-04T16:00:00-05:00',
       snapshotLabel: '12/4(금) 종가',
@@ -944,7 +1026,7 @@
         tasks: [
           { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림' },
           { id: 'pickle-t2', title: '매일 아침 06:32 일일 브리핑', status: '진행 중', detail: '미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약' },
-          { id: 'pickle-t3', title: 'GitHub AI 대시보드', status: '진행 중', detail: 'Clarks0nn/dashboard 관리 · 피클 현황/날씨/캠핑 통합' },
+          { id: 'pickle-t3', title: 'GitHub AI 대시보드', status: '진행 중', detail: 'Clarks0nn/dashboard 관리 · 현황·시장/뉴스·날씨·캠핑·식물 통합' },
           { id: 'pickle-t4', title: '식물 14종 관리표 미니앱', status: '완료', detail: '대표사진·특징·관리법 정리 및 합식 반영' }
         ]
       }
@@ -982,6 +1064,14 @@
   const newsListEl = document.getElementById('newsList');
   const newsSubEl = document.getElementById('newsSub');
   const newsStampEl = document.getElementById('newsStamp');
+  const locSectionEl = document.getElementById('location');
+  const locMapEl = document.getElementById('locMap');
+  const locTilesEl = document.getElementById('locTiles');
+  const locSubEl = document.getElementById('locSub');
+  const locBadgeEl = document.getElementById('locBadge');
+  const locFactsEl = document.getElementById('locFacts');
+  const locNoteEl = document.getElementById('locNote');
+  const locLinksEl = document.getElementById('locLinks');
   const plantGridEl = document.getElementById('plantGrid');
   const plantChipsEl = document.getElementById('plantChips');
   const sheetEl = document.getElementById('plantSheet');
@@ -1177,6 +1267,7 @@
     out.weather = normalizeWeather(raw && raw.weather);
     out.camping = normalizeCamping(raw && raw.camping);
     out.market = raw && raw.market && typeof raw.market === 'object' ? raw.market : null;
+    out.location = raw && raw.location && typeof raw.location === 'object' ? raw.location : null;
     return out;
   }
 
@@ -1243,6 +1334,7 @@
     }
 
     renderAll();
+    renderLocation();
     renderMarket();
     renderNews();
     renderPlantChips();
@@ -1744,6 +1836,95 @@
       }
     });
   }
+
+  /* ---------- current location & map ---------- */
+
+  const LOC_MAP = { zoom: 15, resizeTimer: null };
+
+  function fmtCoord(v) { return hasNum(v) ? Number(v).toFixed(4) : '–'; }
+
+  function worldPx(lat, lng, z) {
+    const scale = Math.pow(2, z) * 256;
+    const x = (lng + 180) / 360 * scale;
+    const rad = lat * Math.PI / 180;
+    const y = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * scale;
+    return { x: x, y: y, n: Math.pow(2, z) };
+  }
+
+  /* Static dark basemap: raster tiles from CARTO (OpenStreetMap data) laid out
+     so the observed coordinates sit in the middle of the box. No API key, no iframe. */
+  function buildLocationMap() {
+    const loc = state.data.location;
+    if (!loc || !locMapEl || !locTilesEl) return;
+    const w = locMapEl.clientWidth, h = locMapEl.clientHeight;
+    if (!w || !h) return;
+    const z = LOC_MAP.zoom;
+    const p = worldPx(Number(loc.lat), Number(loc.lng), z);
+    if (!isFinite(p.x) || !isFinite(p.y)) return;
+    const left = p.x - w / 2, top = p.y - h / 2;
+    const tx0 = Math.floor(left / 256), tx1 = Math.floor((left + w - 1) / 256);
+    const ty0 = Math.floor(top / 256), ty1 = Math.floor((top + h - 1) / 256);
+    const frag = document.createDocumentFragment();
+    let i = 0;
+    for (let ty = ty0; ty <= ty1; ty++) {
+      if (ty < 0 || ty >= p.n) continue;
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const wx = ((tx % p.n) + p.n) % p.n;
+        const img = el('img', {
+          src: 'https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png',
+          alt: '', 'aria-hidden': 'true', referrerpolicy: 'no-referrer', decoding: 'async'
+        });
+        img.style.left = (tx * 256 - left) + 'px';
+        img.style.top = (ty * 256 - top) + 'px';
+        img.addEventListener('load', function () { img.classList.add('on'); });
+        img.addEventListener('error', function () { img.remove(); });
+        frag.append(img);
+        i += 1;
+      }
+    }
+    locTilesEl.replaceChildren(frag);
+  }
+
+  function renderLocation() {
+    const loc = state.data.location;
+    if (!loc) { locSectionEl.hidden = true; return; }
+    locSectionEl.hidden = false;
+
+    const place = [loc.place, loc.label].filter(Boolean).join(' · ');
+    locMapEl.setAttribute('aria-label', place + ' 주변 약도');
+    locSubEl.textContent = [place, loc.observedAt ? kstStamp(loc.observedAt) + ' 기준' : ''].filter(Boolean).join(' · ');
+    locBadgeEl.replaceChildren.apply(locBadgeEl, [
+      el('span', { class: 'pill-live loc' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), loc.status || '위치'),
+      el('span', { class: 'pill-snap' }, loc.observedAt ? kstStamp(loc.observedAt) : '기준 시각 없음')
+    ]);
+
+    const facts = [
+      ['장소', place],
+      ['좌표', fmtCoord(loc.lat) + ', ' + fmtCoord(loc.lng)],
+      ['정확도', loc.accuracyNote || '–'],
+      ['상태', (loc.status || '–') + (loc.observedAt ? ' · ' + kstClock(loc.observedAt) : '')]
+    ];
+    locFactsEl.replaceChildren.apply(locFactsEl, facts.map(function (f) {
+      return el('div', null, el('dt', null, f[0]), el('dd', null, f[1]));
+    }));
+    locNoteEl.textContent = loc.note || '';
+
+    const lat = Number(loc.lat), lng = Number(loc.lng);
+    const q = encodeURIComponent(place);
+    locLinksEl.replaceChildren.apply(locLinksEl, [
+      el('a', { class: 'primary', href: 'https://map.naver.com/p?c=' + lng + ',' + lat + ',16,0,0,0,dh', target: '_blank', rel: 'noopener noreferrer' }, '네이버 지도'),
+      el('a', { href: 'https://map.kakao.com/link/map/' + q + ',' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '카카오맵'),
+      el('a', { href: 'https://www.google.com/maps?q=' + lat + ',' + lng, target: '_blank', rel: 'noopener noreferrer' }, '구글 지도'),
+      el('a', { href: 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lng + '#map=16/' + lat + '/' + lng, target: '_blank', rel: 'noopener noreferrer' }, 'OSM')
+    ]);
+
+    requestAnimationFrame(buildLocationMap);
+  }
+
+  window.addEventListener('resize', function () {
+    clearTimeout(LOC_MAP.resizeTimer);
+    LOC_MAP.resizeTimer = setTimeout(buildLocationMap, 180);
+  });
 
   /* ---------- market & news ---------- */
 
