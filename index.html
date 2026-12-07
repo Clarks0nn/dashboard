@@ -2639,7 +2639,12 @@
 
   function renderPlants() {
     const month = kstNow().m;
-    const list = PLANTS.filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; });
+    /* 지금 휴면 중인 화분은 목록 맨 아래로. 각 그룹 안에서는 기존 번호 순서 유지. */
+    const list = PLANTS
+      .filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; })
+      .map(function (p, i) { return { p: p, i: i, dormant: isDormantNow(p, month) }; })
+      .sort(function (a, b) { return (a.dormant === b.dormant) ? (a.i - b.i) : (a.dormant ? 1 : -1); })
+      .map(function (x) { return x.p; });
     plantGridEl.replaceChildren.apply(plantGridEl, list.map(function (p) {
       const dormant = isDormantNow(p, month);
       return el('article', {
