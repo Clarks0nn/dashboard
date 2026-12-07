@@ -1662,8 +1662,212 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: state.savedAt, ais: state.data.ais }));
     } catch (e) { /* 저장이 막힌 브라우저에서는 화면 상태만 유지 */ }
+    queueSync('aisSaved');
     renderUpdated();
   }
+
+  /* ---------- 공용 저장소 동기화 (Netlify Functions + Blobs) ----------
+   * PC·휴대폰 어디서 열어도 물준 날·할 일·메모·AI 편집 상태가 같게 보이도록 서버에 함께 저장합니다.
+   * 서버가 닿지 않는 환경(file://, 로컬 http.server, 오프라인)에서는 localStorage만으로 그대로 동작합니다. */
+
+  const SYNC_URL = '/.netlify/functions/state';
+  const sync = {
+    reachable: false, /* 마지막 서버 요청 성공 여부 */
+    ready: false,     /* 최초 서버 상태 반영 완료 */
+    localChanged: {}, /* 최초 동기화 전에 이 기기에서 바꾼 필드 */
+    pending: {},      /* 서버로 보낼 필드 */
+    timer: null,
+    busy: false,
+    retries: 0,
+    lastPull: 0
+  };
+
+  function syncEnabled() {
+    const proto = location.protocol;
+    return proto === 'http:' || proto === 'https:';
+  }
+
+  function currentSyncValue(field) {
+    if (field === 'waterLog') return waterLog;
+    if (field === 'todos') return todos;
+    if (field === 'memo') return memoEl ? memoEl.value : '';
+    if (field === 'aisSaved') return { savedAt: state.savedAt || new Date().toISOString(), ais: state.data.ais };
+    return null;
+  }
+
+  function queueSync(field) {
+    if (!syncEnabled()) return;
+    if (!sync.ready) sync.localChanged[field] = true;
+    sync.pending[field] = true;
+    sync.retries = 0;
+    flushSyncSoon(350);
+  }
+
+  function flushSyncSoon(delay) {
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(flushSync, delay);
+  }
+
+  function flushSync() {
+    if (!syncEnabled()) return;
+    if (sync.busy) { flushSyncSoon(300); return; }
+    const fields = Object.keys(sync.pending);
+    if (!fields.length) return;
+
+    const payload = {};
+    for (const field of fields) payload[field] = currentSyncValue(field);
+    const body = JSON.stringify(payload);
+    sync.pending = {};
+    sync.busy = true;
+
+    fetch(SYNC_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: body,
+      cache: 'no-store',
+      keepalive: body.length < 60000
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().catch(function () { return null; });
+    }).then(function () {
+      sync.busy = false;
+      sync.reachable = true;
+      sync.retries = 0;
+      if (Object.keys(sync.pending).length) flushSyncSoon(400);
+    }, function () {
+      /* 서버가 없거나 오프라인: 몇 번만 다시 시도하고, 이후에는 다음 변경·재접속 때 보냅니다 */
+      sync.busy = false;
+      sync.reachable = false;
+      for (const field of fields) sync.pending[field] = true;
+      if (sync.retries < 3) {
+        sync.retries += 1;
+        flushSyncSoon(5000 * sync.retries);
+      }
+    });
+  }
+
+  function pullState() {
+    if (!syncEnabled()) return Promise.resolve(false);
+    sync.lastPull = Date.now();
+    return fetch(SYNC_URL + '?ts=' + Date.now(), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (remote) {
+      sync.reachable = true;
+      applyServerState(remote || {});
+      sync.ready = true;
+      return true;
+    }).catch(function () {
+      /* 서버가 없거나 오프라인: 이 기기 localStorage만으로 계속 동작 */
+      sync.reachable = false;
+      sync.ready = true;
+      return false;
+    });
+  }
+
+  /* 초기화 버튼: 서버에 저장된 AI 편집 상태를 지움 */
+  function clearServerAis() {
+    if (!syncEnabled()) return;
+    delete sync.pending.aisSaved;
+    fetch(SYNC_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ aisSaved: null }),
+      cache: 'no-store'
+    }).catch(function () { /* 서버가 없으면 로컬만 초기화 */ });
+  }
+
+  function applyServerState(remote) {
+    if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+    const outbound = {};
+
+    /* 화분 물주기 기록 */
+    if (remote.waterLog && typeof remote.waterLog === 'object' && !Array.isArray(remote.waterLog)) {
+      const serverHas = Object.keys(remote.waterLog).length > 0;
+      const localHas = Object.keys(waterLog).length > 0;
+      if (!sync.localChanged.waterLog) {
+        if (serverHas || !localHas) {
+          waterLog = remote.waterLog;
+          saveWater(true);
+          refreshAllWater();
+        } else {
+          outbound.waterLog = waterLog;
+        }
+      }
+    } else if (Object.keys(waterLog).length) {
+      outbound.waterLog = waterLog;
+    }
+
+    /* 할 일 목록 */
+    if (Array.isArray(remote.todos)) {
+      const serverHas = remote.todos.length > 0;
+      const localHas = todos.length > 0;
+      if (!sync.localChanged.todos) {
+        if (serverHas || !localHas) {
+          todos = remote.todos.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
+            .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done }; });
+          saveTodos(true);
+          renderTodos();
+        } else {
+          outbound.todos = todos;
+        }
+      }
+    } else if (todos.length) {
+      outbound.todos = todos;
+    }
+
+    /* 메모 (입력 중일 때는 건드리지 않음) */
+    if (Object.prototype.hasOwnProperty.call(remote, 'memo')) {
+      if (!sync.localChanged.memo && typeof remote.memo === 'string' && memoEl
+        && document.activeElement !== memoEl && remote.memo !== memoEl.value) {
+        memoEl.value = remote.memo;
+        try { localStorage.setItem(MEMO_KEY, remote.memo); } catch (e) { /* noop */ }
+        if (memoSaveEl) {
+          memoSaveEl.textContent = remote.memo ? '불러옴' : '자동 저장';
+          memoSaveEl.classList.remove('saved');
+        }
+      }
+    } else if (memoEl && memoEl.value) {
+      outbound.memo = memoEl.value;
+    }
+
+    /* AI 현황 편집 상태 */
+    if (remote.aisSaved && Array.isArray(remote.aisSaved.ais) && !sync.localChanged.aisSaved) {
+      applyStored(state.data, { ais: remote.aisSaved.ais });
+      if (typeof remote.aisSaved.savedAt === 'string') state.savedAt = remote.aisSaved.savedAt;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: state.savedAt, ais: state.data.ais }));
+      } catch (e) { /* noop */ }
+      renderCards();
+      renderUpdated();
+    }
+
+    const queued = Object.keys(outbound);
+    for (const field of Object.keys(sync.localChanged)) {
+      if (sync.localChanged[field] && queued.indexOf(field) < 0) queued.push(field);
+    }
+    sync.localChanged = {};
+    if (queued.length) {
+      for (const field of queued) sync.pending[field] = true;
+      flushSyncSoon(50);
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || !sync.ready) return;
+    if (sync.busy || Object.keys(sync.pending).length) return;
+    if (Date.now() - sync.lastPull < 20000) return;
+    pullState();
+  });
+
+  window.addEventListener('online', function () {
+    if (!syncEnabled()) return;
+    if (Object.keys(sync.pending).length) flushSyncSoon(100);
+    else pullState();
+  });
 
   /* ---------- boot ---------- */
 
@@ -1703,6 +1907,7 @@
     renderCalendar();
     renderTodos();
     initMemo();
+    pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     refreshLive(false);
     setInterval(function () {
       if (!document.hidden) refreshLive(true);
@@ -2952,14 +3157,15 @@
     } catch (e) { return []; }
   }
 
-  function saveTodos() {
+  function saveTodos(skipSync) {
     try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch (e) { /* noop */ }
+    if (!skipSync) queueSync('todos');
   }
 
   function renderTodos() {
     if (!todoListEl) return;
     if (!todos.length) {
-      todoListEl.replaceChildren(el('li', { class: 'todo-empty' }, '할 일을 적어 두면 이 브라우저에 저장됩니다.'));
+      todoListEl.replaceChildren(el('li', { class: 'todo-empty' }, '할 일을 적어 두면 어느 기기에서나 같이 저장됩니다.'));
     } else {
       todoListEl.replaceChildren.apply(todoListEl, todos.map(function (t) {
         return el('li', { class: 'todo-item' + (t.done ? ' done' : ''), 'data-id': t.id },
@@ -3075,6 +3281,7 @@
       clearTimeout(memoTimer);
       memoTimer = setTimeout(function () {
         try { localStorage.setItem(MEMO_KEY, value); } catch (e) { /* noop */ }
+        queueSync('memo');
         if (memoSaveEl) {
           memoSaveEl.textContent = '저장됨 · ' + clockNow();
           memoSaveEl.classList.add('saved');
@@ -3096,8 +3303,14 @@
     } catch (e) { return {}; }
   }
 
-  function saveWater() {
+  function saveWater(skipSync) {
     try { localStorage.setItem(WATER_KEY, JSON.stringify(waterLog)); } catch (e) { /* noop */ }
+    if (!skipSync) queueSync('waterLog');
+  }
+
+  function refreshAllWater() {
+    const boxes = document.querySelectorAll('[data-water-for]');
+    Array.prototype.forEach.call(boxes, fillWaterBlock);
   }
 
   function fmtMonthDay(iso) {
@@ -3277,6 +3490,7 @@
     state.savedAt = null;
     state.openAdd.clear();
     state.data = normalizeData(clone(state.base));
+    clearServerAis(); /* 서버에 저장된 AI 편집 상태도 지워 다음 접속에 되살아나지 않게 합니다 */
     renderAll();
     showToast('data.json 값으로 되돌렸어요');
   });

@@ -1,0 +1,8 @@
+[build]
+  # index.html·data.json이 저장소 루트에 있으므로 루트를 그대로 배포합니다.
+  publish = "."
+
+[functions]
+  # 공용 상태 저장 함수 (GET/PUT /.netlify/functions/state)
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
