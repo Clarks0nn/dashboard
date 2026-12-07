@@ -5,6 +5,6 @@
   "description": "차상욱 님의 현황 대시보드 — Netlify Functions + Blobs로 물준 날·할 일·메모를 기기 간 공유 저장",
   "type": "module",
   "dependencies": {
-    "@netlify/blobs": "^11.1.12"
+    "@netlify/blobs": "11.1.12"
   }
 }
