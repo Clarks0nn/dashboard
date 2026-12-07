@@ -1783,13 +1783,15 @@
   function applyServerState(remote) {
     if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
     const outbound = {};
+    /* 서버에 한 번이라도 저장된 상태인지 (updatedAt이 있으면 이미 시작된 상태) */
+    const seeded = typeof remote.updatedAt === 'string';
 
     /* 화분 물주기 기록 */
     if (remote.waterLog && typeof remote.waterLog === 'object' && !Array.isArray(remote.waterLog)) {
       const serverHas = Object.keys(remote.waterLog).length > 0;
       const localHas = Object.keys(waterLog).length > 0;
       if (!sync.localChanged.waterLog) {
-        if (serverHas || !localHas) {
+        if (seeded || serverHas || !localHas) {
           waterLog = remote.waterLog;
           saveWater(true);
           refreshAllWater();
@@ -1806,7 +1808,7 @@
       const serverHas = remote.todos.length > 0;
       const localHas = todos.length > 0;
       if (!sync.localChanged.todos) {
-        if (serverHas || !localHas) {
+        if (seeded || serverHas || !localHas) {
           todos = remote.todos.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
             .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done }; });
           saveTodos(true);
