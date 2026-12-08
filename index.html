@@ -873,6 +873,8 @@
     min-height:44px;padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;gap:2px;
     font-variant-numeric:tabular-nums;transition:background .14s ease,border-color .14s ease;
   }
+  .cal-day.pot-late:not(.today){background:rgba(255,107,122,.075)}
+  .cal-day.pot-late:not(.today):hover{background:rgba(255,107,122,.12)}
   .cal-day.blank{background:transparent;border-color:transparent;cursor:default;pointer-events:none}
   .cal-day:hover{background:rgba(255,255,255,.075)}
   .cal-day .d{font-size:12px;font-weight:700;line-height:1.15}
@@ -885,17 +887,24 @@
   }
   .cal-day.today .d{color:#fff;font-weight:850}
   .cal-day.sel{outline:2px solid rgba(139,123,255,.55);outline-offset:1px}
-  .cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:12px;line-height:0}
+  .cal-dots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-height:12px;line-height:0}
   .cal-dot{width:4px;height:4px;border-radius:50%;flex:0 0 auto;display:block;padding:0;border:0;min-width:0}
   .cal-dot.res{background:#3ddc97}
   .cal-dot.watch{background:#ffc862}
   .cal-dot.closed{background:#8b94a8}
   .cal-mark{display:block;flex:0 0 auto;width:12px;height:12px;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
   .cal-mark.res{color:#3ddc97}
+  /* 화분 물주기: 예정은 초록 화분, 물줄 날이 지난 날은 붉은 화분 + 종수 */
+  .cal-plant{display:inline-flex;align-items:center;flex:0 0 auto;color:#3ddc97;line-height:0}
+  .cal-plant.due{color:#ff6b7a}
+  .cal-plant .cal-mark{color:inherit}
+  .cal-pot-n{font-size:8px;font-weight:800;line-height:1;letter-spacing:-.04em;color:inherit;position:relative;top:2px;margin-left:2px;font-variant-numeric:tabular-nums}
   .cal-legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:11px;position:relative;z-index:1;font-size:10px;color:var(--dim)}
   .cal-legend span{display:inline-flex;align-items:center;gap:4px}
   .cal-legend .cal-dot{width:5px;height:5px}
   .cal-legend .cal-mark{font-size:12px}
+  .cal-legend .cal-mark.pot{color:#3ddc97}
+  .cal-legend .cal-mark.pot-due{color:#ff6b7a}
   .cal-note{
     position:relative;z-index:1;margin:9px 0 0;padding:8px 10px;border-radius:11px;
     background:rgba(0,0,0,.24);border:1px solid var(--line-soft);min-height:34px;
@@ -906,6 +915,9 @@
   .cal-note .t.res{color:#8ee9c0;background:rgba(61,220,151,.13)}
   .cal-note .t.watch{color:#ffd98a;background:rgba(255,196,61,.13)}
   .cal-note .t.closed{color:var(--muted);background:rgba(255,255,255,.07)}
+  .cal-note .t.plant{color:#8ee9c0;background:rgba(61,220,151,.13)}
+  .cal-note .t.plant.due{color:#ffb3bd;background:rgba(255,107,122,.15)}
+  .cal-due{display:block;margin-top:3px;font-size:11px;font-weight:750;color:#ff9aa4}
   .cal-hint{display:block;margin-top:2px;font-size:10.5px;color:var(--dim)}
 
   .todo-add{position:relative;z-index:1;display:flex;gap:6px;margin-top:13px}
@@ -1070,6 +1082,16 @@
         <path d="M12 12.6 9.2 20.1h5.6z" vector-effect="non-scaling-stroke"/>
       </g>
     </symbol>
+    <!-- 화분 물주기 표시: 달력 칸(12px)에서도 형태가 남도록 획을 굵게 잡은 화분+잎 -->
+    <symbol id="ico-pot" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <path d="M11.1 9.8V6.2a.9.9 0 0 1 1.8 0v3.6z"/>
+        <path d="M11.7 9.1C9.4 9.1 7.8 7.7 7.6 5.6c2.3-.2 4 1.2 4.1 3.5z"/>
+        <path d="M12.3 9.1c2.3 0 3.9-1.4 4.1-3.5-2.3-.2-4 1.2-4.1 3.5z"/>
+        <rect x="4.9" y="10.1" width="14.2" height="2.6" rx="1.3"/>
+        <path d="M6.5 13.5h11l-1.4 6.1a1.7 1.7 0 0 1-1.7 1.3H9.6a1.7 1.7 0 0 1-1.7-1.3z"/>
+      </g>
+    </symbol>
     <symbol id="ico-drop" viewBox="0 0 24 24">
       <path d="M12 3.2c3.2 3.9 6 7.2 6 10.1a6 6 0 0 1-12 0c0-2.9 2.8-6.2 6-10.1z" fill="currentColor"/>
     </symbol>
@@ -1132,7 +1154,7 @@
         <div class="panel-head">
           <div style="min-width:0">
             <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-calendar"/></svg> <span id="calTitle">이번 달</span></h2>
-            <p class="panel-sub">캠핑 예약·빈자리 감시·휴장이 날짜에 표시됩니다</p>
+            <p class="panel-sub">캠핑 예약·빈자리 감시·휴장과 화분 물주는 날이 날짜에 표시됩니다</p>
           </div>
           <div class="cal-nav">
             <button class="cal-btn" id="calPrev" type="button" aria-label="이전 달">‹</button>
@@ -1146,6 +1168,8 @@
           <span><svg class="cal-mark res" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-tent"/></svg>예약</span>
           <span><i class="cal-dot watch" aria-hidden="true"></i>빈자리 감시</span>
           <span><i class="cal-dot closed" aria-hidden="true"></i>휴장</span>
+          <span><svg class="cal-mark pot" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot"/></svg>물주기 예정</span>
+          <span><svg class="cal-mark pot pot-due" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot"/></svg>물줄 날</span>
         </div>
         <p class="cal-note" id="calNote"></p>
       </section>
@@ -3037,6 +3061,39 @@
     return icon('tent', 11, 'cal-mark res');
   }
 
+  /* 화분 물주기 → 달력 날짜 표시.
+     화분관리 탭과 같은 기록(waterLog)·같은 계산(waterPlan)을 그대로 써서
+     어느 한쪽에서 물 준 날을 바꾸면 두 화면이 같이 움직입니다.
+     단수·휴면기(rest)는 날짜가 정해지지 않으므로 표시하지 않습니다. */
+  function plantWaterMarks() {
+    const map = new Map(); /* 'YYYY-MM-DD' → [{ no, name }] */
+    PLANTS.forEach(function (p) {
+      const last = waterLog[String(p.no)] || '';
+      if (!last) return;
+      const plan = waterPlan(p.no, last);
+      if (!plan || plan.kind !== 'due' || !plan.nextISO) return;
+      if (!map.has(plan.nextISO)) map.set(plan.nextISO, []);
+      map.get(plan.nextISO).push({ no: p.no, name: p.name });
+    });
+    return map;
+  }
+
+  /* 기록이 그대로면 달력을 다시 그리지 않기 위한 지문(1분 갱신 때 화면 깜박임 방지) */
+  function plantWaterSig(marks) {
+    const parts = [];
+    marks.forEach(function (list, iso) {
+      parts.push(iso + ':' + list.map(function (x) { return x.no; }).join('.'));
+    });
+    parts.sort();
+    return kstTodayISO() + '|' + parts.join(';');
+  }
+
+  function plantMark(count, overdue) {
+    return el('span', { class: 'cal-plant' + (overdue ? ' due' : '') },
+      icon('pot', 11, 'cal-mark'),
+      count > 1 ? el('span', { class: 'cal-pot-n' }, String(count)) : null);
+  }
+
   function dowOf(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if (!m) return '';
@@ -3056,6 +3113,8 @@
     if (calTitleEl) calTitleEl.textContent = y + '년 ' + m + '월';
 
     const events = calendarEvents();
+    const marks = plantWaterMarks();
+    calendar.waterSig = plantWaterSig(marks);
     const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
     const total = monthDays(y, m);
     const cells = [];
@@ -3064,15 +3123,19 @@
       const iso = isoOf(y, m, d);
       const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
       const evs = eventsOnDay(events, iso);
+      const pots = marks.get(iso) || [];
+      const potDays = pots.length ? daysFromToday(iso) : null; /* +면 이미 지난 물줄 날 */
       const classes = ['cal-day'];
       if (dow === 0) classes.push('sun');
       if (dow === 6) classes.push('sat');
       if (iso === todayISO) classes.push('today');
       if (calendar.sel === iso) classes.push('sel');
-      const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' },
-        evs.slice(0, 3).map(function (ev) {
-          return ev.type === 'res' ? tentMark() : el('i', { class: 'cal-dot ' + ev.type });
-        }));
+      if (pots.length && potDays >= 0) classes.push('pot-late');
+      const dotKids = evs.slice(0, pots.length ? 2 : 3).map(function (ev) {
+        return ev.type === 'res' ? tentMark() : el('i', { class: 'cal-dot ' + ev.type });
+      });
+      if (pots.length) dotKids.push(plantMark(pots.length, potDays >= 0));
+      const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' }, dotKids);
       cells.push(el('button', {
         type: 'button',
         class: classes.join(' '),
@@ -3080,12 +3143,13 @@
         'aria-pressed': calendar.sel === iso ? 'true' : 'false',
         'aria-label': m + '월 ' + d + '일 ' + CAL_DOW[dow] + '요일'
           + (iso === todayISO ? ' · 오늘' : '')
-          + (evs.length ? ' · 일정 ' + evs.length + '건' : ''),
+          + (evs.length ? ' · 일정 ' + evs.length + '건' : '')
+          + (pots.length ? ' · 화분 물주기 ' + pots.length + '종' + (potDays > 0 ? ' (지남)' : (potDays === 0 ? ' (오늘)' : '')) : ''),
         onclick: function () { selectCalDay(iso); }
       }, el('span', { class: 'd' }, String(d)), dots));
     }
     calGridEl.replaceChildren.apply(calGridEl, cells);
-    renderCalNote(events, todayISO);
+    renderCalNote(events, todayISO, marks);
   }
 
   function selectCalDay(iso) {
@@ -3093,18 +3157,21 @@
     renderCalendar();
   }
 
-  function renderCalNote(events, todayISO) {
+  function renderCalNote(events, todayISO, marks) {
     if (!calNoteEl) return;
     const y = calendar.year, m = calendar.month;
+    marks = marks || plantWaterMarks();
 
     if (calendar.sel) {
       const iso = calendar.sel;
       const sm = Number(iso.slice(5, 7)), sd = Number(iso.slice(8, 10));
       const kids = [el('b', null, sm + '/' + sd + '(' + dowOf(iso) + ')')];
       const evs = eventsOnDay(events, iso);
-      if (!evs.length) {
+      const pots = marks.get(iso) || [];
+      if (!evs.length && !pots.length) {
         kids.push(document.createTextNode(' · 일정 없음'));
       } else {
+        if (!evs.length) kids.push(document.createTextNode(' · 캠핑 일정 없음'));
         evs.forEach(function (ev) {
           kids.push(document.createTextNode(' · '));
           if (ev.type === 'closed') {
@@ -3119,6 +3186,16 @@
               (ev.site ? ev.site : '') + (ev.nights ? ' · ' + ev.nights + '박' : '')));
           }
         });
+        if (pots.length) {
+          const late = daysFromToday(iso) || 0; /* +면 이미 지난 물줄 날 */
+          const when = late === 0 ? ' · 오늘' : (late > 0 ? ' · ' + late + '일 지남' : ' · ' + Math.abs(late) + '일 뒤');
+          kids.push(document.createTextNode(' · '));
+          kids.push(el('span', { class: 't plant' + (late >= 0 ? ' due' : '') }, late > 0 ? '물주기 지남' : '물주기'));
+          const names = pots.map(function (x) { return x.name; });
+          kids.push(document.createTextNode(
+            names.slice(0, 3).join(', ')
+            + (names.length > 3 ? ' 외 ' + (names.length - 3) + '종' : '') + when));
+        }
       }
       calNoteEl.replaceChildren.apply(calNoteEl, kids);
       return;
@@ -3137,8 +3214,15 @@
     closed.forEach(function (e) {
       bits.push(e.start === e.end ? fmtMonthDay(e.start) + ' 휴장' : fmtMonthDay(e.start) + '~' + fmtMonthDay(e.end) + ' 휴장');
     });
+    const potDateList = [];
+    marks.forEach(function (list, iso) { if (iso >= monthStart && iso <= monthEnd) potDateList.push(iso); });
+    if (potDateList.length) bits.push('물주기 ' + potDateList.length + '일');
     kids.push(document.createTextNode(bits.length ? ' · ' + bits.join(' · ') : ' · 등록된 캠핑 일정이 없어요'));
-    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정이 표시됩니다.'));
+    const dueNow = computeWaterDue().size;
+    if (dueNow) {
+      kids.push(el('span', { class: 'cal-due' }, '물주기 지난 화분 ' + dueNow + '종 · 화분관리 탭에서 물 준 날 기록'));
+    }
+    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정과 물줄 화분이 표시됩니다.'));
     calNoteEl.replaceChildren.apply(calNoteEl, kids);
   }
 
@@ -3375,6 +3459,16 @@
         badge.remove();
       }
     });
+    syncWaterCalendar();
+  }
+
+  /* 메인(홈) 달력의 화분 아이콘도 같은 기록을 따라갑니다.
+     기록이 그대로면(1분 자동 갱신 등) 다시 그리지 않아 화면이 깜박이지 않습니다. */
+  function syncWaterCalendar() {
+    if (!calGridEl) return;
+    const marks = plantWaterMarks();
+    if (plantWaterSig(marks) === calendar.waterSig) return;
+    renderCalendar();
   }
 
   function fmtMonthDay(iso) {
