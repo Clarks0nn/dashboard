@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "description": "Pages Functions는 /api/* 에서만 실행하고, 나머지 정적 파일(index.html·data.json·plants/…)은 함수를 거치지 않고 그대로 내보냅니다.",
   "include": ["/api/*"],
   "exclude": []
 }
