@@ -6,3 +6,11 @@
   # 공용 상태 저장 함수 (GET/PUT /.netlify/functions/state)
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+[[redirects]]
+  # 프런트엔드는 /api/state 하나만 호출합니다. Netlify 배포본에서는 아래 함수로 넘겨
+  # Cloudflare Pages(functions/api/state.js)와 같은 주소로 동작하게 합니다.
+  from = "/api/state"
+  to = "/.netlify/functions/state"
+  status = 200
+  force = true

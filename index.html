@@ -1730,12 +1730,16 @@
     renderUpdated();
   }
 
-  /* ---------- 공용 저장소 동기화 (Netlify Functions + Blobs) ----------
+  /* ---------- 공용 저장소 동기화 (Cloudflare Pages Functions + Workers KV / Netlify Functions + Blobs) ----------
    * PC·휴대폰 어디서 열어도 물준 날·할 일·메모·AI 편집 상태가 같게 보이도록 서버에 함께 저장합니다.
-   * 서버가 닿지 않는 환경(file://, 로컬 http.server, 오프라인)에서는 localStorage만으로 그대로 동작합니다. */
+   * 주소는 /api/state 하나만 씁니다. Cloudflare Pages는 functions/api/state.js가, Netlify 배포본은
+   * netlify.toml 리다이렉트가 같은 주소를 각자의 함수로 넘깁니다. 그래도 한쪽이 404·405면 다른 주소로
+   * 한 번 더 시도하고, 서버가 닿지 않는 환경(file://, 로컬 http.server, 오프라인)에서는 localStorage만으로
+   * 그대로 동작합니다. */
 
-  const SYNC_URL = '/.netlify/functions/state';
+  const SYNC_URLS = ['/api/state', '/.netlify/functions/state'];
   const sync = {
+    url: SYNC_URLS[0], /* 지금 쓰는 저장 주소 */
     reachable: false, /* 마지막 서버 요청 성공 여부 */
     ready: false,     /* 최초 서버 상태 반영 완료 */
     localChanged: {}, /* 최초 동기화 전에 이 기기에서 바꾼 필드 */
@@ -1745,6 +1749,27 @@
     retries: 0,
     lastPull: 0
   };
+
+  /* 저장 주소가 404·405거나 요청이 아예 실패하면 남은 주소로 한 번 더 시도합니다. */
+  function syncFetch(suffix, init) {
+    const tried = [];
+    function attempt() {
+      if (tried.indexOf(sync.url) < 0) tried.push(sync.url);
+      return fetch(sync.url + (suffix || ''), init).then(function (res) {
+        if (res.status !== 404 && res.status !== 405) return res;
+        const nextUrl = SYNC_URLS.filter(function (u) { return tried.indexOf(u) < 0; })[0];
+        if (!nextUrl) return res;
+        sync.url = nextUrl;
+        return attempt();
+      }, function (err) {
+        const nextUrl = SYNC_URLS.filter(function (u) { return tried.indexOf(u) < 0; })[0];
+        if (!nextUrl) throw err;
+        sync.url = nextUrl;
+        return attempt();
+      });
+    }
+    return attempt();
+  }
 
   function syncEnabled() {
     const proto = location.protocol;
@@ -1784,7 +1809,7 @@
     sync.pending = {};
     sync.busy = true;
 
-    fetch(SYNC_URL, {
+    syncFetch('', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: body,
@@ -1813,7 +1838,7 @@
   function pullState() {
     if (!syncEnabled()) return Promise.resolve(false);
     sync.lastPull = Date.now();
-    return fetch(SYNC_URL + '?ts=' + Date.now(), {
+    return syncFetch('?ts=' + Date.now(), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }).then(function (res) {
@@ -1836,7 +1861,7 @@
   function clearServerAis() {
     if (!syncEnabled()) return;
     delete sync.pending.aisSaved;
-    fetch(SYNC_URL, {
+    syncFetch('', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ aisSaved: null }),

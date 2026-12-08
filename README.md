@@ -15,7 +15,7 @@
 - 탭을 나눠서 예전 한 페이지(휴대폰 기준 약 5,000px)보다 홈 탭 길이를 크게 줄였습니다.
 - 외부 라이브러리·CDN 없이 `index.html` 하나로 동작합니다.
 - 휴대폰(갤럭시 Z 폴드7 포함)과 데스크톱 모두에 맞춰 반응형으로 배치됩니다. 넓은 화면에서는 날씨 카드가 위에 한 장, 그 아래에 달력과 할 일 메모가 나란히, 다시 그 아래에 캠핑장 카드와 Pickle 카드가 나란히 놓이고, 좁은 화면에서는 위에서 아래로 쌓입니다.
-- 작업 항목은 화면에서 바로 고칠 수 있고, 수정 내용은 그 브라우저의 `localStorage`에 저장됩니다. **Netlify에 배포된 주소**(`https://dashboard-o69g.netlify.app`)에서는 같은 내용이 Netlify Blobs에도 저장되어 PC·휴대폰 어느 기기에서 열어도 똑같이 보입니다.
+- 작업 항목은 화면에서 바로 고칠 수 있고, 수정 내용은 그 브라우저의 `localStorage`에 저장됩니다. **서버 저장이 붙은 주소**(Cloudflare Pages 또는 `https://dashboard-o69g.netlify.app`)에서는 같은 내용이 서버(Cloudflare Workers KV 또는 Netlify Blobs)에도 저장되어 PC·휴대폰 어느 기기에서 열어도 똑같이 보입니다.
 - 탭 바·카드 제목·달력·날씨의 아이콘은 모두 **인라인 SVG**(`index.html`의 `<body>` 맨 앞 아이콘 스프라이트)로 그립니다. 기기·운영체제마다 다른 이모지 글꼴에 기대지 않아, 최신 이모지가 없는 PC(예: `🪴` U+1FAB4가 빈 네모로 보이던 Windows)에서도 휴대폰과 똑같이 보입니다.
 
 ## 파일 구성
@@ -23,9 +23,11 @@
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 대시보드 화면 (HTML + CSS + JS, 자기완결형) |
-| `netlify/functions/state.mjs` | 기기 간 공용 저장 API (`GET`·`PUT` `/.netlify/functions/state`) — Netlify Blobs `dashboard-state` 스토어의 `main` 키 |
-| `netlify.toml` | Netlify 배포 설정 (루트 배포, 함수 폴더·esbuild 번들러) |
-| `package.json` | 함수 의존성 (`@netlify/blobs`) |
+| `functions/api/state.js` | 기기 간 공용 저장 API (`GET`·`PUT`·`POST` `/api/state`) — Cloudflare Pages Functions + Workers KV(바인딩 `DASHBOARD_KV`, 키 `state:waterLog`·`state:todos`·`state:memo`·`state:aisSaved`) |
+| `_routes.json` | Cloudflare Pages 라우팅: `/api/*`만 Functions로 보내고 나머지 정적 파일은 그대로 내보냅니다 |
+| `netlify/functions/state.mjs` | Netlify용 같은 저장 API (`GET`·`PUT` `/.netlify/functions/state`) — Netlify Blobs `dashboard-state` 스토어의 `main` 키 |
+| `netlify.toml` | Netlify 배포 설정 (루트 배포, 함수 폴더·esbuild 번들러, `/api/state` → `/.netlify/functions/state` 리다이렉트) |
+| `package.json` | Netlify 함수 의존성 (`@netlify/blobs`) |
 | `data.json` | 화면에 표시할 데이터 (AI 이름·상태·역할·작업, 시장 지수·뉴스·가상자산 USDT 기준값, 평택 날씨, **캠핑장 예약내역**·예약일 날씨, 식물 14종 급수 규칙) |
 | `plants/` | 식물 14종 대표 사진 (원본) |
 | `plants/thumbs/` | 식물 카드용 정사각 썸네일 (420×420) |
@@ -136,15 +138,44 @@
 
 - 아직 예보가 없을 때는 `status: "pending"`, `note: "예보 대기"`, `availableFrom`·`availableFromLabel`, `days: []`로 둡니다.
 
+## 여는 방법 (Cloudflare Pages · 서버 저장)
+
+정적 파일과 `functions/`만 있으면 되므로 **빌드 명령 없이** 그대로 배포합니다.
+
+| 설정 | 값 |
+| --- | --- |
+| 프로젝트 | GitHub `Clarks0nn/dashboard` 연결 (Private 저장소는 GitHub 권한 승인 필요) |
+| Framework preset | `None` |
+| Build command | (비움) |
+| Build output directory | `.` (저장소 루트) |
+| 환경 변수 | 없음 |
+| KV 바인딩 | 변수명 **`DASHBOARD_KV`** → 만든 KV 네임스페이스 |
+
+- 배포 주소는 `https://<프로젝트이름>.pages.dev`이고, `main` 브랜치를 푸시하면 자동으로 다시 배포됩니다.
+- KV 바인딩을 연결하지 않으면 `/api/state`가 `503 {"ok":false,"error":"kv_unavailable"}`을 돌려주고, 대시보드는 그때 이 기기의 `localStorage`만으로 조용히 동작합니다(오류 창 없음).
+- `_routes.json`이 `/api/*`만 Functions로 보내므로 `index.html`·`data.json`·`plants/` 요청은 함수를 거치지 않습니다.
+- KV는 값이 엣지에 최대 60초 늦게 퍼질 수 있어, 상태를 필드별 키(`state:waterLog` …)로 나눠 저장합니다. 한 기기가 물준 날을 저장해도 다른 기기의 메모 저장이 그 값을 되돌리지 않습니다.
+- 사이트는 **Cloudflare Zero Trust → Access** 애플리케이션으로 본인 이메일만 통과하게 잠가 두세요(One-time PIN).
+
+### 백업한 기록 옮겨 넣기
+
+Netlify에 저장돼 있던 상태는 `downloads/dashboard-state-backup-2026-12-08.json`에 받아 두었습니다. 새 KV로 옮길 때는 Access 로그인을 마친 브라우저에서 아래를 한 번 실행하면 됩니다(응답만 확인하고, 이미 값이 있으면 덮어씁니다).
+
+```js
+fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ waterLog: { /* 백업 파일의 waterLog */ } }) })
+  .then(r => r.json()).then(console.log)
+```
+
 ## 여는 방법 (Netlify · 서버 저장)
 
-지금은 Netlify에 연결해 `main` 브랜치를 푸시할 때마다 자동 배포되며, 아래 주소로 엽니다.
+Netlify에 연결한 배포본은 `main` 브랜치를 푸시할 때마다 자동 배포되며, 아래 주소로 엽니다.
 
 ```
 https://dashboard-o69g.netlify.app/
 ```
 
 - `netlify/functions/state.mjs`가 Netlify Functions로 배포되고, 값은 Netlify Blobs(`dashboard-state` 스토어)에 저장됩니다. 별도 데이터베이스나 계정 설정은 필요 없습니다(BloBs 자격 증명은 Netlify가 함수 실행 환경에 자동으로 넣어 줍니다).
+- 프런트엔드는 `/api/state`를 호출하고, `netlify.toml`의 리다이렉트(`status = 200`)가 이를 `/.netlify/functions/state`로 넘깁니다. 리다이렉트 없이 배포된 옛 설정에서도 `404`를 받으면 `/.netlify/functions/state`로 한 번 더 시도합니다.
 - 함수가 도는 주소에서는 물준 날·할 일·메모·AI 편집 상태가 **기기와 무관하게 같게** 보입니다. 같은 와이파이의 다른 기기에서 열어도, 밖에서 휴대폰으로 열어도 같은 값입니다.
 - Netlify 배포가 아닌 곳(`file://`, 로컬 `python3 -m http.server`)에서 열면 함수 호출이 실패하지만, 그때는 예전처럼 그 브라우저의 `localStorage`만으로 동작합니다.
 
@@ -162,7 +193,7 @@ https://dashboard-o69g.netlify.app/
 
 > 무료 GitHub 플랜의 Pages는 **Public(공개) 저장소**에서만 동작합니다. 지금 저장소는 Private이므로, 공개해도 되는 상태가 되었을 때
 > **Settings → General → 맨 아래 Danger zone → Change repository visibility → Public** 으로 전환한 뒤 Pages를 켜면 됩니다.
-> GitHub Pages에는 서버 함수가 없으므로 그 주소에서는 기기별 `localStorage`에만 저장됩니다. 기기 간 공유는 Netlify 주소를 쓰세요.
+> GitHub Pages에는 서버 함수가 없으므로 그 주소에서는 기기별 `localStorage`에만 저장됩니다. 기기 간 공유는 Cloudflare Pages 주소를 쓰세요.
 > 이 페이지에는 연락처·주소·예약번호 같은 개인정보를 두지 않았습니다.
 
 ## 데이터 고치는 방법
@@ -252,14 +283,15 @@ https://dashboard-o69g.netlify.app/
 - 이어서 바이낸스 USDT(비트코인·이더리움)와 `open.er-api.com`(원/달러)을 브라우저에서 직접 호출해 시세 타일을 실시간 값으로 바꾸고, 60초마다 다시 확인합니다. 두 호출은 API가 CORS를 허용해 실제로 브라우저(Playwright 헤드리스 크롬)에서 200 OK가 나오는 것을 확인한 뒤 붙였습니다.
 - `data.json`을 읽지 못하면(오프라인, `file://`로 직접 열기 등) `index.html`에 내장된 기본 데이터로 표시합니다.
 - 브라우저에 저장된 수정이 있으면 그 내용을 우선 적용합니다. 저장 키는 `ai-dashboard.v1`입니다.
-- **공용 저장(Netlify Functions + Blobs)**: 페이지를 열면 먼저 `localStorage`로 화면을 그리고, 곧바로 `GET /.netlify/functions/state`로 서버 값을 받아 옵니다. 서버에 값이 있으면 그것으로 화면·`localStorage`를 맞추고, 서버가 비어 있는데 이 기기에 기록이 남아 있으면 `PUT`으로 처음 한 번 올립니다.
+- **공용 저장(Cloudflare Workers KV / Netlify Blobs)**: 페이지를 열면 먼저 `localStorage`로 화면을 그리고, 곧바로 `GET /api/state`로 서버 값을 받아 옵니다. 서버에 값이 있으면 그것으로 화면·`localStorage`를 맞추고, 서버가 비어 있는데 이 기기에 기록이 남아 있으면 `PUT`으로 처음 한 번 올립니다.
   - 물준 날(`waterLog`)·할 일(`todos`)·메모(`memo`, 입력이 멈추고 0.35초 뒤)·AI 편집 상태(`aisSaved`) 중 **바뀐 항목만** `PUT`으로 보내고, 서버는 받은 항목만 기존 값에 병합합니다(다른 기기의 다른 항목을 덮지 않음). 저장 시각은 `updatedAt`에 남습니다.
   - 서버 응답이 없거나 오프라인이면 조용히 `localStorage`만으로 동작하고, 탭으로 돌아오거나 다시 연결되면 서버 값과 다시 맞춥니다.
   - 서버 저장 값은 `waterLog`, `todos`, `memo`, `aisSaved`, `updatedAt` 다섯 가지입니다.
+  - Cloudflare 판은 KV 앞단 캐시(최대 60초) 때문에 필드마다 키를 나눠 저장하고, 각 키에 값과 저장 시각을 함께 둡니다. 응답 모양은 Netlify 판과 같습니다.
 
 ## 개인정보 보호
 
 이 대시보드는 공개 저장소로 전환될 수 있음을 전제로 만들었습니다.
 전화번호, 생년월일, 이메일 본문, 예약번호, 예약자 이름, 상세 주소 같은 개인정보는 넣지 않고 **작업 이름·상태**, **날씨**, **캠핑장 예약 일정(날짜·사이트·규격)**, **식물 물주기 날짜**만 표시합니다. 위치 좌표·지도는 쓰지 않습니다.
 
-서버(Netlify Blobs)에 저장되는 값은 **물준 날짜, 할 일 목록, 메모, AI 편집 상태**뿐입니다. 메모에는 개인적인 내용을 적을 수 있으므로, Netlify 사이트의 **비밀번호 보호(Password protection)** 는 켜 둔 상태를 유지하세요. 보호를 끄면 주소를 아는 사람이 `/state` 함수로 메모까지 읽고 고칠 수 있습니다. 저장소를 Public으로 바꾸는 것과는 별개이며, 저장소 공개만으로는 서버에 쌓인 물주기·메모가 공개되지 않습니다.
+서버(Cloudflare Workers KV / Netlify Blobs)에 저장되는 값은 **물준 날짜, 할 일 목록, 메모, AI 편집 상태**뿐입니다. 메모에는 개인적인 내용을 적을 수 있으므로, 사이트 보호는 켜 둔 상태를 유지하세요 — Cloudflare Pages는 **Zero Trust → Access**(본인 이메일 One-time PIN), Netlify는 **비밀번호 보호(Password protection)** 입니다. 보호를 끄면 주소를 아는 사람이 `/api/state`(`/.netlify/functions/state`)로 메모까지 읽고 고칠 수 있습니다. 저장소를 Public으로 바꾸는 것과는 별개이며, 저장소 공개만으로는 서버에 쌓인 물주기·메모가 공개되지 않습니다.
