@@ -23,7 +23,7 @@
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 대시보드 화면 (HTML + CSS + JS, 자기완결형) |
-| `functions/api/state.js` | 기기 간 공용 저장 API (`GET`·`PUT`·`POST` `/api/state`) — Cloudflare Pages Functions + Workers KV(바인딩 `DASHBOARD_KV`, 키 `state:waterLog`·`state:todos`·`state:memo`·`state:aisSaved`) |
+| `functions/api/state.js` | 기기 간 공용 저장 API (`GET`·`PUT`·`POST` `/api/state`) — Cloudflare Pages Functions + Workers KV(바인딩 `DASHBOARD_KV`, 키 `state:waterLog`·`state:campingMemos`·`state:todos`·`state:memo`·`state:aisSaved`) |
 | `_routes.json` | Cloudflare Pages 라우팅: `/api/*`만 Functions로 보내고 나머지 정적 파일은 그대로 내보냅니다 |
 | `netlify/functions/state.mjs` | Netlify용 같은 저장 API (`GET`·`PUT` `/.netlify/functions/state`) — Netlify Blobs `dashboard-state` 스토어의 `main` 키 |
 | `netlify.toml` | Netlify 배포 설정 (루트 배포, 함수 폴더·esbuild 번들러, `/api/state` → `/.netlify/functions/state` 리다이렉트) |
@@ -57,6 +57,7 @@
 
 - 사진 타일을 누르면 아래에서 상세 시트가 올라와 사진·특징·햇빛·물(성장기/휴면기)·최저온도·합식 여부·관리 팁·주의사항을 봅니다. `Esc` 또는 바깥을 누르면 닫힙니다.
 - 위쪽 칩으로 `전체 14` / `동형 6` / `하형 7` / `춘추형 1`을 골라 볼 수 있습니다.
+- 카드 순서는 **새로고침(페이지 로드) 시점의 물 준 날 기록**으로 정합니다. 다음 물주는 날이 가까운 화분이 위로 오고(이미 지난 날 → 오늘 → 내일 …), 같은 날이면 비휴면 화분 → 번호 순이며, 물 준 날 기록이 없거나 단수기라 다음 날을 계산할 수 없는 화분은 맨 뒤에 놓입니다. 날짜를 고치는 중에 카드가 튀지 않도록 화면을 보는 동안에는 순서를 바꾸지 않고, 다시 새로고침하면 최신 기록으로 다시 정렬합니다.
 - 타일은 `plants/thumbs/`의 정사각 썸네일, 상세 시트는 `plants/`의 원본 사진을 씁니다.
 - 사진은 각 종의 대표 개체라 실제 개체와 수형이 다를 수 있습니다. 출처: Wikimedia Commons(Yercaud-elango, C T Johansson, HelenaH, Petar43, Tariskal, Siamadenium) · iNaturalist.
 
@@ -113,10 +114,11 @@
 | 카드 | 내용 |
 | --- | --- |
 | **평택 날씨** | 현재 기온·체감·습도·바람(m/s)·최저/최고·일출/일몰, 오늘 예보, 대기질(PM10·PM2.5), 앞으로 4일 예보 |
-| **캠핑장 예약내역** | 확정 예약(날짜·숙박·사이트·규격·주차 바닥·무료취소 기한), **예약일 날씨**, 빈자리 감시 중인 날짜, 휴장 공지 |
+| **캠핑장 예약내역** | 확정 예약(날짜·숙박·사이트·규격·주차 바닥·무료취소 기한), **예약별 메모 입력칸**, **예약일 날씨**, 빈자리 감시 중인 날짜, 휴장 공지 |
 
 - 두 카드의 값은 모두 `data.json`의 `weather`, `camping` 객체에서 읽습니다. 화면에서 고치는 값이 아니므로 **`localStorage` 수정·초기화와 섞이지 않습니다**(`초기화`를 눌러도 그대로 유지).
 - 값을 바꿀 때는 `data.json`을 고쳐 커밋합니다. 최신 값으로 바꿀 때 `weather.observedAt`, `weather.air.observedAt`, `camping.checkedAt`도 함께 갱신해 주세요.
+- 확정 예약과 빈자리 감시 칸마다 **`메모` 입력칸**이 있습니다. 예약 한 칸은 `출발일_사이트`(예: `2026-12-18_H-129`) 키로 구분해 메모를 `localStorage`(`dashboard.campMemos.v1`)와 `/api/state`의 `campingMemos`에 함께 저장하므로, 목록 순서나 날짜 표기가 조금 바뀌어도 메모가 이어지고 PC·휴대폰에서 똑같이 보입니다. 메모를 비우면 그 키는 지워집니다.
 - 통합 카드 아래쪽에는 **` Weather`**(Apple WeatherKit 데이터 출처)와 **`AirKorea · 한국환경공단`** 링크가 있습니다. Apple Weather 약관상 날씨를 표시할 때 이 출처 표시는 빼면 안 됩니다.
 - 캠핑장 카드에는 예약번호·예약자 이름·전화번호를 넣지 않습니다. 화면 맨 아래에도 그 사실을 적어 두었습니다.
 
@@ -284,9 +286,9 @@ https://dashboard-o69g.netlify.app/
 - `data.json`을 읽지 못하면(오프라인, `file://`로 직접 열기 등) `index.html`에 내장된 기본 데이터로 표시합니다.
 - 브라우저에 저장된 수정이 있으면 그 내용을 우선 적용합니다. 저장 키는 `ai-dashboard.v1`입니다.
 - **공용 저장(Cloudflare Workers KV / Netlify Blobs)**: 페이지를 열면 먼저 `localStorage`로 화면을 그리고, 곧바로 `GET /api/state`로 서버 값을 받아 옵니다. 서버에 값이 있으면 그것으로 화면·`localStorage`를 맞추고, 서버가 비어 있는데 이 기기에 기록이 남아 있으면 `PUT`으로 처음 한 번 올립니다.
-  - 물준 날(`waterLog`)·할 일(`todos`)·메모(`memo`, 입력이 멈추고 0.35초 뒤)·AI 편집 상태(`aisSaved`) 중 **바뀐 항목만** `PUT`으로 보내고, 서버는 받은 항목만 기존 값에 병합합니다(다른 기기의 다른 항목을 덮지 않음). 저장 시각은 `updatedAt`에 남습니다.
+  - 물준 날(`waterLog`)·예약 메모(`campingMemos`)·할 일(`todos`)·메모(`memo`, 입력이 멈추고 0.35초 뒤)·AI 편집 상태(`aisSaved`) 중 **바뀐 항목만** `PUT`으로 보내고, 서버는 받은 항목만 기존 값에 병합합니다(다른 기기의 다른 항목을 덮지 않음). 저장 시각은 `updatedAt`에 남습니다.
   - 서버 응답이 없거나 오프라인이면 조용히 `localStorage`만으로 동작하고, 탭으로 돌아오거나 다시 연결되면 서버 값과 다시 맞춥니다.
-  - 서버 저장 값은 `waterLog`, `todos`, `memo`, `aisSaved`, `updatedAt` 다섯 가지입니다.
+  - 서버 저장 값은 `waterLog`, `campingMemos`, `todos`, `memo`, `aisSaved`, `updatedAt` 여섯 가지입니다.
   - Cloudflare 판은 KV 앞단 캐시(최대 60초) 때문에 필드마다 키를 나눠 저장하고, 각 키에 값과 저장 시각을 함께 둡니다. 응답 모양은 Netlify 판과 같습니다.
 
 ## 개인정보 보호
@@ -294,4 +296,4 @@ https://dashboard-o69g.netlify.app/
 이 대시보드는 공개 저장소로 전환될 수 있음을 전제로 만들었습니다.
 전화번호, 생년월일, 이메일 본문, 예약번호, 예약자 이름, 상세 주소 같은 개인정보는 넣지 않고 **작업 이름·상태**, **날씨**, **캠핑장 예약 일정(날짜·사이트·규격)**, **식물 물주기 날짜**만 표시합니다. 위치 좌표·지도는 쓰지 않습니다.
 
-서버(Cloudflare Workers KV / Netlify Blobs)에 저장되는 값은 **물준 날짜, 할 일 목록, 메모, AI 편집 상태**뿐입니다. 메모에는 개인적인 내용을 적을 수 있으므로, 사이트 보호는 켜 둔 상태를 유지하세요 — Cloudflare Pages는 **Zero Trust → Access**(본인 이메일 One-time PIN), Netlify는 **비밀번호 보호(Password protection)** 입니다. 보호를 끄면 주소를 아는 사람이 `/api/state`(`/.netlify/functions/state`)로 메모까지 읽고 고칠 수 있습니다. 저장소를 Public으로 바꾸는 것과는 별개이며, 저장소 공개만으로는 서버에 쌓인 물주기·메모가 공개되지 않습니다.
+서버(Cloudflare Workers KV / Netlify Blobs)에 저장되는 값은 **물준 날짜, 캠핑 예약 메모, 할 일 목록, 메모, AI 편집 상태**뿐입니다. 메모에는 개인적인 내용을 적을 수 있으므로, 사이트 보호는 켜 둔 상태를 유지하세요 — Cloudflare Pages는 **Zero Trust → Access**(본인 이메일 One-time PIN), Netlify는 **비밀번호 보호(Password protection)** 입니다. 보호를 끄면 주소를 아는 사람이 `/api/state`(`/.netlify/functions/state`)로 메모까지 읽고 고칠 수 있습니다. 저장소를 Public으로 바꾸는 것과는 별개이며, 저장소 공개만으로는 서버에 쌓인 물주기·메모가 공개되지 않습니다.

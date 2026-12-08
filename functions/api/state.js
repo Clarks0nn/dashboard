@@ -3,7 +3,7 @@
  * GET       /api/state  → 저장된 상태 JSON (없으면 {})
  * PUT·POST  /api/state  → 전달한 필드만 병합 저장한 뒤 최신 상태 반환
  *
- * 병합 대상 필드: waterLog, todos, memo, aisSaved
+ * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved
  * 응답 모양과 값 검증 규칙은 Netlify 판(netlify/functions/state.mjs)과 같습니다.
  *
  * KV는 값이 전 세계 엣지에 최대 60초 늦게 퍼질 수 있어, 상태를 통짜 한 덩어리로
@@ -19,6 +19,7 @@
 const KV_KEY_PREFIX = 'state:';
 const FIELD_KEYS = {
   waterLog: KV_KEY_PREFIX + 'waterLog',
+  campingMemos: KV_KEY_PREFIX + 'campingMemos',
   todos: KV_KEY_PREFIX + 'todos',
   memo: KV_KEY_PREFIX + 'memo',
   aisSaved: KV_KEY_PREFIX + 'aisSaved'
@@ -29,6 +30,8 @@ const MAX_MEMO_CHARS = 20000;
 const MAX_TODOS = 300;
 const MAX_TODO_CHARS = 500;
 const MAX_AIS_BYTES = 400 * 1024;
+const MAX_CAMP_MEMOS = 100;
+const MAX_CAMP_MEMO_CHARS = 200;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -62,6 +65,21 @@ function cleanWaterLog(value) {
     if (!/^\d{1,3}$/.test(key)) return null;
     if (!isISODate(value[key])) return null;
     out[key] = value[key];
+  }
+  return out;
+}
+
+/* 캠핑장 예약내역 메모: { "2026-12-18_H-129": "장작 챙기기", ... } — 키는 출발일_사이트 */
+function cleanCampingMemos(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const out = {};
+  const keys = Object.keys(value).slice(0, MAX_CAMP_MEMOS);
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    if (typeof key !== 'string' || !key || key.length > 80) continue;
+    const text = typeof value[key] === 'string' ? value[key].slice(0, MAX_CAMP_MEMO_CHARS) : '';
+    if (!text.trim()) continue;
+    out[key] = text;
   }
   return out;
 }
@@ -218,6 +236,22 @@ async function handleWrite(context) {
     if (!waterLog) return fail('invalid_waterLog', 400);
     writes.push([FIELD_KEYS.waterLog, waterLog]);
     changed.waterLog = waterLog;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'campingMemos')) {
+    if (body.campingMemos === null) {
+      try {
+        await kv.delete(FIELD_KEYS.campingMemos);
+      } catch (err) {
+        return fail('write_failed', 500, err && err.message);
+      }
+      changed.campingMemos = null;
+    } else {
+      const campingMemos = cleanCampingMemos(body.campingMemos);
+      if (!campingMemos) return fail('invalid_campingMemos', 400);
+      writes.push([FIELD_KEYS.campingMemos, campingMemos]);
+      changed.campingMemos = campingMemos;
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'todos')) {

@@ -477,6 +477,20 @@
   .res-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}
   .res-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--dim);flex:0 0 auto}
   .res-cancel{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  /* 예약 한 칸 메모 — 날짜+사이트 키로 저장해 순서·문구가 조금 바뀌어도 이어집니다 */
+  .res-memo{
+    display:flex;align-items:center;gap:7px;margin-top:8px;padding:5px 10px;min-height:34px;
+    background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:10px;
+    transition:border-color .16s ease,background .16s ease;
+  }
+  .res-memo:focus-within{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.07)}
+  .res-memo-k{display:flex;align-items:center;gap:4px;flex:0 0 auto;font-size:10px;font-weight:750;letter-spacing:.03em;color:#8ee9c0;white-space:nowrap}
+  .res-memo-k svg{width:11px;height:11px;color:#8ee9c0}
+  .res-memo-input{
+    flex:1 1 auto;min-width:0;width:100%;margin:0;padding:4px 0;border:0;outline:none;
+    background:transparent;font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:#eef1f8;
+  }
+  .res-memo-input::placeholder{color:var(--dim);font-weight:500}
   .watch{
     margin-top:10px;padding:11px 12px;border-radius:14px;
     border:1px dashed rgba(61,220,151,.34);background:rgba(61,220,151,.05);
@@ -1778,6 +1792,7 @@
 
   function currentSyncValue(field) {
     if (field === 'waterLog') return waterLog;
+    if (field === 'campingMemos') return campMemos;
     if (field === 'todos') return todos;
     if (field === 'memo') return memoEl ? memoEl.value : '';
     if (field === 'aisSaved') return { savedAt: state.savedAt || new Date().toISOString(), ais: state.data.ais };
@@ -1845,9 +1860,12 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (remote) {
+      const firstSync = !sync.ready;
       sync.reachable = true;
       applyServerState(remote || {});
       sync.ready = true;
+      /* 첫 서버 동기화까지 끝난 시점의 기록으로 카드 순서를 정합니다. */
+      if (firstSync) { computePlantOrder(); renderPlants(); }
       return true;
     }).catch(function () {
       /* 서버가 없거나 오프라인: 이 기기 localStorage만으로 계속 동작 */
@@ -1890,6 +1908,23 @@
       }
     } else if (Object.keys(waterLog).length) {
       outbound.waterLog = waterLog;
+    }
+
+    /* 캠핑장 예약내역 메모 */
+    if (remote.campingMemos && typeof remote.campingMemos === 'object' && !Array.isArray(remote.campingMemos)) {
+      const serverHas = Object.keys(remote.campingMemos).length > 0;
+      const localHas = Object.keys(campMemos).length > 0;
+      if (!sync.localChanged.campingMemos) {
+        if (seeded || serverHas || !localHas) {
+          campMemos = cleanCampMemos(remote.campingMemos);
+          saveCampMemos(true);
+          renderHome();
+        } else {
+          outbound.campingMemos = campMemos;
+        }
+      }
+    } else if (Object.keys(campMemos).length) {
+      outbound.campingMemos = campMemos;
     }
 
     /* 할 일 목록 */
@@ -2166,7 +2201,11 @@
       glanceEl.hidden = true;
     } else {
       glanceEl.hidden = false;
-      glanceEl.replaceChildren(renderCampingCard(c));
+      /* 메모를 입력하는 중에는 카드를 다시 그리지 않아 커서와 글자가 유지되게 합니다. */
+      const active = document.activeElement;
+      const typingMemo = !!(active && active.classList && active.classList.contains('res-memo-input')
+        && glanceEl.contains(active));
+      if (!typingMemo) glanceEl.replaceChildren(renderCampingCard(c));
     }
   }
 
@@ -2256,6 +2295,75 @@
     return col;
   }
 
+  /* ---------- 캠핑장 예약내역 메모 (기기 간 공용 저장) ----------
+     예약 한 칸을 '출발일_사이트' 키(예: 2026-12-18_H-129)로 구분해 메모를 남깁니다.
+     물준 날과 같이 localStorage에 먼저 쓰고 /api/state 로 0.35초 디바운스 병합 저장합니다. */
+
+  const CAMP_MEMO_KEY = 'dashboard.campMemos.v1';
+  let campMemos = loadCampMemos();
+
+  function cleanCampMemos(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (typeof raw[k] === 'string' && raw[k]) out[k] = raw[k].slice(0, 200);
+    });
+    return out;
+  }
+
+  function loadCampMemos() {
+    try {
+      return cleanCampMemos(JSON.parse(localStorage.getItem(CAMP_MEMO_KEY) || 'null'));
+    } catch (e) {
+      return {}; /* 저장이 막힌 브라우저에서는 빈 메모 */
+    }
+  }
+
+  function saveCampMemos(skipSync) {
+    try { localStorage.setItem(CAMP_MEMO_KEY, JSON.stringify(campMemos)); } catch (e) { /* noop */ }
+    if (!skipSync) queueSync('campingMemos');
+  }
+
+  function setCampMemo(key, value) {
+    if (!key) return;
+    const text = String(value == null ? '' : value).slice(0, 200);
+    if (text) campMemos[key] = text;
+    else delete campMemos[key];
+    saveCampMemos();
+  }
+
+  function isoFromCampLabel(label) {
+    const m = /(\d{1,2})\s*\/\s*(\d{1,2})/.exec(String(label || ''));
+    if (!m) return '';
+    const mm = Number(m[1]), dd = Number(m[2]);
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
+    return isoOf(kstNow().y, mm, dd);
+  }
+
+  /* 예약 한 칸의 키: 출발일 + 사이트. 날짜·사이트가 없으면 예약 id로 대신합니다. */
+  function campMemoKey(r) {
+    const start = r.startDate || isoFromCampLabel(r.dateLabel) || r.id || '';
+    const site = String(r.site || '').replace(/\s+/g, '');
+    if (!start) return '';
+    return site ? start + '_' + site : String(start);
+  }
+
+  function campMemoRow(r, label) {
+    const key = campMemoKey(r);
+    if (!key) return null;
+    const input = el('input', {
+      type: 'text', class: 'res-memo-input', maxlength: '200',
+      value: campMemos[key] || '',
+      placeholder: '메모 (예: 장작·릴선 챙기기)',
+      'aria-label': label + ' 메모',
+      oninput: function (e) { setCampMemo(key, e.target.value); }
+    });
+    return el('label', { class: 'res-memo' },
+      el('span', { class: 'res-memo-k' }, icon('note', 11), '메모'),
+      input
+    );
+  }
+
   /* Reservation-day weather slot: renders the day chips as soon as
      camping.reservations[].weather.days is filled; until the date is inside the
      10-day forecast window it says when the forecast becomes available. */
@@ -2324,6 +2432,7 @@
           ),
           el('div', { class: 'res-meta' }, meta),
           r.freeCancel ? el('div', { class: 'res-cancel' }, r.freeCancel) : null,
+          campMemoRow(r, r.dateLabel + (r.site ? ' ' + r.site : '')),
           campWeatherSlot(r.weather)
         ));
       });
@@ -2342,6 +2451,7 @@
           r.note ? el('span', { class: 'note' }, '· ' + r.note) : null
         ),
         el('div', { class: 'watch-note' }, [r.cadence, r.status].filter(Boolean).join(' · ')),
+        campMemoRow(r, r.dateLabel + (r.site ? ' ' + r.site : '')),
         campWeatherSlot(r.weather)
       );
     });
@@ -2933,13 +3043,49 @@
     return false;
   }
 
+  /* ---------- 화분 카드 순서 ----------
+     새로고침(페이지 로드) 때의 물 준 날 기록으로 카드 순서를 한 번만 정해 두고, 화면에서
+     날짜를 고쳐도 그 순서를 유지합니다. 다시 새로고침하면 그때 저장된 날짜로 다시 정렬됩니다.
+     기준: 다음 물주는 날이 가까운 순(이미 지남 → 오늘 → 내일 …) → 같은 날이면 비휴면 먼저
+     → 그래도 같으면 기존 번호 순. 다음 날을 계산할 수 없는 화분(기록 없음·단수기)은 맨 뒤. */
+  let plantOrder = null; /* 화분 번호가 정렬된 순서대로 들어 있는 배열 */
+
+  function plantSortKey(p) {
+    const iso = (waterLog && waterLog[String(p.no)]) || '';
+    const plan = iso ? waterPlan(p.no, iso) : null;
+    const dated = !!(plan && plan.kind === 'due' && plan.diff !== null);
+    return {
+      no: p.no,
+      dormant: isDormantNow(p, kstNow().m),
+      dated: dated,
+      diff: dated ? plan.diff : null /* +면 앞으로 남은 날, -면 지난 날 */
+    };
+  }
+
+  function computePlantOrder() {
+    const keys = PLANTS.map(plantSortKey);
+    keys.sort(function (a, b) {
+      if (a.dated !== b.dated) return a.dated ? -1 : 1;
+      if (a.dated && a.diff !== b.diff) return a.diff - b.diff;
+      if (a.dormant !== b.dormant) return a.dormant ? 1 : -1;
+      return a.no - b.no;
+    });
+    plantOrder = keys.map(function (k) { return k.no; });
+  }
+
+  function plantOrderIndex(no) {
+    if (!plantOrder) computePlantOrder();
+    const i = plantOrder.indexOf(no);
+    return i < 0 ? plantOrder.length : i;
+  }
+
   function renderPlants() {
     const month = kstNow().m;
-    /* 지금 휴면 중인 화분은 목록 맨 아래로. 각 그룹 안에서는 기존 번호 순서 유지. */
+    /* 순서는 새로고침 때 정해 둔 plantOrder를 그대로 씁니다(날짜 수정으로 카드가 튀지 않게). */
     const list = PLANTS
       .filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; })
-      .map(function (p, i) { return { p: p, i: i, dormant: isDormantNow(p, month) }; })
-      .sort(function (a, b) { return (a.dormant === b.dormant) ? (a.i - b.i) : (a.dormant ? 1 : -1); })
+      .map(function (p) { return { p: p, i: plantOrderIndex(p.no) }; })
+      .sort(function (a, b) { return a.i - b.i; })
       .map(function (x) { return x.p; });
     plantGridEl.replaceChildren.apply(plantGridEl, list.map(function (p) {
       const dormant = isDormantNow(p, month);

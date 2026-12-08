@@ -4,7 +4,7 @@
  * PUT  /.netlify/functions/state  → 전달한 필드만 병합 저장 후 최신 상태 반환
  * POST 위와 동일
  *
- * 병합 대상 필드: waterLog, todos, memo, aisSaved
+ * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved
  */
 
 import { getStore } from '@netlify/blobs';
@@ -16,6 +16,8 @@ const MAX_MEMO_CHARS = 20000;
 const MAX_TODOS = 300;
 const MAX_TODO_CHARS = 500;
 const MAX_AIS_BYTES = 400 * 1024;
+const MAX_CAMP_MEMOS = 100;
+const MAX_CAMP_MEMO_CHARS = 200;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -49,6 +51,21 @@ function cleanWaterLog(value) {
     if (!/^\d{1,3}$/.test(key)) return null;
     if (!isISODate(value[key])) return null;
     out[key] = value[key];
+  }
+  return out;
+}
+
+/* 캠핑장 예약내역 메모: { "2026-12-18_H-129": "장작 챙기기", ... } — 키는 출발일_사이트 */
+function cleanCampingMemos(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const out = {};
+  const keys = Object.keys(value).slice(0, MAX_CAMP_MEMOS);
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    if (typeof key !== 'string' || !key || key.length > 80) continue;
+    const text = typeof value[key] === 'string' ? value[key].slice(0, MAX_CAMP_MEMO_CHARS) : '';
+    if (!text.trim()) continue;
+    out[key] = text;
   }
   return out;
 }
@@ -145,6 +162,16 @@ export default async function handler(req) {
     const waterLog = cleanWaterLog(body.waterLog);
     if (!waterLog) return fail('invalid_waterLog', 400);
     next.waterLog = waterLog;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'campingMemos')) {
+    if (body.campingMemos === null) {
+      delete next.campingMemos;
+    } else {
+      const campingMemos = cleanCampingMemos(body.campingMemos);
+      if (!campingMemos) return fail('invalid_campingMemos', 400);
+      next.campingMemos = campingMemos;
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'todos')) {
