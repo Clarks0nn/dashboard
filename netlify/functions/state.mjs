@@ -70,7 +70,7 @@ function cleanCampingMemos(value) {
   return out;
 }
 
-/* 할 일 목록: [{ id, text, done }] */
+/* 할 일 목록: [{ id, text, done, due(YYYY-MM-DD, 없으면 '') }] */
 function cleanTodos(value) {
   if (!Array.isArray(value)) return null;
   const out = [];
@@ -81,7 +81,9 @@ function cleanTodos(value) {
     const text = typeof item.text === 'string' ? item.text.trim().slice(0, MAX_TODO_CHARS) : '';
     if (!text) continue;
     const id = typeof item.id === 'string' && item.id ? item.id.slice(0, 60) : 't' + out.length;
-    out.push({ id: id, text: text, done: item.done === true });
+    /* due(날짜)는 없던 예전 항목과도 호환: 있으면 ISO 날짜만, 아니면 빈 값 */
+    const due = isISODate(item.due) ? item.due : '';
+    out.push({ id: id, text: text, done: item.done === true, due: due });
   }
   return out;
 }

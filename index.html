@@ -904,6 +904,13 @@
   .cal-dot.d-res{background:#3ddc97}
   .cal-dot.d-watch{background:#ffc862}
   .cal-dot.d-closed{background:#8b94a8}
+  .cal-dot.d-todo{background:#ff5566;box-shadow:0 0 6px rgba(255,85,102,.55)}
+  /* 할 일이 남은 날의 알람: 날짜 칸 오른쪽 위에 붉은 점(다른 아이콘 줄과 섞이지 않게) */
+  .cal-todo-dot{
+    position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;
+    background:#ff5566;box-shadow:0 0 0 2px rgba(255,85,102,.16),0 0 7px rgba(255,85,102,.55);
+  }
+  .cal-day.today .cal-todo-dot{box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 7px rgba(255,85,102,.65)}
   .cal-mark{display:block;flex:0 0 auto;width:12px;height:12px;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
   .cal-mark.m-res{color:#3ddc97}
   /* 화분 물주기: 예정은 초록 화분, 물줄 날이 지난 날은 붉은 화분 + 종수 */
@@ -939,21 +946,55 @@
   .cal-note .t.b-closed{color:var(--muted);background:rgba(255,255,255,.07)}
   .cal-note .t.b-plant{color:#8ee9c0;background:rgba(61,220,151,.13)}
   .cal-note .t.b-plant.b-due{color:#ffb3bd;background:rgba(255,107,122,.15)}
+  /* 고른 날짜의 할 일: 체크박스 줄 하나씩, 누르면 그 자리에서 완료 처리 */
+  .cal-todos{display:flex;flex-direction:column;gap:1px;margin-top:2px}
+  .cal-todo{
+    display:flex;align-items:flex-start;gap:6px;appearance:none;border:0;background:none;color:var(--text);
+    font:inherit;font-size:11.5px;line-height:1.5;text-align:left;cursor:pointer;
+    padding:2px 5px;margin-left:-5px;border-radius:7px;min-width:0;
+  }
+  .cal-todo:hover{background:rgba(255,255,255,.06)}
+  .cal-todo-box{
+    flex:0 0 auto;width:14px;height:14px;margin-top:1px;border-radius:5px;
+    border:1.5px solid rgba(255,255,255,.3);display:grid;place-content:center;
+    font-size:9px;line-height:1;color:transparent;
+  }
+  .cal-todo.done .cal-todo-box{background:rgba(61,220,151,.85);border-color:rgba(61,220,151,.85);color:#05231a}
+  .cal-todo-txt{flex:1;min-width:0;word-break:break-word}
+  .cal-todo.done .cal-todo-txt{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(154,163,183,.5)}
   .cal-due{display:block;margin-top:3px;font-size:11px;font-weight:750;color:#ff9aa4}
   .cal-hint{display:block;margin-top:2px;font-size:10.5px;color:var(--dim)}
 
-  .todo-add{position:relative;z-index:1;display:flex;gap:6px;margin-top:13px}
-  .todo-add input{
-    flex:1;min-width:0;appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);
+  .todo-add{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+  .todo-add > input{
+    flex:1 1 130px;min-width:0;appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);
     color:var(--text);font:inherit;font-size:13px;padding:9px 11px;border-radius:11px;
   }
-  .todo-add input::placeholder{color:var(--dim)}
-  .todo-add input:focus{outline:none;border-color:rgba(139,123,255,.55);background:rgba(139,123,255,.06)}
-  .todo-add button{
+  .todo-add > input::placeholder{color:var(--dim)}
+  .todo-add > input:focus{outline:none;border-color:rgba(139,123,255,.55);background:rgba(139,123,255,.06)}
+  .todo-add > button{
     flex:0 0 auto;appearance:none;border:0;border-radius:11px;cursor:pointer;
     background:linear-gradient(160deg,#9a8bff,#7a6bf0);color:#fff;font:inherit;font-size:12.5px;font-weight:750;
     padding:9px 13px;
   }
+  /* 할 일 날짜(선택): 입력줄 아래 한 줄로 두어 좁은 폰 화면에서도 글자칸이 줄지 않습니다. */
+  .todo-when{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin-top:1px;position:relative;z-index:1;min-width:0}
+  .todo-when-k{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--dim);white-space:nowrap;flex:0 0 auto}
+  .todo-when-k svg{width:12px;height:12px;color:#ffc862}
+  .todo-when input[type="date"]{
+    flex:0 1 auto;min-width:0;appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.25);
+    color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:6px 8px;border-radius:9px;
+    color-scheme:dark;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+  }
+  .todo-when input[type="date"]:hover{border-color:rgba(255,255,255,.2)}
+  .todo-when input[type="date"]:focus{outline:none;border-color:rgba(255,200,98,.55);background:rgba(255,200,98,.07)}
+  .todo-when input[type="date"].set{border-color:rgba(255,200,98,.42);background:rgba(255,200,98,.1);color:#ffe0a3}
+  .todo-when-clr{
+    flex:0 0 auto;appearance:none;border:0;background:none;color:var(--dim);cursor:pointer;
+    font:inherit;font-size:11px;line-height:1;padding:4px 5px;border-radius:6px;
+  }
+  .todo-when-clr:hover{color:#ff9aa4;background:rgba(255,107,122,.12)}
+  .todo-when-clr[hidden]{display:none}
   .todo-head{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:13px}
   .todo-head h3{margin:0;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
   .todo-count{margin-left:auto;font-size:10px;font-weight:750;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -968,8 +1009,19 @@
   }
   .todo-check:hover{border-color:var(--live)}
   .todo-item.done .todo-check{background:rgba(61,220,151,.9);border-color:rgba(61,220,151,.9);color:#05231a}
-  .todo-text{flex:1;min-width:0;font-size:13px;line-height:1.5;word-break:break-word;letter-spacing:-.01em}
+  .todo-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .todo-text{display:block;max-width:100%;min-width:0;font-size:13px;line-height:1.5;word-break:break-word;letter-spacing:-.01em}
   .todo-item.done .todo-text{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(154,163,183,.5)}
+  /* 날짜가 지정된 할 일: 목록에서 바로 알아보게 작은 날짜 알약 */
+  .todo-date{
+    display:inline-flex;align-items:center;gap:4px;max-width:100%;
+    font-size:10px;font-weight:800;line-height:1.35;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+    padding:1px 6px;border-radius:999px;background:rgba(255,200,98,.12);color:#ffd98a;white-space:nowrap;
+  }
+  .todo-date svg{width:10px;height:10px;flex:0 0 auto}
+  .todo-date.today{background:rgba(255,200,98,.22);color:#ffe6b0}
+  .todo-date.late{background:rgba(255,107,122,.14);color:#ffb3bd}
+  .todo-item.done .todo-date{background:rgba(255,255,255,.06);color:var(--dim)}
   .todo-del{
     flex:0 0 auto;appearance:none;border:0;background:none;color:var(--dim);cursor:pointer;
     font:inherit;font-size:12px;line-height:1;padding:4px 3px;border-radius:6px;opacity:.75;
@@ -1190,7 +1242,7 @@
         <div class="panel-head">
           <div style="min-width:0">
             <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-calendar"/></svg> <span id="calTitle">이번 달</span></h2>
-            <p class="panel-sub">캠핑 예약·빈자리 감시·휴장과 화분 물주는 날이 날짜에 표시됩니다</p>
+            <p class="panel-sub">캠핑 예약·빈자리 감시·휴장, 화분 물주는 날과 할 일 날짜가 표시됩니다</p>
           </div>
           <div class="cal-nav">
             <button class="cal-btn" id="calPrev" type="button" aria-label="이전 달">‹</button>
@@ -1206,6 +1258,7 @@
           <span><i class="cal-dot d-closed" aria-hidden="true"></i>휴장</span>
           <span><svg class="cal-mark pot" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot"/></svg>물주기 예정</span>
           <span><svg class="cal-mark pot pot-due" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot-due"/></svg>물줄 날</span>
+          <span><i class="cal-dot d-todo" aria-hidden="true"></i>할 일</span>
         </div>
         <div class="cal-note" id="calNote"></div>
       </section>
@@ -1220,6 +1273,11 @@
         <form class="todo-add" id="todoForm" autocomplete="off">
           <input id="todoInput" type="text" placeholder="할 일을 적고 Enter" aria-label="할 일 입력" maxlength="120">
           <button type="submit">추가</button>
+          <div class="todo-when">
+            <label class="todo-when-k" for="todoDate"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-calendar"/></svg>날짜</label>
+            <input id="todoDate" type="date" aria-label="할 일 날짜 (비우면 날짜 없음)">
+            <button class="todo-when-clr" id="todoDateClear" type="button" aria-label="날짜 지우기" title="날짜 지우기" hidden>✕</button>
+          </div>
         </form>
         <div class="todo-head">
           <h3>할 일</h3>
@@ -1936,7 +1994,7 @@
       if (!sync.localChanged.todos) {
         if (seeded || serverHas || !localHas) {
           todos = remote.todos.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
-            .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done }; });
+            .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done, due: cleanDue(t.due) }; });
           saveTodos(true);
           renderTodos();
         } else {
@@ -3280,6 +3338,24 @@
     return kstTodayISO() + '|' + parts.join(';');
   }
 
+  /* 할 일 → 달력 알람. 날짜를 정한 '미완료' 할 일이 있는 날만 붉은 점을 찍습니다.
+     완료하거나 지우면 그 날의 점도 같이 사라집니다. */
+  function todoMarks() {
+    const map = new Map(); /* 'YYYY-MM-DD' → 미완료 할 일 수 */
+    todos.forEach(function (t) {
+      if (!t || t.done || !t.due) return;
+      map.set(t.due, (map.get(t.due) || 0) + 1);
+    });
+    return map;
+  }
+
+  /* 할 일 목록이 그대로면 달력을 다시 그리지 않기 위한 지문 */
+  function todoSig() {
+    return todos.map(function (t) {
+      return (t.due || '-') + (t.done ? '1' : '0') + (t.text || '');
+    }).join('|');
+  }
+
   function plantMark(count, overdue) {
     return el('span', { class: 'cal-plant' + (overdue ? ' due' : '') },
       icon(overdue ? 'pot-due' : 'pot', 11, 'cal-mark'),
@@ -3307,6 +3383,8 @@
     const events = calendarEvents();
     const marks = plantWaterMarks();
     calendar.waterSig = plantWaterSig(marks);
+    const todoDays = todoMarks();
+    calendar.todoSig = todoSig();
     const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
     const total = monthDays(y, m);
     const cells = [];
@@ -3316,6 +3394,7 @@
       const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
       const evs = eventsOnDay(events, iso);
       const pots = marks.get(iso) || [];
+      const todoN = todoDays.get(iso) || 0;
       const potDays = pots.length ? daysFromToday(iso) : null; /* +면 이미 지난 물줄 날 */
       const classes = ['cal-day'];
       if (dow === 0) classes.push('sun');
@@ -3336,12 +3415,14 @@
         'aria-label': m + '월 ' + d + '일 ' + CAL_DOW[dow] + '요일'
           + (iso === todayISO ? ' · 오늘' : '')
           + (evs.length ? ' · 일정 ' + evs.length + '건' : '')
-          + (pots.length ? ' · 화분 물주기 ' + pots.length + '종' + (potDays > 0 ? ' (지남)' : (potDays === 0 ? ' (오늘)' : '')) : ''),
+          + (pots.length ? ' · 화분 물주기 ' + pots.length + '종' + (potDays > 0 ? ' (지남)' : (potDays === 0 ? ' (오늘)' : '')) : '')
+          + (todoN ? ' · 할 일 ' + todoN + '개' : ''),
         onclick: function () { selectCalDay(iso); }
-      }, el('span', { class: 'd' }, String(d)), dots));
+      }, el('span', { class: 'd' }, String(d)), dots,
+        todoN ? el('i', { class: 'cal-todo-dot', 'aria-hidden': 'true' }) : null));
     }
     calGridEl.replaceChildren.apply(calGridEl, cells);
-    renderCalNote(events, todayISO, marks);
+    renderCalNote(events, todayISO, marks, todoDays);
   }
 
   function selectCalDay(iso) {
@@ -3349,23 +3430,27 @@
     renderCalendar();
   }
 
-  function renderCalNote(events, todayISO, marks) {
+  function renderCalNote(events, todayISO, marks, todoDays) {
     if (!calNoteEl) return;
     const y = calendar.year, m = calendar.month;
     marks = marks || plantWaterMarks();
+    todoDays = todoDays || todoMarks();
 
     if (calendar.sel) {
       const iso = calendar.sel;
       const sm = Number(iso.slice(5, 7)), sd = Number(iso.slice(8, 10));
       const evs = eventsOnDay(events, iso);
       const pots = marks.get(iso) || [];
+      const dayTodos = todos.filter(function (t) { return t && t.due === iso; });
       const dateRow = el('div', { class: 'cal-row cal-row-date' }, el('b', null, sm + '/' + sd + '(' + dowOf(iso) + ')'));
       const rows = [dateRow];
-      if (!evs.length && !pots.length) {
+      if (!evs.length && !pots.length && !dayTodos.length) {
         dateRow.append(el('span', { class: 'cal-row-txt cal-empty' }, ' · 일정 없음'));
       } else {
-        if (!evs.length) rows.push(el('div', { class: 'cal-row' },
-          el('span', { class: 'cal-row-txt cal-empty' }, '캠핑 일정 없음')));
+        if (!evs.length && (pots.length || !dayTodos.length)) {
+          rows.push(el('div', { class: 'cal-row' },
+            el('span', { class: 'cal-row-txt cal-empty' }, '캠핑 일정 없음')));
+        }
         evs.forEach(function (ev) {
           if (ev.type === 'closed') {
             rows.push(el('div', { class: 'cal-row' },
@@ -3391,6 +3476,19 @@
               names.slice(0, 3).join(', ')
               + (names.length > 3 ? ' 외 ' + (names.length - 3) + '종' : '') + when)));
         }
+        if (dayTodos.length) {
+          rows.push(el('div', { class: 'cal-todos' }, dayTodos.map(function (t) {
+            return el('button', {
+              type: 'button',
+              class: 'cal-todo' + (t.done ? ' done' : ''),
+              'aria-pressed': t.done ? 'true' : 'false',
+              'aria-label': t.text + (t.done ? ' 완료 취소' : ' 완료 표시'),
+              onclick: function () { toggleTodo(t.id); }
+            },
+              el('span', { class: 'cal-todo-box', 'aria-hidden': 'true' }, '✓'),
+              el('span', { class: 'cal-todo-txt' }, t.text));
+          })));
+        }
       }
       calNoteEl.replaceChildren(el('div', { class: 'cal-detail' }, rows));
       return;
@@ -3412,12 +3510,15 @@
     const potDateList = [];
     marks.forEach(function (list, iso) { if (iso >= monthStart && iso <= monthEnd) potDateList.push(iso); });
     if (potDateList.length) bits.push('물주기 ' + potDateList.length + '일');
-    kids.push(document.createTextNode(bits.length ? ' · ' + bits.join(' · ') : ' · 등록된 캠핑 일정이 없어요'));
+    const todoDateList = [];
+    todoDays.forEach(function (n, iso) { if (n > 0 && iso >= monthStart && iso <= monthEnd) todoDateList.push(iso); });
+    if (todoDateList.length) bits.push('할 일 ' + todoDateList.length + '일');
+    kids.push(document.createTextNode(bits.length ? ' · ' + bits.join(' · ') : ' · 등록된 일정이 없어요'));
     const dueNow = computeWaterDue().size;
     if (dueNow) {
       kids.push(el('span', { class: 'cal-due' }, '물주기 지난 화분 ' + dueNow + '종 · 화분관리 탭에서 물 준 날 기록'));
     }
-    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정과 물줄 화분이 표시됩니다.'));
+    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정·할 일과 물줄 화분이 표시됩니다.'));
     calNoteEl.replaceChildren.apply(calNoteEl, kids);
   }
 
@@ -3443,6 +3544,8 @@
   let todos = loadTodos();
   const todoFormEl = document.getElementById('todoForm');
   const todoInputEl = document.getElementById('todoInput');
+  const todoDateEl = document.getElementById('todoDate');
+  const todoDateClearEl = document.getElementById('todoDateClear');
   const todoListEl = document.getElementById('todoList');
   const todoCountEl = document.getElementById('todoCount');
   const todoResetEl = document.getElementById('todoReset');
@@ -3450,18 +3553,37 @@
   const memoSaveEl = document.getElementById('memoSaved');
   let memoTimer = null;
 
+  /* 날짜 없는 옛 할 일({id, text, done})과도 같이 동작하도록 due는 비어 있어도 됩니다. */
+  function cleanDue(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+  }
+
   function loadTodos() {
     try {
       const parsed = JSON.parse(localStorage.getItem(TODO_KEY) || 'null');
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
-        .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done }; });
+        .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done, due: cleanDue(t.due) }; });
     } catch (e) { return []; }
   }
 
   function saveTodos(skipSync) {
     try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch (e) { /* noop */ }
     if (!skipSync) queueSync('todos');
+  }
+
+  /* 목록에 보이는 날짜 알약: 12/15(월) · 오늘/내일/지남 표시, 기한이 지난 미완료는 붉은색 */
+  function todoDatePill(due, done) {
+    const diff = daysFromToday(due);
+    const cls = ['todo-date'];
+    let label = fmtMonthDay(due) + '(' + dowOf(due) + ')';
+    if (!done && diff !== null) {
+      if (diff === 0) { cls.push('today'); label += ' · 오늘'; }
+      else if (diff === 1) { cls.push('late'); label += ' · 어제'; }
+      else if (diff > 1) { cls.push('late'); label += ' · ' + diff + '일 지남'; }
+      else if (diff === -1) label += ' · 내일';
+    }
+    return el('span', { class: cls.join(' ') }, icon('calendar', 10), label);
   }
 
   function renderTodos() {
@@ -3477,7 +3599,9 @@
             'aria-label': t.text + (t.done ? ' 완료 취소' : ' 완료 표시'),
             onclick: function () { toggleTodo(t.id); }
           }, '✓'),
-          el('span', { class: 'todo-text' }, t.text),
+          el('div', { class: 'todo-main' },
+            el('span', { class: 'todo-text' }, t.text),
+            t.due ? todoDatePill(t.due, t.done) : null),
           el('button', {
             type: 'button', class: 'todo-del', 'aria-label': t.text + ' 삭제',
             onclick: function () { deleteTodo(t.id); }
@@ -3490,12 +3614,13 @@
       todoCountEl.textContent = todos.length ? (left ? left + '개 남음' : '모두 완료') : '';
     }
     if (todoResetEl) todoResetEl.hidden = !todos.some(function (t) { return t.done; });
+    syncTodoCalendar();
   }
 
-  function addTodo(text) {
+  function addTodo(text, due) {
     const t = String(text || '').trim();
     if (!t) return false;
-    todos.push({ id: uid(), text: t, done: false });
+    todos.push({ id: uid(), text: t, done: false, due: cleanDue(due) });
     saveTodos();
     renderTodos();
     return true;
@@ -3526,24 +3651,50 @@
     });
   }
 
+  function todoDueValue() {
+    return cleanDue(todoDateEl ? todoDateEl.value : '');
+  }
+
+  /* 날짜를 고르면 칸을 노랗게, 지우기 버튼을 보여 줍니다. */
+  function syncTodoDateUI() {
+    if (!todoDateEl) return;
+    const has = !!todoDueValue();
+    todoDateEl.classList.toggle('set', has);
+    if (todoDateClearEl) todoDateClearEl.hidden = !has;
+  }
+
+  function submitTodo() {
+    if (!addTodo(todoInputEl ? todoInputEl.value : '', todoDueValue())) return false;
+    if (todoInputEl) { todoInputEl.value = ''; todoInputEl.focus(); }
+    if (todoDateEl) todoDateEl.value = '';
+    syncTodoDateUI();
+    return true;
+  }
+
   if (todoFormEl) {
     todoFormEl.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (addTodo(todoInputEl.value)) {
-        todoInputEl.value = '';
-        todoInputEl.focus();
-      }
+      submitTodo();
     });
   }
   if (todoInputEl) {
     todoInputEl.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
-      if (addTodo(todoInputEl.value)) {
-        todoInputEl.value = '';
-      }
+      submitTodo();
     });
   }
+  if (todoDateEl) {
+    todoDateEl.addEventListener('change', syncTodoDateUI);
+    todoDateEl.addEventListener('input', syncTodoDateUI);
+  }
+  if (todoDateClearEl) {
+    todoDateClearEl.addEventListener('click', function () {
+      if (todoDateEl) todoDateEl.value = '';
+      syncTodoDateUI();
+    });
+  }
+  syncTodoDateUI();
   if (todoResetEl) {
     todoResetEl.addEventListener('click', function () {
       const backup = todos.slice();
@@ -3663,6 +3814,13 @@
     if (!calGridEl) return;
     const marks = plantWaterMarks();
     if (plantWaterSig(marks) === calendar.waterSig) return;
+    renderCalendar();
+  }
+
+  /* 할 일 목록이 바뀌면 달력의 붉은 점·고른 날짜의 할 일 줄도 바로 따라갑니다. */
+  function syncTodoCalendar() {
+    if (!calGridEl) return;
+    if (todoSig() === calendar.todoSig) return;
     renderCalendar();
   }
 
