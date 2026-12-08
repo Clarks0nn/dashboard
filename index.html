@@ -978,7 +978,7 @@
     padding:9px 13px;
   }
   /* 할 일 날짜(선택): 입력줄 아래 한 줄로 두어 좁은 폰 화면에서도 글자칸이 줄지 않습니다. */
-  .todo-when{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin-top:1px;position:relative;z-index:1;min-width:0}
+  .todo-when{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin-top:1px;position:relative;z-index:1;min-width:0;flex-wrap:wrap}
   .todo-when-k{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--dim);white-space:nowrap;flex:0 0 auto}
   .todo-when-k svg{width:12px;height:12px;color:#ffc862}
   .todo-when input[type="date"]{
@@ -995,6 +995,14 @@
   }
   .todo-when-clr:hover{color:#ff9aa4;background:rgba(255,107,122,.12)}
   .todo-when-clr[hidden]{display:none}
+  /* 오늘·내일 빠른 선택: 폰에서 날짜 고르는 수고를 덜어 줍니다. */
+  .todo-when-chip{
+    flex:0 0 auto;appearance:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.01em;
+    padding:5px 8px;border-radius:999px;line-height:1.15;white-space:nowrap;
+    border:1px solid rgba(255,200,98,.26);background:rgba(255,200,98,.07);color:#e8cf9a;
+  }
+  .todo-when-chip:hover{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.14);color:#ffe6b0}
+  .todo-when-chip.on{border-color:rgba(255,200,98,.55);background:rgba(255,200,98,.2);color:#ffe6b0}
   .todo-head{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:13px}
   .todo-head h3{margin:0;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
   .todo-count{margin-left:auto;font-size:10px;font-weight:750;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -1276,6 +1284,8 @@
           <div class="todo-when">
             <label class="todo-when-k" for="todoDate"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-calendar"/></svg>날짜</label>
             <input id="todoDate" type="date" aria-label="할 일 날짜 (비우면 날짜 없음)">
+            <button class="todo-when-chip" type="button" data-days="0" aria-label="오늘 날짜로 정하기">오늘</button>
+            <button class="todo-when-chip" type="button" data-days="1" aria-label="내일 날짜로 정하기">내일</button>
             <button class="todo-when-clr" id="todoDateClear" type="button" aria-label="날짜 지우기" title="날짜 지우기" hidden>✕</button>
           </div>
         </form>
@@ -3546,6 +3556,7 @@
   const todoInputEl = document.getElementById('todoInput');
   const todoDateEl = document.getElementById('todoDate');
   const todoDateClearEl = document.getElementById('todoDateClear');
+  const todoWhenChips = Array.prototype.slice.call(document.querySelectorAll('.todo-when-chip'));
   const todoListEl = document.getElementById('todoList');
   const todoCountEl = document.getElementById('todoCount');
   const todoResetEl = document.getElementById('todoReset');
@@ -3661,6 +3672,26 @@
     const has = !!todoDueValue();
     todoDateEl.classList.toggle('set', has);
     if (todoDateClearEl) todoDateClearEl.hidden = !has;
+    if (todoWhenChips.length) {
+      const now = kstNow();
+      todoWhenChips.forEach(function (chip) {
+        const days = Number(chip.dataset.days || 0);
+        const iso = isoFromUtcMs(Date.UTC(now.y, now.m - 1, now.d) + days * 86400000);
+        chip.classList.toggle('on', has && todoDueValue() === iso);
+      });
+    }
+  }
+
+  /* 오늘로부터 n일 뒤 날짜(한국 시간 기준 일 단위) */
+  function isoFromUtcMs(ms) {
+    const d = new Date(ms);
+    return isoOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  }
+
+  function setTodoDate(iso) {
+    if (!todoDateEl) return;
+    todoDateEl.value = cleanDue(iso);
+    syncTodoDateUI();
   }
 
   function submitTodo() {
@@ -3690,9 +3721,21 @@
   }
   if (todoDateClearEl) {
     todoDateClearEl.addEventListener('click', function () {
-      if (todoDateEl) todoDateEl.value = '';
-      syncTodoDateUI();
+      setTodoDate('');
     });
+  }
+  if (todoDateEl) {
+    const whenEl = todoDateEl.closest('.todo-when');
+    if (whenEl) {
+      whenEl.addEventListener('click', function (e) {
+        const chip = e.target.closest ? e.target.closest('.todo-when-chip') : null;
+        if (!chip) return;
+        const now = kstNow();
+        const days = Number(chip.dataset.days || 0);
+        setTodoDate(isoFromUtcMs(Date.UTC(now.y, now.m - 1, now.d) + days * 86400000));
+        if (todoInputEl) todoInputEl.focus();
+      });
+    }
   }
   syncTodoDateUI();
   if (todoResetEl) {
