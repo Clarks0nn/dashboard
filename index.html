@@ -187,14 +187,6 @@
   .grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
 
   .card-top{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}
-  .mono{
-    flex:0 0 auto;width:42px;height:42px;border-radius:13px;
-    display:grid;place-content:center;
-    font-weight:800;font-size:17px;letter-spacing:-.02em;color:#0a0b12;
-    background:linear-gradient(155deg,var(--accent),#ffffff);
-    background:linear-gradient(155deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#ffffff));
-    box-shadow:0 8px 22px -12px var(--accent),inset 0 1px 0 rgba(255,255,255,.5);
-  }
   .who{min-width:0;flex:1;padding-top:1px}
   .who h2{
     margin:0;font-size:17px;line-height:1.3;font-weight:750;letter-spacing:-.015em;
@@ -548,8 +540,10 @@
   }
   .panel-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
   .panel-head h2{margin:0;font-size:16px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:center;gap:7px}
-  .panel-head h2 .p-ico{color:var(--accent,#8b7bff);flex:0 0 auto;width:16px;height:16px}
-  .panel-head h2 .p-ico path{vector-effect:non-scaling-stroke}
+  .p-ico{color:var(--accent,#8b7bff);flex:0 0 auto;width:16px;height:16px}
+  .p-ico path{vector-effect:non-scaling-stroke}
+  /* 카드 제목이 baseline 정렬이어도 아이콘은 글자 가운데에 오게 합니다. */
+  .info-title .p-ico,.who h2 .p-ico{align-self:center}
   .panel-sub{margin:3px 0 0;font-size:11.5px;color:var(--dim);letter-spacing:-.01em}
   .panel-head .badge-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--live);flex:0 0 auto;box-shadow:0 0 0 3px rgba(61,220,151,.18);animation:pulse-live 2.4s ease-in-out infinite}
@@ -1109,6 +1103,10 @@
         <path d="M12 4.4 2.9 20.1h18.2z" vector-effect="non-scaling-stroke"/>
         <path d="M12 12.6 9.2 20.1h5.6z" vector-effect="non-scaling-stroke"/>
       </g>
+    </symbol>
+    <!-- AI 비서(피클) 카드 제목 아이콘: 다른 카드 제목 아이콘과 같은 16px 선 아이콘 톤의 네 갈래 반짝임 -->
+    <symbol id="ico-ai" viewBox="0 0 24 24">
+      <path d="M12 3.2c.6 4.6 3.4 8.2 8 8.8-4.6.6-7.4 3.4-8 8.8-.6-5.4-3.4-8.2-8-8.8 4.6-.6 7.4-4.2 8-8.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </symbol>
     <!-- 화분 아이콘: 초록 외곽선 텐트와 한눈에 구분되도록 테라코타 토분 + 초록 새싹 2색으로 그린다.
          물줄 날(오늘·지난 날)은 같은 모양의 붉은 토분(ico-pot-due)으로 상태를 구분한다. -->
@@ -2408,7 +2406,7 @@
 
     const head = el('div', { class: 'info-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', { class: 'info-title' }, c.name, c.place ? el('span', { class: 'ko' }, c.place) : null),
+        el('h2', { class: 'info-title' }, icon('tent', 16, 'p-ico'), c.name, c.place ? el('span', { class: 'ko' }, c.place) : null),
         el('p', { class: 'info-sub' }, sub || '예약 현황')
       ),
       c.summary ? el('span', { class: 'info-badge' }, c.summary) : null
@@ -2502,9 +2500,8 @@
     );
 
     const header = el('div', { class: 'card-top' },
-      el('div', { class: 'mono', 'aria-hidden': 'true' }, (ai.name || '?').charAt(0).toUpperCase()),
       el('div', { class: 'who' },
-        el('h2', null, ai.name, ai.nameKo ? el('span', { class: 'ko' }, ai.nameKo) : null),
+        el('h2', null, icon('ai', 16, 'p-ico'), ai.name, ai.nameKo ? el('span', { class: 'ko' }, ai.nameKo) : null),
         subtitle ? el('p', null, subtitle) : null
       ),
       statusWrap
