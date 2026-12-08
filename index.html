@@ -479,12 +479,16 @@
   .res-cancel{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
   /* 예약 한 칸 메모 — 날짜+사이트 키로 저장해 순서·문구가 조금 바뀌어도 이어집니다 */
   .res-memo{
-    display:flex;align-items:center;gap:7px;margin-top:8px;padding:5px 10px;min-height:34px;
+    display:flex;align-items:center;gap:9px;margin-top:8px;padding:5px 10px;min-height:34px;
     background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:10px;
     transition:border-color .16s ease,background .16s ease;
   }
   .res-memo:focus-within{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.07)}
-  .res-memo-k{display:flex;align-items:center;gap:4px;flex:0 0 auto;font-size:10px;font-weight:750;letter-spacing:.03em;color:#8ee9c0;white-space:nowrap}
+  .res-memo-k{
+    display:flex;align-items:center;gap:4px;flex:0 0 auto;padding-right:9px;
+    border-right:1px solid rgba(255,255,255,.1);
+    font-size:10px;font-weight:750;letter-spacing:.03em;color:#8ee9c0;white-space:nowrap;
+  }
   .res-memo-k svg{width:11px;height:11px;color:#8ee9c0}
   .res-memo-input{
     flex:1 1 auto;min-width:0;width:100%;margin:0;padding:4px 0;border:0;outline:none;
