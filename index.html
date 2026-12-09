@@ -777,21 +777,32 @@
   .tabpane[hidden]{display:none !important}
   .tabpane{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);animation:fadein .22s ease both}
   @keyframes fadein{from{opacity:.35}to{opacity:1}}
-  .tabpane > .panel,.tabpane .home-grid > .panel{margin-top:0}
+  .tabpane > .panel,.tabpane .home-cols .panel{margin-top:0}
 
   /* ================= home ================= */
-  /* 홈의 두 2열 줄(달력·할 일 / 캠핑장·Pickle)은 같은 열 트랙을 써서 카드 좌우 끝선이 위아래로 정확히 맞습니다.
-     열 비율을 바꿀 때는 이 한 곳만 고치면 두 줄이 함께 움직입니다. */
-  .home-tools,.home-grid{
-    display:grid;grid-template-columns:minmax(0,var(--home-col-l,1.12fr)) minmax(0,1fr);
+  /* 홈은 좌우 1:1 두 열입니다(모든 카드 좌우 폭 동일).
+     왼쪽 열 = 달력·캠핑장 예약내역, 오른쪽 열 = 할 일 메모·Pickle 피클.
+     두 열이 각자 위에서 아래로 흐르므로, 한쪽 카드가 짧아 빈 공간이 생겨도
+     반대쪽 카드를 그 높이에 맞춰 밀어 내리지 않고 gap만 두고 자연스럽게 이어 붙습니다. */
+  .home-cols{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:clamp(14px,2vw,20px);align-items:start;
   }
-  @media (max-width:980px){ .home-tools,.home-grid{grid-template-columns:1fr} }
-  .home-grid .glance{margin:0}
-  .home-grid .glance-grid{grid-template-columns:1fr}
-  .home-grid .grid{grid-template-columns:1fr}
-  .home-grid .grid[data-count="1"] > .card{display:block;padding:20px 20px 18px}
-  @media (max-width:620px){ .home-grid .grid[data-count="1"] > .card{padding:17px 15px 15px} }
+  .home-col{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);min-width:0}
+  @media (max-width:980px){
+    /* 모바일은 1열: 달력 → 할 일 메모 → 캠핑장 예약내역 → Pickle 피클 */
+    .home-cols{display:flex;flex-direction:column}
+    .home-col{display:contents}
+    #calendarPanel{order:1}
+    #todoPanel{order:2}
+    #glance{order:3}
+    #cards{order:4}
+  }
+  .home-cols .glance{margin:0}
+  .home-cols .glance-grid{grid-template-columns:1fr}
+  .home-cols .grid{grid-template-columns:1fr}
+  .home-cols .grid[data-count="1"] > .card{display:block;padding:20px 20px 18px}
+  @media (max-width:620px){ .home-cols .grid[data-count="1"] > .card{padding:17px 15px 15px} }
 
   /* merged weather + location hero */
   .hero-split{position:relative;z-index:1;margin-top:12px}
@@ -831,8 +842,8 @@
     background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:12px;
   }
   .card-chips .chip{font-size:12px;padding:5px 10px;border-radius:9px}
-  .home-grid .task{padding:9px 2px 9px 0}
-  .home-grid .tasks-head{margin:14px 0 4px}
+  .home-cols .task{padding:9px 2px 9px 0}
+  .home-cols .tasks-head{margin:14px 0 4px}
 
   /* reservation weather slot */
   .res-wx{
@@ -860,7 +871,7 @@
   .mk-v.usd small{font-size:9.5px;font-weight:750;letter-spacing:.02em;margin-left:3px}
 
   /* ---------- home: calendar & todo ---------- */
-  /* .home-tools의 2열 트랙은 위쪽 .home-grid와 함께 정의되어 있습니다(좌우 끝선 일치). */
+  /* 홈 2열 트랙(.home-cols)은 위쪽 home 스타일에서 정의합니다(좌우 1:1). */
 
   .cal-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .cal-title{font-size:14.5px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
@@ -1243,7 +1254,8 @@
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
     <section class="panel" id="homeHero" aria-label="평택 날씨" style="--accent:#63b3ff"></section>
 
-    <div class="home-tools">
+    <div class="home-cols">
+      <div class="home-col">
       <section class="panel" id="calendarPanel" aria-label="월간 달력" style="--accent:#8b7bff">
         <div class="panel-head">
           <div style="min-width:0">
@@ -1268,6 +1280,10 @@
         </div>
         <div class="cal-note" id="calNote"></div>
       </section>
+
+      <section class="glance" id="glance" aria-label="캠핑장 예약내역"></section>
+      </div>
+      <div class="home-col">
 
       <section class="panel" id="todoPanel" aria-label="할 일 메모" style="--accent:#ffc862">
         <div class="panel-head">
@@ -1299,11 +1315,9 @@
           <div class="memo-foot"><span>이 브라우저에만 저장</span><span id="memoSaved">자동 저장</span></div>
         </div>
       </section>
-    </div>
 
-    <div class="home-grid">
-      <section class="glance" id="glance" aria-label="캠핑장 예약내역"></section>
       <main class="grid" id="cards"></main>
+      </div>
     </div>
   </div>
 
