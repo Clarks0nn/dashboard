@@ -791,7 +791,7 @@
   .home-col{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);min-width:0}
   @media (max-width:980px){
     /* 모바일은 1열: 달력 → 할 일 메모 → 캠핑장 예약내역 → Pickle 피클 */
-    .home-cols{display:flex;flex-direction:column}
+    .home-cols{display:flex;flex-direction:column;align-items:stretch}
     .home-col{display:contents}
     #calendarPanel{order:1}
     #todoPanel{order:2}
