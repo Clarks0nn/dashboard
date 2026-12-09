@@ -780,11 +780,13 @@
   .tabpane > .panel,.tabpane .home-grid > .panel{margin-top:0}
 
   /* ================= home ================= */
-  .home-grid{
-    display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
+  /* 홈의 두 2열 줄(달력·할 일 / 캠핑장·Pickle)은 같은 열 트랙을 써서 카드 좌우 끝선이 위아래로 정확히 맞습니다.
+     열 비율을 바꿀 때는 이 한 곳만 고치면 두 줄이 함께 움직입니다. */
+  .home-tools,.home-grid{
+    display:grid;grid-template-columns:minmax(0,var(--home-col-l,1.12fr)) minmax(0,1fr);
     gap:clamp(14px,2vw,20px);align-items:start;
   }
-  @media (max-width:980px){ .home-grid{grid-template-columns:1fr} }
+  @media (max-width:980px){ .home-tools,.home-grid{grid-template-columns:1fr} }
   .home-grid .glance{margin:0}
   .home-grid .glance-grid{grid-template-columns:1fr}
   .home-grid .grid{grid-template-columns:1fr}
@@ -858,11 +860,7 @@
   .mk-v.usd small{font-size:9.5px;font-weight:750;letter-spacing:.02em;margin-left:3px}
 
   /* ---------- home: calendar & todo ---------- */
-  .home-tools{
-    display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
-    gap:clamp(14px,2vw,20px);align-items:start;
-  }
-  @media (max-width:980px){ .home-tools{grid-template-columns:1fr} }
+  /* .home-tools의 2열 트랙은 위쪽 .home-grid와 함께 정의되어 있습니다(좌우 끝선 일치). */
 
   .cal-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .cal-title{font-size:14.5px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
