@@ -2077,6 +2077,297 @@
     else pullState();
   });
 
+  /* ---------- 실시간 날씨 (Open-Meteo · ECMWF) ----------
+     - 홈 날씨: 접속할 때마다 브라우저 위치 권한으로 현재 좌표를 받아 그 지점의
+       현재 날씨·오늘·예보·대기질을 Open-Meteo에서 새로 읽습니다. 위치를 받지
+       못하거나 요청이 실패하면 data.json에 적힌 값(평택 세교동)을 그대로 둡니다.
+     - 캠핑 예약일 날씨: 현재 위치와 상관없이 진위천유원지 캠핑장 고정 좌표로
+       16일 예보를 읽어 예약·감시 기간에 들어오는 날짜만 채우고, 범위 밖이면
+       기존 "12/16부터 10일 예보 확인 가능" 안내를 유지합니다. */
+
+  const WX = {
+    forecastUrl: 'https://api.open-meteo.com/v1/forecast',
+    airUrl: 'https://air-quality-api.open-meteo.com/v1/air-quality',
+    geocodeUrl: 'https://api.bigdatacloud.net/data/reverse-geocode-client',
+    model: 'ecmwf_ifs025',
+    home: { lat: 37.0039, lon: 127.0833, label: '경기도 평택시 세교동' },
+    camp: { lat: 37.108, lon: 127.052 },
+    spot: null, live: false, at: null, triedAt: null, pending: false
+  };
+
+  /* WMO 날씨 코드 → 대시보드 문구·아이콘 */
+  const WMO = {
+    0: ['맑음', '☀️'], 1: ['구름 조금', '🌤️'], 2: ['구름 조금', '⛅'], 3: ['흐림', '☁️'],
+    45: ['안개', '🌫️'], 48: ['안개', '🌫️'],
+    51: ['이슬비', '🌦️'], 53: ['이슬비', '🌦️'], 55: ['이슬비', '🌦️'],
+    56: ['이슬비', '🌦️'], 57: ['이슬비', '🌦️'],
+    61: ['비', '🌧️'], 63: ['비', '🌧️'], 65: ['강한 비', '🌧️'],
+    66: ['비', '🌧️'], 67: ['비', '🌧️'],
+    71: ['눈', '🌨️'], 73: ['눈', '🌨️'], 75: ['많은 눈', '🌨️'], 77: ['눈', '🌨️'],
+    80: ['소나기', '🌧️'], 81: ['소나기', '🌧️'], 82: ['강한 소나기', '🌧️'],
+    85: ['눈 소나기', '🌨️'], 86: ['눈 소나기', '🌨️'],
+    95: ['뇌우', '⛈️'], 96: ['뇌우', '⛈️'], 99: ['뇌우', '⛈️']
+  };
+  function wmoInfo(code) { return WMO[Number(code)] || ['흐림', '☁️']; }
+
+  const WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function wdKo(dateStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return '';
+    return WD_KO[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()];
+  }
+
+  const DIR_KO = ['북풍', '북동풍', '동풍', '남동풍', '남풍', '남서풍', '서풍', '북서풍'];
+  function windDirKo(deg) {
+    if (!hasNum(deg)) return '';
+    return DIR_KO[Math.round((((Number(deg) % 360) + 360) % 360) / 45) % 8];
+  }
+
+  /* Open-Meteo는 timezone=Asia/Seoul로 현지 시각을 주므로 +09:00을 붙여 ISO로 만듭니다. */
+  function kstIso(local) {
+    const s = String(local || '');
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)) return s + ':00+09:00';
+    return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(s) ? s + '+09:00' : new Date().toISOString();
+  }
+  function hmOf(local) {
+    const m = /T(\d{2}:\d{2})/.exec(String(local || ''));
+    return m ? m[1] : '';
+  }
+
+  /* 환경부 기준 PM10·PM2.5 등급 */
+  function pmGrade(value, kind) {
+    if (!hasNum(value)) return '';
+    const v = Number(value);
+    const t = kind === 'pm25' ? [15, 35, 75] : [30, 80, 150];
+    if (v <= t[0]) return '좋음';
+    if (v <= t[1]) return '보통';
+    if (v <= t[2]) return '나쁨';
+    return '매우나쁨';
+  }
+
+  function round1(v) { return hasNum(v) ? Math.round(Number(v) * 10) / 10 : null; }
+  function round0(v) { return hasNum(v) ? Math.round(Number(v)) : null; }
+
+  async function wxJson(url, ms) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 9000) : null;
+    try {
+      const res = await fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /* 5초 안에 현재 위치를 못 받으면(권한 거부·미지원 포함) null */
+  function getPosition() {
+    return new Promise(function (resolve) {
+      if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) { resolve(null); return; }
+      let settled = false;
+      const finish = function (v) { if (settled) return; settled = true; resolve(v); };
+      setTimeout(function () { finish(null); }, 5200);
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          const c = pos && pos.coords;
+          finish(c && hasNum(c.latitude) && hasNum(c.longitude)
+            ? { lat: Number(c.latitude), lon: Number(c.longitude) }
+            : null);
+        }, function () { finish(null); },
+          { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 });
+      } catch (e) { finish(null); }
+    });
+  }
+
+  /* 좌표 → "경기도 평택시 세교동" (BigDataCloud, CORS 공개 API) */
+  async function placeNameOf(lat, lon) {
+    try {
+      const g = await wxJson(WX.geocodeUrl + '?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=ko', 6000);
+      const bits = [g.principalSubdivision, g.city, g.locality].filter(Boolean);
+      const uniq = [];
+      for (const b of bits) if (uniq.indexOf(b) < 0) uniq.push(b);
+      return uniq.join(' ');
+    } catch (e) { return ''; }
+  }
+
+  function wxDay(date, code, min, high, prec, windMax) {
+    const info = wmoInfo(code);
+    return {
+      date: date, weekday: wdKo(date), icon: info[1], condition: info[0],
+      low: round0(min), high: round0(high),
+      precipitationChance: round0(prec), windMs: round1(windMax)
+    };
+  }
+
+  async function loadSpotWeather(spot) {
+    const q = [
+      'latitude=' + spot.lat, 'longitude=' + spot.lon, 'models=' + WX.model,
+      'current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day',
+      'hourly=precipitation_probability',
+      'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
+      'wind_speed_unit=ms', 'timezone=Asia%2FSeoul', 'forecast_days=8'
+    ].join('&');
+    const data = await wxJson(WX.forecastUrl + '?' + q);
+    const cur = data.current || {};
+    const daily = data.daily || {};
+    const hourly = data.hourly || {};
+    const times = daily.time || [];
+    const today = String(cur.time || times[0] || '').slice(0, 10);
+    const ti = times.indexOf(today);
+    const todayCode = ti >= 0 ? daily.weather_code[ti] : cur.weather_code;
+    const todayInfo = wmoInfo(todayCode);
+    const nowInfo = wmoInfo(cur.weather_code);
+
+    /* 오늘 낮(06~17시)·밤(18~05시) 시간당 최대 강수확률 */
+    let dayMax = null, nightMax = null;
+    const hTime = hourly.time || [], hPrec = hourly.precipitation_probability || [];
+    for (let i = 0; i < hTime.length; i++) {
+      if (String(hTime[i]).slice(0, 10) !== today || !hasNum(hPrec[i])) continue;
+      const hh = Number(String(hTime[i]).slice(11, 13));
+      if (hh >= 6 && hh < 18) dayMax = dayMax === null ? hPrec[i] : Math.max(dayMax, hPrec[i]);
+      else nightMax = nightMax === null ? hPrec[i] : Math.max(nightMax, hPrec[i]);
+    }
+    const outlook = ti >= 0 ? round0(daily.precipitation_probability_max[ti]) : null;
+    const high = ti >= 0 ? round0(daily.temperature_2m_max[ti]) : null;
+    const low = ti >= 0 ? round0(daily.temperature_2m_min[ti]) : null;
+    const precBits = [dayMax === null ? '' : '낮 ' + Math.round(dayMax) + '%',
+      nightMax === null ? '' : '밤 ' + Math.round(nightMax) + '%'].filter(Boolean);
+
+    const forecast = [];
+    for (let i = ti + 1; i >= 0 && i < times.length && forecast.length < 7; i++) {
+      forecast.push(wxDay(times[i], daily.weather_code[i], daily.temperature_2m_min[i],
+        daily.temperature_2m_max[i], daily.precipitation_probability_max[i], null));
+    }
+
+    return {
+      place: spot.label || '현재 위치',
+      placeEn: '',
+      observedAt: kstIso(cur.time),
+      live: true,
+      now: {
+        condition: nowInfo[0], icon: nowInfo[1],
+        temperature: round0(cur.temperature_2m),
+        feelsLike: round0(cur.apparent_temperature),
+        humidity: round0(cur.relative_humidity_2m),
+        windDirection: windDirKo(cur.wind_direction_10m),
+        windSpeedMs: round1(cur.wind_speed_10m),
+        uvIndex: null
+      },
+      today: {
+        date: today, weekday: wdKo(today), condition: todayInfo[0], icon: todayInfo[1],
+        summary: [todayInfo[0], hasNum(high) ? '낮 최고 ' + high + '°C' : ''].filter(Boolean).join(', '),
+        precipitation: precBits.length ? '강수확률 ' + precBits.join(' · ')
+          : (hasNum(outlook) ? '강수확률 최대 ' + outlook + '%' : ''),
+        high: high, low: low,
+        sunrise: hmOf(ti >= 0 ? daily.sunrise[ti] : ''),
+        sunset: hmOf(ti >= 0 ? daily.sunset[ti] : '')
+      },
+      forecast: forecast,
+      air: null,
+      links: { weather: 'https://open-meteo.com/', air: 'https://open-meteo.com/en/docs/air-quality-api' }
+    };
+  }
+
+  async function loadAir(spot) {
+    const data = await wxJson(WX.airUrl + '?latitude=' + spot.lat + '&longitude=' + spot.lon
+      + '&current=pm10,pm2_5&timezone=Asia%2FSeoul', 7000);
+    const c = data.current || {};
+    if (!hasNum(c.pm10) && !hasNum(c.pm2_5)) return null;
+    return {
+      station: 'CAMS',
+      observedAt: kstIso(c.time),
+      pm10: hasNum(c.pm10) ? { value: round1(c.pm10), unit: 'µg/m³', grade: pmGrade(c.pm10, 'pm10') } : null,
+      pm25: hasNum(c.pm2_5) ? { value: round1(c.pm2_5), unit: 'µg/m³', grade: pmGrade(c.pm2_5, 'pm25') } : null
+    };
+  }
+
+  function dateRange(start, end) {
+    const out = [];
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start || ''));
+    if (!m) return out;
+    const s = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const e = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(end || ''));
+    const last = e ? Date.UTC(Number(e[1]), Number(e[2]) - 1, Number(e[3])) : s;
+    for (let t = s; t <= last && out.length < 8; t += 86400000) {
+      out.push(new Date(t).toISOString().slice(0, 10));
+    }
+    return out;
+  }
+
+  /* 진위천 캠핑장 고정 좌표의 16일 예보를 예약·감시 기간에 맞춰 채웁니다. */
+  async function loadCampWeather() {
+    const q = [
+      'latitude=' + WX.camp.lat, 'longitude=' + WX.camp.lon, 'models=' + WX.model,
+      'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
+      'wind_speed_unit=ms', 'timezone=Asia%2FSeoul', 'forecast_days=16'
+    ].join('&');
+    const data = await wxJson(WX.forecastUrl + '?' + q);
+    const daily = data.daily || {};
+    const times = daily.time || [];
+    const byDate = {};
+    for (let i = 0; i < times.length; i++) {
+      byDate[times[i]] = wxDay(times[i], daily.weather_code[i], daily.temperature_2m_min[i],
+        daily.temperature_2m_max[i], daily.precipitation_probability_max[i], daily.wind_speed_10m_max[i]);
+    }
+    const c = state.data.camping;
+    if (!c) return false;
+    let filled = 0;
+    for (const r of (c.reservations || []).concat(c.watching || [])) {
+      const days = dateRange(r.startDate, r.endDate).map(function (d) { return byDate[d]; }).filter(Boolean);
+      if (!days.length) continue;
+      if (!r.weather) r.weather = { status: 'ready', note: '', availableFrom: '', availableFromLabel: '', days: [] };
+      r.weather.status = 'ready';
+      r.weather.note = 'Open-Meteo ECMWF 실시간 예보';
+      r.weather.days = days;
+      filled++;
+    }
+    if (!filled) return false;
+    c.liveWeatherAt = new Date().toISOString();
+    return true;
+  }
+
+  async function refreshWeather() {
+    if (WX.pending) return;
+    WX.pending = true;
+    WX.triedAt = new Date();
+    try {
+      let spot = WX.home;
+      const pos = await getPosition();
+      if (pos) {
+        const label = await placeNameOf(pos.lat, pos.lon);
+        spot = { lat: pos.lat, lon: pos.lon, label: label || '현재 위치' };
+      }
+      WX.spot = spot;
+      const got = await Promise.all([
+        loadAir(spot).catch(function () { return null; }),
+        loadSpotWeather(spot)
+      ]);
+      const wx = got[1];
+      if (wx) {
+        wx.air = got[0];
+        state.data.weather = wx;
+        WX.live = true;
+        WX.at = new Date();
+      }
+    } catch (e) {
+      /* Open-Meteo 요청 실패 → data.json에 적힌 날씨를 그대로 유지 */
+      WX.live = false;
+      if (window.console && console.warn) console.warn('[weather] live update skipped:', e && e.message ? e.message : e);
+    } finally {
+      try { await loadCampWeather(); } catch (e) {
+        if (window.console && console.warn) console.warn('[weather] camp forecast skipped:', e && e.message ? e.message : e);
+      }
+      WX.pending = false;
+      try { renderHome(); } catch (e) { /* noop */ }
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (WX.at && Date.now() - WX.at.getTime() < 300000) return;
+    refreshWeather();
+  });
+
   /* ---------- boot ---------- */
 
   async function boot() {
@@ -2117,9 +2408,13 @@
     initMemo();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     refreshLive(false);
+    refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
     setInterval(function () {
       if (!document.hidden) { refreshLive(true); updateWaterDue(); }
     }, 60000);
+    setInterval(function () {
+      if (!document.hidden) refreshWeather();
+    }, 600000);
   }
 
   /* ---------- render ---------- */
@@ -2235,7 +2530,8 @@
   }
 
   const WX_ICONS = { '☁': 'wx-cloud', '⛅': 'wx-suncloud', '🌤': 'wx-suncloud', '☀': 'wx-sun', '🌞': 'wx-sun',
-                     '🌧': 'wx-rain', '🌦': 'wx-drizzle', '🌨': 'wx-snow', '❄': 'wx-snow' };
+                     '🌧': 'wx-rain', '🌦': 'wx-drizzle', '🌨': 'wx-snow', '❄': 'wx-snow',
+                     '⛈': 'wx-rain', '🌫': 'wx-cloud' };
   function wxIcon(emoji, size, cls) {
     const key = String(emoji || '').replace(/\uFE0F/g, '').trim();
     return icon(WX_ICONS[key] || 'wx-cloud', size, cls);
@@ -2291,14 +2587,23 @@
     }
   }
 
+  /* 실시간 날씨면 그 지점의 시/군 이름을 제목으로 씁니다(예: 평택 날씨). */
+  function heroTitle(w) {
+    if (!w || !w.live) return '평택 날씨';
+    const parts = String(w.place || '').split(' ').filter(Boolean);
+    const city = parts.find(function (t) { return /(시|군|구)$/.test(t); }) || parts[0] || '';
+    return (city ? city.replace(/(특별자치시|특별시|광역시|시|군|구)$/, '') : '') + ' 날씨';
+  }
+
   function buildHomeHero(w) {
     const headBits = [];
     if (w.place) headBits.push(w.place.split(' ').pop());
-    headBits.push((kstStamp(w.observedAt) || '방금') + ' 관측');
+    if (w.live) headBits.push('실시간');
+    headBits.push((kstStamp(w.observedAt) || '방금') + (w.live ? ' 기준' : ' 관측'));
 
     const head = el('div', { class: 'panel-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', null, icon('wx-suncloud', 16, 'p-ico'), '평택 날씨'),
+        el('h2', null, icon('wx-suncloud', 16, 'p-ico'), heroTitle(w)),
         el('p', { class: 'panel-sub' }, headBits.filter(Boolean).join(' · '))
       )
     );
@@ -2307,11 +2612,16 @@
     split.append(buildWeatherCol(w));
 
     const attrib = w ? el('div', { class: 'hero-attrib' },
-      el('a', { href: w.links.weather, target: '_blank', rel: 'noopener noreferrer' },
-        appleMark(), 'Weather'),
+      w.live
+        ? el('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer' },
+          'Weather data by Open-Meteo.com · ECMWF')
+        : el('a', { href: w.links.weather, target: '_blank', rel: 'noopener noreferrer' },
+          appleMark(), 'Weather'),
       el('span', { class: 'sep', 'aria-hidden': 'true' }, '·'),
-      el('a', { href: w.links.air, target: '_blank', rel: 'noopener noreferrer' },
-        'AirKorea · 한국환경공단')
+      el('a', {
+        href: w.live ? 'https://open-meteo.com/en/docs/air-quality-api' : w.links.air,
+        target: '_blank', rel: 'noopener noreferrer'
+      }, w.live ? 'Air quality · Open-Meteo (CAMS)' : 'AirKorea · 한국환경공단')
     ) : null;
 
     const frag = document.createDocumentFragment();
@@ -2539,8 +2849,12 @@
     });
 
     const notice = c.notice ? el('p', { class: 'camp-notice' }, icon('alert', 14), el('span', null, c.notice)) : null;
+    const wxSrc = c.liveWeatherAt
+      ? el('p', { class: 'camp-privacy' },
+        '예약일 날씨 · Open-Meteo ECMWF · ' + (kstStamp(c.liveWeatherAt) || '방금') + ' 기준')
+      : null;
 
-    card.append.apply(card, [head, list].concat(watches, [notice]).filter(Boolean));
+    card.append.apply(card, [head, list].concat(watches, [notice, wxSrc]).filter(Boolean));
     return card;
   }
 
@@ -4060,6 +4374,7 @@
     state.data = normalizeData(clone(state.base));
     clearServerAis(); /* 서버에 저장된 AI 편집 상태도 지워 다음 접속에 되살아나지 않게 합니다 */
     renderAll();
+    refreshWeather(); /* 되돌린 뒤에도 실시간 날씨는 다시 읽습니다 */
     showToast('data.json 값으로 되돌렸어요');
   });
 
