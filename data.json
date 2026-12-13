@@ -1,80 +1,107 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-07T07:45:00+09:00",
+  "updatedAt": "2026-12-14T06:10:00+09:00",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
-    "observedAt": "2026-12-06T14:02:00+09:00",
+    "observedAt": "2026-12-14T06:05:00+09:00",
     "now": {
       "condition": "흐림",
       "icon": "☁️",
-      "temperature": 14,
-      "feelsLike": 10,
-      "humidity": 77,
-      "windDirection": "동풍",
-      "windSpeedMs": 4.2,
-      "uvIndex": 1
+      "temperature": 5,
+      "feelsLike": 3,
+      "humidity": 89,
+      "windDirection": "북동풍",
+      "windSpeedMs": 3.1,
+      "uvIndex": 0
     },
     "today": {
-      "date": "2026-12-06",
-      "weekday": "일",
-      "condition": "흐림 후 이슬비",
+      "date": "2026-12-14",
+      "weekday": "월",
+      "condition": "이슬비 후 흐림",
       "icon": "🌦️",
-      "summary": "낮 동안 흐림, 저녁부터 이슬비 · 밤에는 비",
-      "precipitation": "강수확률 낮 0~28% · 밤 91%",
-      "high": 14,
-      "low": 10,
-      "sunrise": "07:31",
+      "summary": "새벽 이슬비 뒤 하루 종일 흐림, 낮 최고 8°C",
+      "precipitation": "강수확률 새벽 78% · 낮·밤 0%",
+      "high": 8,
+      "low": 4,
+      "sunrise": "07:36",
       "sunset": "17:15"
     },
     "forecast": [
       {
-        "date": "2026-12-07",
-        "weekday": "월",
-        "condition": "비",
-        "icon": "🌧️",
-        "high": 13,
-        "low": 10,
-        "precipitationChance": 98
-      },
-      {
-        "date": "2026-12-08",
+        "date": "2026-12-15",
         "weekday": "화",
-        "condition": "비",
-        "icon": "🌧️",
-        "high": 10,
-        "low": 8,
-        "precipitationChance": 97
+        "condition": "흐림",
+        "icon": "☁️",
+        "high": 8,
+        "low": 2,
+        "precipitationChance": 0
       },
       {
-        "date": "2026-12-09",
+        "date": "2026-12-16",
         "weekday": "수",
         "condition": "비",
         "icon": "🌧️",
-        "high": 8,
-        "low": 5,
-        "precipitationChance": 95
+        "high": 7,
+        "low": 3,
+        "precipitationChance": 78
       },
       {
-        "date": "2026-12-10",
+        "date": "2026-12-17",
         "weekday": "목",
+        "condition": "비",
+        "icon": "🌧️",
+        "high": 7,
+        "low": 3,
+        "precipitationChance": 93
+      },
+      {
+        "date": "2026-12-18",
+        "weekday": "금",
+        "condition": "구름 조금",
+        "icon": "⛅",
+        "high": 4,
+        "low": -2,
+        "precipitationChance": 0
+      },
+      {
+        "date": "2026-12-19",
+        "weekday": "토",
+        "condition": "흐림",
+        "icon": "☁️",
+        "high": 3,
+        "low": -4,
+        "precipitationChance": 0
+      },
+      {
+        "date": "2026-12-20",
+        "weekday": "일",
         "condition": "이슬비",
         "icon": "🌦️",
-        "high": 8,
-        "low": 4,
-        "precipitationChance": 88
+        "high": 5,
+        "low": -4,
+        "precipitationChance": 67
+      },
+      {
+        "date": "2026-12-21",
+        "weekday": "월",
+        "condition": "이슬비",
+        "icon": "🌦️",
+        "high": 5,
+        "low": -1,
+        "precipitationChance": 76
       }
     ],
     "air": {
-      "station": "평택항",
-      "observedAt": "2026-12-06T13:00:00+09:00",
+      "station": "비전동",
+      "observedAt": "2026-12-14T05:00:00+09:00",
       "pm10": {
-        "value": 9,
+        "value": 2,
         "unit": "µg/m³",
         "grade": "좋음"
       },
       "pm25": {
-        "value": 7,
+        "value": 2,
         "unit": "µg/m³",
         "grade": "좋음"
       }
@@ -87,8 +114,8 @@
   "camping": {
     "name": "캠핑장 예약내역",
     "place": "평택",
-    "checkedAt": "2026-12-06T06:05:00+09:00",
-    "weatherCheckedAt": "2026-12-06T14:30:00+09:00",
+    "checkedAt": "2026-12-14T06:05:00+09:00",
+    "weatherCheckedAt": "2026-12-14T06:10:00+09:00",
     "weatherNote": "예약일 날씨는 Apple Weather 10일 예보 범위에 들어오면 자동으로 표시됩니다.",
     "source": "야놀자 예약내역",
     "summary": "확정 2건 · 3박",
@@ -102,13 +129,44 @@
         "zone": "H구역",
         "size": "9m×6m",
         "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~12/13 00:00 · ~12/14 00:00",
+        "freeCancel": "무료취소 기한 경과 (12/13 00:00 · 12/14 00:00)",
         "weather": {
-          "status": "pending",
-          "note": "예보 대기",
+          "status": "ready",
+          "note": "12/18(금)~20(일) 예보 반영 · 일요일 이슬비 68%, 최저 -4~-2°C",
           "availableFrom": "2026-12-09",
           "availableFromLabel": "12/9",
-          "days": []
+          "days": [
+            {
+              "date": "2026-12-18",
+              "weekday": "금",
+              "icon": "⛅",
+              "condition": "구름 조금",
+              "low": -2,
+              "high": 3,
+              "precipitationChance": 0,
+              "windMs": 3.1
+            },
+            {
+              "date": "2026-12-19",
+              "weekday": "토",
+              "icon": "☁️",
+              "condition": "흐림",
+              "low": -4,
+              "high": 3,
+              "precipitationChance": 0,
+              "windMs": 2.5
+            },
+            {
+              "date": "2026-12-20",
+              "weekday": "일",
+              "icon": "🌦️",
+              "condition": "이슬비",
+              "low": -3,
+              "high": 5,
+              "precipitationChance": 68,
+              "windMs": 2.2
+            }
+          ]
         },
         "startDate": "2026-12-18",
         "endDate": "2026-12-20"
@@ -143,7 +201,7 @@
         "site": "G-124",
         "note": "연박용",
         "cadence": "30분 주기 자동 감시",
-        "status": "13:35 기준 전석 마감",
+        "status": "06:05 기준 전석 마감",
         "weather": {
           "status": "pending",
           "note": "예보 대기",
@@ -155,12 +213,8 @@
         "endDate": "2026-12-26"
       }
     ],
-    "closed": {
-      "start": "2026-12-07",
-      "end": "2026-12-11",
-      "label": "개선공사"
-    },
-    "notice": "12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장"
+    "closed": null,
+    "notice": ""
   },
   "market": {
     "snapshotAt": "2026-12-04T16:00:00-05:00",
@@ -315,7 +369,7 @@
           "id": "pickle-t1",
           "title": "진위천캠핑장 12/25~26 G-124 빈자리 감시",
           "status": "진행 중",
-          "detail": "30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림"
+          "detail": "30분 주기 자동 점검 · 06:05 기준 전석 마감 · 취소표 시 전화 알림"
         },
         {
           "id": "pickle-t2",
