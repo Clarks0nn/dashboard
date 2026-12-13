@@ -2218,14 +2218,14 @@
     const todayInfo = wmoInfo(todayCode);
     const nowInfo = wmoInfo(cur.weather_code);
 
-    /* 오늘 낮(06~17시)·밤(18~05시) 시간당 최대 강수확률 */
+    /* 오늘 낮(06~17시)·밤(18~23시) 시간당 최대 강수확률 */
     let dayMax = null, nightMax = null;
     const hTime = hourly.time || [], hPrec = hourly.precipitation_probability || [];
     for (let i = 0; i < hTime.length; i++) {
       if (String(hTime[i]).slice(0, 10) !== today || !hasNum(hPrec[i])) continue;
       const hh = Number(String(hTime[i]).slice(11, 13));
       if (hh >= 6 && hh < 18) dayMax = dayMax === null ? hPrec[i] : Math.max(dayMax, hPrec[i]);
-      else nightMax = nightMax === null ? hPrec[i] : Math.max(nightMax, hPrec[i]);
+      else if (hh >= 18) nightMax = nightMax === null ? hPrec[i] : Math.max(nightMax, hPrec[i]);
     }
     const outlook = ti >= 0 ? round0(daily.precipitation_probability_max[ti]) : null;
     const high = ti >= 0 ? round0(daily.temperature_2m_max[ti]) : null;
@@ -2653,7 +2653,7 @@
     );
 
     const todayText = [today.summary, today.precipitation].filter(Boolean).join(' · ');
-    const todayBox = todayText ? el('p', { class: 'wx-today' }, el('b', null, '오늘'), todayText) : null;
+    const todayBox = todayText ? el('p', { class: 'wx-today' }, el('b', null, '오늘'), ' ' + todayText) : null;
 
     let airRow = null;
     if (w.air && (w.air.pm10 || w.air.pm25)) {
