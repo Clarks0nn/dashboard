@@ -25,7 +25,7 @@
 | `index.html` | 대시보드 화면 (HTML + CSS + JS, 자기완결형) |
 | `functions/api/state.js` | 기기 간 공용 저장 API (`GET`·`PUT`·`POST` `/api/state`) — Cloudflare Pages Functions + Workers KV(바인딩 `DASHBOARD_KV`, 키 `state:waterLog`·`state:campingMemos`·`state:todos`·`state:memo`·`state:aisSaved`) |
 | `functions/api/market.js` | 증시 지수·원/달러 실시간 조회 API (`GET` `/api/market`) — 네이버 금융 공개 시세 API를 서버에서 읽어 JSON으로 반환 (`Cache-Control: no-store`) |
-| `functions/api/news.js` | 주요 뉴스 실시간 조회 API (`GET` `/api/news`) — 연합뉴스 RSS(마켓+·경제·산업·최신)를 서버에서 읽어 6건으로 골라 반환 (`Cache-Control: no-store`) |
+| `functions/api/news.js` | 주요 뉴스 실시간 조회 API (`GET` `/api/news`) — 연합뉴스 RSS(마켓+·경제·산업·최신·세계)를 서버에서 읽어 6건으로 골라 반환 (`Cache-Control: no-store`) |
 | `_routes.json` | Cloudflare Pages 라우팅: `/api/*`만 Functions로 보내고 나머지 정적 파일은 그대로 내보냅니다 |
 | `netlify/functions/state.mjs` | Netlify용 같은 저장 API (`GET`·`PUT` `/.netlify/functions/state`) — Netlify Blobs `dashboard-state` 스토어의 `main` 키 |
 | `netlify.toml` | Netlify 배포 설정 (루트 배포, 함수 폴더·esbuild 번들러, `/api/state` → `/.netlify/functions/state` 리다이렉트) |
@@ -44,7 +44,7 @@
 | 다우 · S&P 500 · 나스닥 · 코스피 · 코스닥 | **실시간** — `/api/market` → 네이버 금융 공개 시세(`polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ`, `…/worldstock/index/.DJI,.INX,.IXIC`) | 장중이면 `LIVE` 태그와 `한국 거래소 · 12/15 10:13 장중`, 마감 뒤에는 `종가` 태그와 `미국 거래소 · 12/14 16:53(현지) 마감` |
 | 원/달러 환율 | **실시간(매일 갱신)** — `/api/market` → 네이버 금융 매매기준율(`m.stock.naver.com/front-api/marketIndex/prices?category=exchange&reutersCode=FX_USDKRW`). 서버가 안 되면 `open.er-api.com`으로 한 번 더 시도 | `LIVE`, `네이버 금융 매매기준율 · 12/15 기준 · 매일 갱신`, 전일 대비(`전일 1,325.50 · ▲ 0.29%`) |
 | 비트코인(BTCUSDT), 이더리움(ETHUSDT) USDT 시세 | **실시간** — 브라우저에서 바이낸스 공개 마켓 데이터(`data-api.binance.vision/api/v3/ticker/24hr`)를 직접 호출. 페이지를 열 때 + 60초마다 갱신 (`api.binance.com`은 이 환경에서 451로 막혀 있어 쓰지 않습니다) | 타일 오른쪽 위 `LIVE`, 값은 `$45,637.98 USDT`, 아래 `바이낸스 USDT · HH:MM 기준`과 원화 환산(`≈ ₩…만`) |
-| 짧은 뉴스 6건 | **실시간** — `/api/news` → 연합뉴스 RSS 4개 피드(마켓+·경제·산업·최신)를 72시간 이내 기사로 걸러 중복을 빼고 `증시·증시·가상자산·경제·테크·사회` 6칸을 채웁니다. 요약은 기사 첫 문단에서 `(서울=연합뉴스) … 기자 =`를 떼고 130자로 줄입니다 | `뉴스 12/15 10:13 갱신` 배지, 항목마다 태그·출처·시각 |
+| 짧은 뉴스 6건 | **실시간** — `/api/news` → 연합뉴스 RSS 5개 피드(마켓+·경제·산업·최신·세계)를 72시간 이내 기사로 걸러 중복·보도자료성 기사를 빼고 `증시·증시·가상자산·경제·테크·사회(또는 세계)` 6칸을 채웁니다. 요약은 기사 첫 문단에서 `(서울=연합뉴스) … 기자 =`를 떼고 130자로 줄입니다 | `뉴스 12/15 10:13 갱신` 배지, 항목마다 태그·출처·시각 |
 
 - 갱신 주기: 페이지를 열거나 새로고침할 때 **항상 다시 읽고**, 화면을 열어 둔 동안에는 지수·환율 4분, 뉴스 5분, BTC·ETH 60초마다 다시 읽습니다. 증시·뉴스 탭을 열 때 값이 1분 넘게 지났으면 그 자리에서 다시 읽습니다.
 - 실시간 호출이 실패하면(오프라인, 소스 차단) 그 부분은 조용히 `data.json`에 저장해 둔 값으로 남고 배지가 `기준`으로 바뀝니다. 되지 않는 연동을 `LIVE`로 표시하지 않습니다.

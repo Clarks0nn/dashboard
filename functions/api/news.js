@@ -24,18 +24,20 @@ const FEEDS = [
   { key: 'market', name: '연합뉴스 마켓+', url: 'https://www.yna.co.kr/rss/market.xml' },
   { key: 'economy', name: '연합뉴스 경제', url: 'https://www.yna.co.kr/rss/economy.xml' },
   { key: 'industry', name: '연합뉴스 산업', url: 'https://www.yna.co.kr/rss/industry.xml' },
-  { key: 'latest', name: '연합뉴스', url: 'https://www.yna.co.kr/rss/news.xml' }
+  { key: 'latest', name: '연합뉴스', url: 'https://www.yna.co.kr/rss/news.xml' },
+  { key: 'world', name: '연합뉴스 세계', url: 'https://www.yna.co.kr/rss/international.xml' }
 ];
 
 /* 화면 구성: 앞에서부터 한 칸씩 채우고, 못 채운 칸은 남은 기사로 대신합니다.
-   prefer는 그 칸에서 되도록 고르고 싶은 제목(시장을 움직이는 기사)입니다. */
+   prefer는 그 칸에서 되도록 골고 싶은 제목(시장을 움직이는 기사)입니다.
+   마지막 칸은 국내 사회 기사 대신 쓸 만한 세계 뉴스도 받습니다. */
 const SLOTS = [
   { tag: '증시', prefer: /코스피|코스닥|뉴욕증시|나스닥|다우|S&P|주가|지수/ },
   { tag: '증시', prefer: /코스피|코스닥|뉴욕증시|나스닥|다우|S&P|주가|지수/ },
   { tag: '가상자산', prefer: /비트코인|이더리움|가상자산|암호화폐|코인/ },
   { tag: '경제', prefer: /환율|금리|물가|한은|한국은행|수출|무역|유가/ },
   { tag: '테크', prefer: /인공지능|AI\b|반도체|엔비디아|삼성전자|SK하이닉스|테슬라|오픈AI/ },
-  { tag: '사회', prefer: null }
+  { tag: '사회', also: ['세계'], prefer: /사고|화재|한파|폭설|대설|날씨|교통|지하철|버스|항공|물가|부동산|아파트|의료|병원|안전|적발|검거|사망|부상|미세먼지|요금/ }
 ];
 
 const TIMEOUT_MS = 5000;
@@ -58,8 +60,8 @@ const TAGS = [
 const SKIP_TITLE = /^\[(?:게시판|부고|인사|동정|포토|카툰|만평|사설|경제스냅|북리뷰|오늘의 날씨|날씨)\]|부고|인사말|동정입니다/;
 /* 행사·홍보·협약 보도자료처럼 읽을거리가 적은 기사 */
 const PR_TITLE = /발표대회|시상|수상|선정|협약|MOU|위촉|모집|공모|캠페인|간담회|세미나|특강|교육|봉사|기부|나눔|출범|현판|기념식|개최|워크숍|토론회|포럼|간담|설명회|박람회|전시회/;
-/* "태백시, …"처럼 지자체 보도자료 냄새가 나는 제목 */
-const LOCAL_TITLE = /^[가-힣]{2,5}(?:시|군|구|도|청)\s*[,，]?\s*(?=["‘'「]|$)/;
+/* "태백시, …" "안산도시공사, …"처럼 지자체·공공기관 보도자료 냄새가 나는 제목 */
+const LOCAL_TITLE = /^[가-힣]{2,8}(?:시|군|구|도|청|공사|공단|도시공사|교육청|진흥원|재단)\s*,|^[가-힣]{2,5}(?:시|군|구)\s*(?=["‘'「])/;
 /* 사회 칸을 채울 때는 정치 기사를 뒤로 미룹니다 */
 const POLITICAL = /탄핵|국회|여야|대통령|장관|의원|검찰|경찰|선거|정당|청문회|특검/;
 
@@ -131,11 +133,11 @@ function cleanSummary(raw) {
   return s;
 }
 
-function classify(text) {
+function classify(text, feedKey) {
   for (const entry of TAGS) {
     if (entry.re.test(text)) return entry.tag;
   }
-  return '사회';
+  return feedKey === 'world' ? '세계' : '사회';
 }
 
 function parseFeed(xml, feed) {
@@ -154,7 +156,7 @@ function parseFeed(xml, feed) {
     const when = pubDate ? new Date(pubDate) : null;
     const publishedAt = when && !isNaN(when.getTime()) ? when.toISOString() : null;
     const summary = cleanSummary(description);
-    const tag = classify(title + ' ' + summary);
+    const tag = classify(title + ' ' + summary, feed.key);
 
     items.push({
       feed: feed.key,
@@ -224,8 +226,9 @@ export async function onRequestGet() {
 
   for (const slot of SLOTS) {
     const want = slot.tag;
+    const tags = [want].concat(slot.also || []);
     const candidates = unique.filter(function (item) {
-      if (used.has(item.url) || item.tag !== want) return false;
+      if (used.has(item.url) || tags.indexOf(item.tag) < 0) return false;
       if (want !== '증시' && want !== '가상자산' && !item.summary) return false;
       return true;
     });
@@ -239,7 +242,7 @@ export async function onRequestGet() {
     const hit = preferred[0] || calm[0] || candidates[0];
     if (hit) {
       used.add(hit.url);
-      chosen.push({ tag: want, item: hit });
+      chosen.push({ tag: hit.tag, item: hit });
     }
   }
 
