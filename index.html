@@ -3209,7 +3209,7 @@
     marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
       LIVE.marketOk
         ? el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE · 네이버 금융')
-        : el('span', { class: 'pill-snap' }, (m.snapshotLabel || '종가') + ' 기준'),
+        : el('span', { class: 'pill-snap' }, /(기준|종가)$/.test(m.snapshotLabel || '') ? m.snapshotLabel : ((m.snapshotLabel || '종가') + ' 기준')),
       LIVE.cryptoOk
         ? el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE · Binance USDT')
         : el('span', { class: 'pill-snap' }, '가상자산 기준값')
