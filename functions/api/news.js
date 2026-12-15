@@ -126,6 +126,8 @@ function cleanSummary(raw) {
   s = s.replace(/^[^=]{0,16}기자\s*=\s*/, '');
   s = s.replace(/^[▲■◆◇·]\s*/, '');
   s = s.trim();
+  /* 속보처럼 요약이 "(" 한 글자만 오는 경우는 요약 없이 제목만 보여 줍니다. */
+  if (s.replace(/[^0-9가-힣A-Za-z]/g, '').length < 8) return '';
   if (s.length > SUMMARY_CHARS) {
     const cut = s.slice(0, SUMMARY_CHARS);
     s = cut.replace(/[\s,·]$/, '') + '…';
