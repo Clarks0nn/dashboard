@@ -4522,6 +4522,9 @@
     state.data = normalizeData(clone(state.base));
     clearServerAis(); /* 서버에 저장된 AI 편집 상태도 지워 다음 접속에 되살아나지 않게 합니다 */
     renderAll();
+    renderMarket();
+    renderNews();
+    refreshLive(true, true); /* data.json 값으로 되돌린 뒤에도 증시·환율·뉴스는 다시 읽습니다 */
     refreshWeather(); /* 되돌린 뒤에도 실시간 날씨는 다시 읽습니다 */
     showToast('data.json 값으로 되돌렸어요');
   });
