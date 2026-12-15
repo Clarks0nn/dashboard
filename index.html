@@ -1448,32 +1448,32 @@
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
     },
     market: {
-      snapshotAt: '2026-12-04T16:00:00-05:00',
-      snapshotLabel: '12/4(금) 종가',
-      note: '지수는 휴장일이라 12/4(금) 종가, 원/달러는 일 1회 갱신, 비트코인·이더리움은 바이낸스 USDT(BTCUSDT·ETHUSDT) 시세를 페이지를 열 때마다 새로 읽습니다. 실시간 연결이 안 되면 아래 값은 12/6 14:28 기준값입니다.',
+      snapshotAt: '2026-12-15T01:12:47.149Z',
+      snapshotLabel: '12/15 10:12 기준',
+      note: '지수·원/달러는 네이버 금융, 비트코인·이더리움은 바이낸스 USDT, 뉴스는 연합뉴스 RSS에서 페이지를 열거나 새로고침할 때마다 새로 읽습니다. 연결이 안 될 때는 아래에 저장해 둔 값을 그대로 보여 줍니다.',
       indexes: [
-        { id: 'dow', label: '다우존스', market: 'US', value: 50760.79, changeAbs: -396.08, changePct: -0.77 },
-        { id: 'sp500', label: 'S&P 500', market: 'US', value: 7297.07, changeAbs: -108.91, changePct: -1.47 },
-        { id: 'nasdaq', label: '나스닥', market: 'US', value: 24186.78, changeAbs: -586.24, changePct: -2.37 },
-        { id: 'kospi', label: '코스피', market: 'KR', value: 5241.55, changeAbs: -276.72, changePct: -5.01 },
-        { id: 'kosdaq', label: '코스닥', market: 'KR', value: 711.39, changeAbs: -44.74, changePct: -5.92 }
+        { id: 'dow', label: '다우존스', market: 'US', value: 48499.55, changeAbs: -494.33, changePct: -1.01, marketStatus: 'CLOSE', asOf: '2026-12-14T21:53:36.000Z' },
+        { id: 'sp500', label: 'S&P 500', market: 'US', value: 6984.58, changeAbs: -81.59, changePct: -1.15, marketStatus: 'CLOSE', asOf: '2026-12-14T21:53:31.000Z' },
+        { id: 'nasdaq', label: '나스닥', market: 'US', value: 23308.75, changeAbs: -279.21, changePct: -1.18, marketStatus: 'CLOSE', asOf: '2026-12-14T22:15:59.000Z' },
+        { id: 'kospi', label: '코스피', market: 'KR', value: 5003.96, changeAbs: -127.28, changePct: -2.48, marketStatus: 'OPEN', asOf: '2026-12-15T01:12:46.000Z' },
+        { id: 'kosdaq', label: '코스닥', market: 'KR', value: 727.95, changeAbs: -6.22, changePct: -0.85, marketStatus: 'OPEN', asOf: '2026-12-15T01:12:46.000Z' }
       ],
       fx: {
-        id: 'usdkrw', label: '원/달러', value: 1318.85,
-        prevClose: 1322.7, prevCloseLabel: '12/4 주간종가',
-        asOf: '2026-12-06T09:02:00+09:00', source: 'exchangerate-api.com', cadence: '일 1회 갱신'
+        id: 'usdkrw', label: '원/달러', value: 1329.2,
+        prevClose: 1325.5, prevCloseLabel: '전일', asOfDate: '2026-12-15', changePct: 0.28,
+        source: '네이버 금융 매매기준율', cadence: '매일 갱신'
       },
       crypto: [
-        { id: 'btc', label: '비트코인', symbol: 'BTC', pair: 'BTCUSDT', valueUsdt: 44048.59, changePct: -2.31, highUsdt: 45427.81, lowUsdt: 40832.87, asOf: '2026-12-06T14:28:00+09:00', source: '바이낸스 USDT' },
-        { id: 'eth', label: '이더리움', symbol: 'ETH', pair: 'ETHUSDT', valueUsdt: 1390.22, changePct: -1.66, highUsdt: 1424.1, lowUsdt: 1243.2, asOf: '2026-12-06T14:28:00+09:00', source: '바이낸스 USDT' }
+        { id: 'btc', label: '비트코인', symbol: 'BTC', pair: 'BTCUSDT', valueUsdt: 45603.6, changePct: -4.02, highUsdt: 47893.75, lowUsdt: 45055.0, asOf: '2026-12-15T01:12:49.004000Z', source: '바이낸스 USDT' },
+        { id: 'eth', label: '이더리움', symbol: 'ETH', pair: 'ETHUSDT', valueUsdt: 1389.78, changePct: -5.44, highUsdt: 1490.31, lowUsdt: 1366.64, asOf: '2026-12-15T01:12:49.014000Z', source: '바이낸스 USDT' }
       ],
       news: [
-        { id: 'n1', tag: '증시', title: "'검은 금요일' 코스피 5.01% 급락…7거래일 만에 하락", summary: '5,241.55 마감, 코스닥도 5.92% 내린 711.39. 오픈AI 성장 우려 보도에 오후 급반전, 양 시장 매도 사이드카 발동.', source: '연합뉴스', time: '12/4 16:25', url: 'https://www.yna.co.kr/view/AKR20261204135100008' },
-        { id: 'n2', tag: '증시', title: '뉴욕증시 AI주 급락…나스닥 2.37%↓, 다우 50,760.79', summary: '엔비디아 분기보고서 지연 가능성에 7.81% 급락. S&P 500 1.47% 내린 7,297.07로 주간 상승분 반납.', source: '뉴스1', time: '12/5 07:01', url: 'https://www.news1.kr/world/usa-canada/6377017' },
-        { id: 'n3', tag: '가상자산', title: '비트코인 4만달러선까지 급락…한 달 만에 반토막', summary: '양자컴퓨터·AI로 암호체계가 무력화할 것이라는 공포에 투자심리 위축. 코인베이스 기준 24시간 14.7% 하락.', source: '연합뉴스', time: '12/6 01:34', url: 'https://www.yna.co.kr/view/AKR20261206002000091' },
-        { id: 'n4', tag: '경제', title: '한은 4.1% vs 노무라 2.9%…엇갈리는 내년 한국 경제 전망', summary: '한은은 반도체 호황을 반영해 4.1%로 상향, 노무라·바클리는 각각 2.9%·3.4% 유지. 기준금리 전망도 3.25~3.75%로 갈려.', source: '연합뉴스', time: '12/6 06:11', url: 'https://www.yna.co.kr/view/AKR20261205040600002' },
-        { id: 'n5', tag: '테크', title: '테슬라 FSD, 프랑스 찬성으로 EU 승인 초읽기…국내 도입은 안갯속', summary: '15일 EU 회원국 표결을 앞두고 프랑스가 찬성으로 선회. 국내 등록 테슬라 77%인 중국산 모델3·Y는 여전히 쓸 수 없어.', source: '브릿지경제', time: '12/6 09:52', url: 'https://www.viva100.com/article/20261206500208' },
-        { id: 'n6', tag: '사회', title: '주말 전국 폭우·강풍 피해 속출…최대 103.5㎜', summary: '강풍에 간판·지붕 낙하, 항공편 결항·지연 잇따라. 오후부터 다시 바람이 강해질 전망.', source: '연합뉴스', time: '12/6 10:30', url: 'https://www.yna.co.kr/view/AKR20261206012900053' }
+        { id: 'n1', tag: '증시', title: "[특징주] '모두의AI' 공개 앞두고 참여사 주가 혼조…AI에이전트주는 급등", summary: "15일 전국민 무료 인공지능(AI) 서비스인 '모두의 AI'(모두아이) 개시를 앞두고 참여사들의 주가가 장 초...", source: '연합뉴스', time: '12/15 09:38', url: 'https://www.yna.co.kr/view/AKR20261215049300008' },
+        { id: 'n2', tag: '증시', title: "코스피, 장초반 1%대 하락 5,100선 하회…코스닥 보합(종합)", summary: "코스피가 15일 장 초반 1% 넘게 하락해 5,100선을 하향 이탈했다.", source: '연합뉴스', time: '12/15 09:31', url: 'https://www.yna.co.kr/view/AKR20261215038851008' },
+        { id: 'n3', tag: '가상자산', title: "고팍스, 입출금 재개 위해 가상자산 지갑 교체 작업 착수", summary: "가상자산 거래소 고팍스가 가상자산 입출금 서비스를 재개하기 위해 지갑 교체 작업에 착수한다고 14일 밝혔다.", source: '연합뉴스', time: '12/14 21:43', url: 'https://www.yna.co.kr/view/AKR20261214175300002' },
+        { id: 'n4', tag: '경제', title: "세인트루이스 연은 총재 \"내년 봄까지 금리 추가 인상\"", summary: "미국 세인트루이스 연방준비은행의 알베르토 무살렘 총재가 물가를 연방준비제도(Fed·연준) 목표치인 2%로 되돌...", source: '연합뉴스', time: '12/15 09:35', url: 'https://www.yna.co.kr/view/AKR20261215049000009' },
+        { id: 'n5', tag: '테크', title: "AI 불안감 엄습한 올해의 단어…에이전시·휴먼·슬로파간다", summary: "미국의 유명 사전 출판사 메리엄-웹스터는 인공지능(AI)에 맞서는 인간의 주체성 또는 행위 주체성을 뜻하는 '...", source: '연합뉴스', time: '12/15 10:07', url: 'https://www.yna.co.kr/view/AKR20261215056900009' },
+        { id: 'n6', tag: '사회', title: "메가박스, 고양스타필드에 신규 특별관 '컴포트 120' 개관", summary: "메가박스가 고양스타필드 지점에 신규 특별관 '컴포트 120'을 16일 개관한다.", source: '연합뉴스', time: '12/15 10:09', url: 'https://www.yna.co.kr/view/AKR20261215062200005' }
       ]
     },
     ais: [
@@ -1550,6 +1550,10 @@
       if (location.hash !== want) {
         try { history.replaceState(null, '', want); } catch (e) { location.hash = tab; }
       }
+    }
+    /* 증시·뉴스 탭을 열 때 값이 1분 넘게 지난 상태면 그 자리에서 다시 읽습니다. */
+    if (tab === 'market' && state.data && state.data.market && Date.now() - (LIVE.marketTried || 0) > 60000) {
+      refreshLive(true, true);
     }
   }
 
@@ -2407,7 +2411,7 @@
     renderTodos();
     initMemo();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
-    refreshLive(false);
+    refreshLive(false, true);
     refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
     setInterval(function () {
       if (!document.hidden) { refreshLive(true); updateWaterDue(); }
@@ -3057,12 +3061,22 @@
 
   /* ---------- market & news ---------- */
 
+  /* 페이지를 열거나 새로고침할 때마다 다시 읽는 값들.
+     지수·환율·뉴스는 브라우저에서 외부 사이트를 직접 부르면 CORS에 막히므로
+     Cloudflare Pages Functions(/api/market·/api/news)가 서버에서 읽어 JSON으로 돌려줍니다. */
+  const MARKET_TTL = 4 * 60 * 1000;   /* 지수·환율은 4분에 한 번만 다시 읽습니다 */
+  const NEWS_TTL = 5 * 60 * 1000;     /* 뉴스는 5분에 한 번 */
+
   const LIVE = {
     /* Binance's public market-data host (data-api.binance.vision) answers 200 with
        Access-Control-Allow-Origin: * from a browser, unlike api.binance.com (451 here). */
     cryptoUrl: 'https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent('["BTCUSDT","ETHUSDT"]'),
     fxUrl: 'https://open.er-api.com/v6/latest/USD',
-    cryptoOk: false, fxOk: false, cryptoAt: null, fxAt: null, triedAt: null, pending: false
+    marketUrl: '/api/market',
+    newsUrl: '/api/news',
+    cryptoOk: false, fxOk: false, marketOk: false, newsOk: false,
+    cryptoAt: null, fxAt: null, marketAt: null, newsAt: null, triedAt: null,
+    marketTried: 0, newsTried: 0, pending: false
   };
 
   function fmtManwon(krw) {
@@ -3095,16 +3109,36 @@
   }
 
   function kstStamp(dateInput) {
+    return zoneStamp(dateInput, 'Asia/Seoul');
+  }
+
+  /* 그 거래소가 있는 지역 시각으로 "12/14 16:53" */
+  function zoneStamp(dateInput, timeZone) {
     const d = new Date(dateInput);
     if (isNaN(d.getTime())) return '';
     try {
       const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric',
+        timeZone: timeZone || 'Asia/Seoul', month: 'numeric', day: 'numeric',
         hour: '2-digit', minute: '2-digit', hour12: false
       }).formatToParts(d);
       const get = function (t) { const p = parts.find(function (x) { return x.type === t; }); return p ? p.value : ''; };
       return get('month').replace(/^0/, '') + '/' + get('day').replace(/^0/, '') + ' ' + get('hour') + ':' + get('minute');
     } catch (e) { return ''; }
+  }
+
+  /* "2026-12-15" → "12/15" */
+  function dateLabel(value) {
+    const m = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+    if (!m) return '';
+    return Number(m[2]) + '/' + Number(m[3]);
+  }
+
+  /* 환율 기준 시각: 날짜만 오면 "12/15 기준", 시각까지 오면 "12/15 10:12 기준" */
+  function fxWhen(fx) {
+    if (!fx) return '';
+    if (fx.asOfDate) return dateLabel(fx.asOfDate) + ' 기준';
+    if (fx.asOf) return kstStamp(fx.asOf) + ' 기준';
+    return '';
   }
 
   function kstClock(dateInput) {
@@ -3124,14 +3158,19 @@
 
     const tiles = [];
     for (const idx of (m.indexes || [])) {
+      const live = LIVE.marketOk && hasNum(idx.value);
+      const open = live && idx.marketStatus === 'OPEN';
+      const srcBits = [(idx.market === 'US' ? '미국' : '한국') + ' 거래소'];
+      if (live && idx.asOf) srcBits.push((idx.market === 'US' ? zoneStamp(idx.asOf, 'America/New_York') + '(현지)' : zoneStamp(idx.asOf)) + (open ? ' 장중' : ' 마감'));
+      else if (m.snapshotLabel) srcBits.push(m.snapshotLabel.replace('종가', '마감'));
       tiles.push(el('div', { class: 'mk' },
         el('div', { class: 'mk-top' },
           el('span', { class: 'mk-k' }, idx.label),
-          el('span', { class: 'mk-tag snap' }, '종가')
+          el('span', { class: 'mk-tag ' + (open ? 'live' : 'snap') }, open ? 'LIVE' : '종가')
         ),
         el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
         el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
-        el('div', { class: 'mk-src' }, [(idx.market === 'US' ? '미국' : '한국') + ' 거래소', m.snapshotLabel ? m.snapshotLabel.replace('종가', '마감') : ''].filter(Boolean).join(' · '))
+        el('div', { class: 'mk-src' }, srcBits.filter(Boolean).join(' · '))
       ));
     }
 
@@ -3143,8 +3182,10 @@
           el('span', { class: 'mk-tag ' + (live ? 'live' : 'snap') }, live ? 'LIVE' : (m.fx.cadence || '기준'))
         ),
         el('div', { class: 'mk-v' }, fmtNum(m.fx.value, 2), el('small', null, '원')),
-        el('div', { class: 'mk-d' }, (m.fx.prevCloseLabel || '직전') + ' ' + fmtNum(m.fx.prevClose, 2)),
-        el('div', { class: 'mk-src' }, [m.fx.source, m.fx.asOf ? kstStamp(m.fx.asOf) + ' 기준' : '', m.fx.cadence].filter(Boolean).join(' · '))
+        el('div', { class: 'mk-d', 'data-dir': hasNum(m.fx.changePct) ? dirOf(m.fx.changePct) : 'flat' },
+          (m.fx.prevCloseLabel || '직전') + ' ' + fmtNum(m.fx.prevClose, 2)
+            + (hasNum(m.fx.changePct) ? ' · ' + chgText(m.fx.changePct) : '')),
+        el('div', { class: 'mk-src' }, [m.fx.source, fxWhen(m.fx), m.fx.cadence].filter(Boolean).join(' · '))
       ));
     }
 
@@ -3166,15 +3207,18 @@
     marketGridEl.replaceChildren.apply(marketGridEl, tiles);
 
     marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
+      LIVE.marketOk
+        ? el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE · 네이버 금융')
+        : el('span', { class: 'pill-snap' }, (m.snapshotLabel || '종가') + ' 기준'),
       LIVE.cryptoOk
         ? el('span', { class: 'pill-live' }, el('span', { class: 'pulse-dot', 'aria-hidden': 'true' }), 'LIVE · Binance USDT')
-        : el('span', { class: 'pill-snap' }, '가상자산 기준값'),
-      el('span', { class: 'pill-snap' }, (m.snapshotLabel || '종가') + ' 기준')
+        : el('span', { class: 'pill-snap' }, '가상자산 기준값')
     ].filter(Boolean));
 
     marketSubEl.textContent = '증시 지수 · 환율 · 가상자산(USDT)' + (LIVE.triedAt
-      ? ' · ' + (LIVE.cryptoOk ? '비트코인·이더리움 실시간' : '가상자산 기준값')
+      ? ' · ' + (LIVE.marketOk ? '지수 실시간' : '지수 기준값')
         + ' · ' + (LIVE.fxOk ? '환율 실시간' : '환율 기준값')
+        + ' · ' + (LIVE.cryptoOk ? '비트코인·이더리움 실시간' : '가상자산 기준값')
         + ' · 마지막 확인 ' + kstClock(LIVE.triedAt)
       : ' · 실시간 확인 중');
     marketNoteEl.textContent = m.note || '';
@@ -3186,11 +3230,12 @@
     if (!list.length) { document.getElementById('news').hidden = true; return; }
     document.getElementById('news').hidden = false;
     newsListEl.replaceChildren.apply(newsListEl, list.map(function (n) {
+      const when = n.time || (n.publishedAt ? kstStamp(n.publishedAt) : '');
       return el('li', { class: 'news-item' },
         el('div', { class: 'news-meta' },
           el('span', { class: 'news-tag' }, n.tag || '뉴스'),
           el('span', null, n.source || ''),
-          n.time ? el('span', null, '· ' + n.time) : null
+          when ? el('span', null, '· ' + when) : null
         ),
         el('p', { class: 'news-title' },
           el('a', { href: n.url, target: '_blank', rel: 'noopener noreferrer' }, n.title)
@@ -3199,14 +3244,85 @@
       );
     }));
     newsSubEl.textContent = '짧게 정리한 ' + list.length + '건 · 원문 링크';
-    newsStampEl.textContent = m.snapshotLabel ? '지수·뉴스 ' + m.snapshotLabel : '기준 시점 표시';
+    newsStampEl.textContent = (LIVE.newsOk && LIVE.newsAt)
+      ? '뉴스 ' + kstStamp(LIVE.newsAt) + ' 갱신'
+      : (m.snapshotLabel ? '지수·뉴스 ' + m.snapshotLabel : '기준 시점 표시');
   }
 
-  async function refreshLive(silent) {
+  /* 서버(/api/market)가 네이버 금융에서 읽어 온 지수·환율을 화면 값에 반영 */
+  function applyMarketApi(json) {
+    const m = state.data.market;
+    if (!m) return false;
+    let changed = false;
+
+    if (Array.isArray(json.indexes) && json.indexes.length) {
+      const rows = (m.indexes || []).slice();
+      for (const idx of json.indexes) {
+        if (!hasNum(idx.value)) continue;
+        const next = {
+          id: idx.id,
+          label: idx.label || idx.id,
+          market: idx.market || 'US',
+          value: Number(idx.value),
+          changeAbs: hasNum(idx.changeAbs) ? Number(idx.changeAbs) : null,
+          changePct: hasNum(idx.changePct) ? Number(idx.changePct) : null,
+          marketStatus: idx.marketStatus || null,
+          asOf: idx.tradedAt || null
+        };
+        const row = rows.find(function (x) { return x.id === idx.id; });
+        if (row) Object.assign(row, next);
+        else rows.push(next);
+        changed = true;
+      }
+      m.indexes = rows;
+    }
+
+    const fx = json.fx;
+    if (fx && hasNum(fx.value)) {
+      if (!m.fx) m.fx = { id: 'usdkrw', label: '원/달러' };
+      m.fx.value = Number(fx.value);
+      if (hasNum(fx.prevClose)) {
+        m.fx.prevClose = Number(fx.prevClose);
+        m.fx.prevCloseLabel = '전일';
+      }
+      if (hasNum(fx.changePct)) m.fx.changePct = Number(fx.changePct);
+      m.fx.asOfDate = fx.asOf || m.fx.asOfDate || null;
+      m.fx.source = fx.source || '네이버 금융';
+      m.fx.cadence = '매일 갱신';
+      LIVE.fxOk = true;
+      LIVE.fxAt = new Date();
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  /* 지수·환율은 /api/market, 뉴스는 /api/news, BTC·ETH는 바이낸스에서 읽습니다.
+     force=true는 페이지를 열거나 새로고침한 순간, false는 화면이 열려 있는 동안의
+     주기 점검입니다(지수 4분·뉴스 5분에 한 번만 실제로 다시 읽음). */
+  async function refreshLive(silent, force) {
     if (LIVE.pending) return;
     LIVE.pending = true;
     const m = state.data.market;
     let changed = false;
+    const now = Date.now();
+
+    if (m && (force || !LIVE.marketOk || now - LIVE.marketTried > MARKET_TTL)) {
+      LIVE.marketTried = now;
+      try {
+        const res = await fetch(LIVE.marketUrl + '?ts=' + now, { cache: 'no-store' });
+        const json = res.ok ? await res.json() : null;
+        if (json && json.ok) {
+          if (applyMarketApi(json)) {
+            LIVE.marketOk = true;
+            LIVE.marketAt = json.updatedAt ? new Date(json.updatedAt) : new Date();
+            changed = true;
+          }
+        } else {
+          LIVE.marketOk = false;
+        }
+      } catch (e) { LIVE.marketOk = false; }
+    }
 
     if (m && m.crypto) {
       try {
@@ -3233,7 +3349,8 @@
       } catch (e) { LIVE.cryptoOk = false; }
     }
 
-    if (m && m.fx) {
+    /* 서버 환율(/api/market)을 못 받았을 때만 exchangerate-api로 한 번 더 시도 */
+    if (m && m.fx && !LIVE.fxOk) {
       try {
         const res = await fetch(LIVE.fxUrl, { cache: 'no-store' });
         if (res.ok) {
@@ -3241,7 +3358,11 @@
           const krw = json && json.rates && Number(json.rates.KRW);
           if (krw && isFinite(krw)) {
             m.fx.value = Math.round(krw * 100) / 100;
+            m.fx.prevCloseLabel = m.fx.prevCloseLabel || '직전';
+            delete m.fx.asOfDate;
             if (json.time_last_update_unix) m.fx.asOf = new Date(Number(json.time_last_update_unix) * 1000).toISOString();
+            m.fx.source = 'exchangerate-api.com';
+            m.fx.cadence = '일 1회 갱신';
             changed = true;
           }
           LIVE.fxOk = true;
@@ -3250,9 +3371,36 @@
       } catch (e) { LIVE.fxOk = false; }
     }
 
+    /* 뉴스: 서버(/api/news)가 연합뉴스 RSS에서 새로 읽어 온 목록으로 통째로 바꿉니다. */
+    if (m && (force || !LIVE.newsOk || now - LIVE.newsTried > NEWS_TTL)) {
+      LIVE.newsTried = now;
+      try {
+        const res = await fetch(LIVE.newsUrl + '?ts=' + now, { cache: 'no-store' });
+        const json = res.ok ? await res.json() : null;
+        if (json && json.ok && Array.isArray(json.items) && json.items.length) {
+          m.news = json.items.map(function (n, i) {
+            return {
+              id: n.id || 'n' + (i + 1),
+              tag: n.tag || '뉴스',
+              title: n.title || '',
+              summary: n.summary || '',
+              source: n.source || '연합뉴스',
+              publishedAt: n.publishedAt || null,
+              url: n.url || ''
+            };
+          }).filter(function (n) { return n.title && n.url; });
+          LIVE.newsOk = m.news.length > 0;
+          LIVE.newsAt = json.updatedAt ? new Date(json.updatedAt) : new Date();
+          changed = true;
+        } else {
+          LIVE.newsOk = false;
+        }
+      } catch (e) { LIVE.newsOk = false; }
+    }
+
     LIVE.triedAt = new Date();
     LIVE.pending = false;
-    if (changed || !silent) renderMarket();
+    if (changed || !silent) { renderMarket(); renderNews(); }
   }
 
   /* ---------- plants ---------- */
