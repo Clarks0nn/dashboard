@@ -1432,17 +1432,19 @@
     camping: {
       name: '캠핑장 예약내역',
       place: '평택',
-      checkedAt: '2026-12-06T06:05:00+09:00',
-      weatherCheckedAt: '2026-12-06T14:30:00+09:00',
-      weatherNote: '예약일 날씨는 Apple Weather 10일 예보 범위에 들어오면 자동으로 표시됩니다.',
+      checkedAt: '2026-12-16T12:32:00+09:00',
+      weatherCheckedAt: '2026-12-16T12:32:00+09:00',
+      weatherNote: '예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.',
       source: '야놀자 예약내역',
-      summary: '확정 2건 · 3박',
+      summary: '확정 4건 · 7박',
       reservations: [
-        { id: 'r-1218', startDate: '2026-12-18', endDate: '2026-12-20', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/13 00:00 · ~12/14 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-09', availableFromLabel: '12/9', days: [] } },
-        { id: 'r-1226', startDate: '2026-12-26', endDate: '2026-12-27', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21 00:00', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
+        { id: 'r-1218', startDate: '2026-12-18', endDate: '2026-12-20', dateLabel: '12/18(금)', endLabel: '12/20(일)', nights: 2, site: 'H-129', zone: 'H구역', size: '9m×6m', parking: '주차 파쇄석', freeCancel: '무료취소 기한 경과 (취소수수료 20% ~12/18 00:00 / 10% ~12/17 00:00)', bookingNo: '2611180608300010 · 2611151136300076', weather: { status: 'ready', note: '12/18(금)~20(일) 예보 반영 · 일요일 눈 77%, 최저 -5~-2°C', availableFrom: '2026-12-09', availableFromLabel: '12/9', days: [ { date: '2026-12-18', weekday: '금', icon: '☁️', condition: '흐림', low: -2, high: 6, precipitationChance: 6, windMs: 5.7 }, { date: '2026-12-19', weekday: '토', icon: '☁️', condition: '흐림', low: -5, high: 2, precipitationChance: 2, windMs: 3.4 }, { date: '2026-12-20', weekday: '일', icon: '🌨️', condition: '눈', low: -3, high: 3, precipitationChance: 77, windMs: 3.1 } ] } },
+        { id: 'r-1226', startDate: '2026-12-26', endDate: '2026-12-27', dateLabel: '12/26(토)', endLabel: '12/27(일)', nights: 1, site: 'G-124', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~12/21(월) 00:00', bookingNo: '2611201401300076', weather: { status: 'ready', note: '12/26(토)~27(일) 예보 반영 · 일요일 눈 8%, 최저 -13~-8°C', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [ { date: '2026-12-26', weekday: '토', icon: '🌤️', condition: '구름 조금', low: -8, high: -2, precipitationChance: 4, windMs: 5.9 }, { date: '2026-12-27', weekday: '일', icon: '🌨️', condition: '눈', low: -13, high: -6, precipitationChance: 8, windMs: 7.4 } ] } },
+        { id: 'r-0108', startDate: '2027-01-08', endDate: '2027-01-10', dateLabel: '1/8(금)', endLabel: '1/10(일)', nights: 2, site: 'G-115', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~1/3(일) 00:00', bookingNo: '2612160757300022', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-25', availableFromLabel: '12/25', days: [] } },
+        { id: 'r-0129', startDate: '2027-01-29', endDate: '2027-01-31', dateLabel: '1/29(금)', endLabel: '1/31(일)', nights: 2, site: 'G-115', zone: 'G구역', size: '9m×8m', parking: '주차 파쇄석', freeCancel: '무료취소 ~1/24(일) 00:00', bookingNo: '2612160806300008', weather: { status: 'pending', note: '예보 대기', availableFrom: '2027-01-15', availableFromLabel: '1/15', days: [] } }
       ],
       watching: [
-        { id: 'w-1225', startDate: '2026-12-25', endDate: '2026-12-26', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '13:35 기준 전석 마감', weather: { status: 'pending', note: '예보 대기', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [] } }
+        { id: 'w-1225', startDate: '2026-12-25', endDate: '2026-12-26', dateLabel: '12/25(금)', endLabel: '12/26(토)', nights: 1, site: 'G-124', note: '연박용', cadence: '30분 주기 자동 감시', status: '12:05 기준 전석 마감', weather: { status: 'ready', note: '12/25(금)~26(토) 예보 반영 · 금요일 이슬비 20%, 최저 -8~-6°C', availableFrom: '2026-12-16', availableFromLabel: '12/16', days: [ { date: '2026-12-25', weekday: '금', icon: '🌦️', condition: '이슬비', low: -6, high: 7, precipitationChance: 20, windMs: 8.9 }, { date: '2026-12-26', weekday: '토', icon: '🌤️', condition: '구름 조금', low: -8, high: -2, precipitationChance: 4, windMs: 5.9 } ] } }
       ],
       closed: { start: '2026-12-07', end: '2026-12-11', label: '개선공사' },
       notice: '12/7(월) ~ 12/11(금) 캠핑장·주차장 개선공사로 휴장'
@@ -1481,7 +1483,7 @@
         id: 'pickle', name: 'Pickle', nameKo: '피클', alias: '조조', role: '일상 비서',
         accent: '#8b7bff', status: '가동 중',
         tasks: [
-          { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 13:35 기준 전석 마감 · 취소표 시 전화 알림' },
+          { id: 'pickle-t1', title: '진위천캠핑장 12/25~26 G-124 빈자리 감시', status: '진행 중', detail: '30분 주기 자동 점검 · 12:05 기준 전석 마감 · 취소표 시 전화 알림' },
           { id: 'pickle-t2', title: '매일 아침 06:32 일일 브리핑', status: '진행 중', detail: '미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약' },
           { id: 'pickle-t3', title: 'GitHub AI 대시보드', status: '진행 중', detail: 'Clarks0nn/dashboard 관리 · 현황·시장/뉴스·날씨·캠핑·식물 통합' },
           { id: 'pickle-t4', title: '식물 14종 관리표 미니앱', status: '완료', detail: '대표사진·특징·관리법 정리 및 합식 반영' }
@@ -2087,7 +2089,7 @@
        못하거나 요청이 실패하면 data.json에 적힌 값(평택 세교동)을 그대로 둡니다.
      - 캠핑 예약일 날씨: 현재 위치와 상관없이 진위천유원지 캠핑장 고정 좌표로
        16일 예보를 읽어 예약·감시 기간에 들어오는 날짜만 채우고, 범위 밖이면
-       기존 "12/16부터 10일 예보 확인 가능" 안내를 유지합니다. */
+       기존 "12/25부터 16일 예보 확인 가능" 안내를 유지합니다. */
 
   const WX = {
     forecastUrl: 'https://api.open-meteo.com/v1/forecast',
@@ -2762,7 +2764,7 @@
 
   /* Reservation-day weather slot: renders the day chips as soon as
      camping.reservations[].weather.days is filled; until the date is inside the
-     10-day forecast window it says when the forecast becomes available. */
+     16-day forecast window it says when the forecast becomes available. */
   function campWeatherSlot(wx) {
     if (!wx) return null;
     if (wx.days && wx.days.length) {
@@ -2784,7 +2786,7 @@
       );
     }
     const note = wx.note || '예보 대기';
-    const from = wx.availableFromLabel ? wx.availableFromLabel + '부터 10일 예보 확인 가능' : '';
+    const from = wx.availableFromLabel ? wx.availableFromLabel + '부터 16일 예보 확인 가능' : '';
     return el('div', { class: 'res-wx' },
       el('span', { class: 'res-wx-k' }, '날씨'),
       el('span', { class: 'res-wx-note' }, icon('wx-suncloud', 11), el('b', null, note), from ? ' · ' + from : '')

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-15T01:12:49.498915Z",
+  "updatedAt": "2026-12-16T03:35:53Z",
   "weather": {
     "place": "경기도 평택시",
     "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
@@ -114,11 +114,11 @@
   "camping": {
     "name": "캠핑장 예약내역",
     "place": "평택",
-    "checkedAt": "2026-12-14T06:05:00+09:00",
-    "weatherCheckedAt": "2026-12-14T06:10:00+09:00",
-    "weatherNote": "예약일 날씨는 Apple Weather 10일 예보 범위에 들어오면 자동으로 표시됩니다.",
+    "checkedAt": "2026-12-16T12:32:00+09:00",
+    "weatherCheckedAt": "2026-12-16T12:32:00+09:00",
+    "weatherNote": "예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.",
     "source": "야놀자 예약내역",
-    "summary": "확정 2건 · 3박",
+    "summary": "확정 4건 · 7박",
     "reservations": [
       {
         "id": "r-1218",
@@ -129,42 +129,43 @@
         "zone": "H구역",
         "size": "9m×6m",
         "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 기한 경과 (12/13 00:00 · 12/14 00:00)",
+        "freeCancel": "무료취소 기한 경과 (취소수수료 20% ~12/18 00:00 / 10% ~12/17 00:00)",
+        "bookingNo": "2611180608300010 · 2611151136300076",
         "weather": {
           "status": "ready",
-          "note": "12/18(금)~20(일) 예보 반영 · 일요일 이슬비 68%, 최저 -4~-2°C",
+          "note": "12/18(금)~20(일) 예보 반영 · 일요일 눈 77%, 최저 -5~-2°C",
           "availableFrom": "2026-12-09",
           "availableFromLabel": "12/9",
           "days": [
             {
               "date": "2026-12-18",
               "weekday": "금",
-              "icon": "⛅",
-              "condition": "구름 조금",
+              "icon": "☁️",
+              "condition": "흐림",
               "low": -2,
-              "high": 3,
-              "precipitationChance": 0,
-              "windMs": 3.1
+              "high": 6,
+              "precipitationChance": 6,
+              "windMs": 5.7
             },
             {
               "date": "2026-12-19",
               "weekday": "토",
               "icon": "☁️",
               "condition": "흐림",
-              "low": -4,
-              "high": 3,
-              "precipitationChance": 0,
-              "windMs": 2.5
+              "low": -5,
+              "high": 2,
+              "precipitationChance": 2,
+              "windMs": 3.4
             },
             {
               "date": "2026-12-20",
               "weekday": "일",
-              "icon": "🌦️",
-              "condition": "이슬비",
+              "icon": "🌨️",
+              "condition": "눈",
               "low": -3,
-              "high": 5,
-              "precipitationChance": 68,
-              "windMs": 2.2
+              "high": 3,
+              "precipitationChance": 77,
+              "windMs": 3.1
             }
           ]
         },
@@ -180,16 +181,80 @@
         "zone": "G구역",
         "size": "9m×8m",
         "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~12/21 00:00",
+        "freeCancel": "무료취소 ~12/21(월) 00:00",
+        "bookingNo": "2611201401300076",
         "weather": {
-          "status": "pending",
-          "note": "예보 대기",
+          "status": "ready",
+          "note": "12/26(토)~27(일) 예보 반영 · 일요일 눈 8%, 최저 -13~-8°C",
           "availableFrom": "2026-12-16",
           "availableFromLabel": "12/16",
-          "days": []
+          "days": [
+            {
+              "date": "2026-12-26",
+              "weekday": "토",
+              "icon": "🌤️",
+              "condition": "구름 조금",
+              "low": -8,
+              "high": -2,
+              "precipitationChance": 4,
+              "windMs": 5.9
+            },
+            {
+              "date": "2026-12-27",
+              "weekday": "일",
+              "icon": "🌨️",
+              "condition": "눈",
+              "low": -13,
+              "high": -6,
+              "precipitationChance": 8,
+              "windMs": 7.4
+            }
+          ]
         },
         "startDate": "2026-12-26",
         "endDate": "2026-12-27"
+      },
+      {
+        "id": "r-0108",
+        "dateLabel": "1/8(금)",
+        "endLabel": "1/10(일)",
+        "nights": 2,
+        "site": "G-115",
+        "zone": "G구역",
+        "size": "9m×8m",
+        "parking": "주차 파쇄석",
+        "freeCancel": "무료취소 ~1/3(일) 00:00",
+        "bookingNo": "2612160757300022",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2026-12-25",
+          "availableFromLabel": "12/25",
+          "days": []
+        },
+        "startDate": "2027-01-08",
+        "endDate": "2027-01-10"
+      },
+      {
+        "id": "r-0129",
+        "dateLabel": "1/29(금)",
+        "endLabel": "1/31(일)",
+        "nights": 2,
+        "site": "G-115",
+        "zone": "G구역",
+        "size": "9m×8m",
+        "parking": "주차 파쇄석",
+        "freeCancel": "무료취소 ~1/24(일) 00:00",
+        "bookingNo": "2612160806300008",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2027-01-15",
+          "availableFromLabel": "1/15",
+          "days": []
+        },
+        "startDate": "2027-01-29",
+        "endDate": "2027-01-31"
       }
     ],
     "watching": [
@@ -201,13 +266,34 @@
         "site": "G-124",
         "note": "연박용",
         "cadence": "30분 주기 자동 감시",
-        "status": "06:05 기준 전석 마감",
+        "status": "12:05 기준 전석 마감",
         "weather": {
-          "status": "pending",
-          "note": "예보 대기",
+          "status": "ready",
+          "note": "12/25(금)~26(토) 예보 반영 · 금요일 이슬비 20%, 최저 -8~-6°C",
           "availableFrom": "2026-12-16",
           "availableFromLabel": "12/16",
-          "days": []
+          "days": [
+            {
+              "date": "2026-12-25",
+              "weekday": "금",
+              "icon": "🌦️",
+              "condition": "이슬비",
+              "low": -6,
+              "high": 7,
+              "precipitationChance": 20,
+              "windMs": 8.9
+            },
+            {
+              "date": "2026-12-26",
+              "weekday": "토",
+              "icon": "🌤️",
+              "condition": "구름 조금",
+              "low": -8,
+              "high": -2,
+              "precipitationChance": 4,
+              "windMs": 5.9
+            }
+          ]
         },
         "startDate": "2026-12-25",
         "endDate": "2026-12-26"
