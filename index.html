@@ -628,6 +628,10 @@
   .sh-sw .st{font-size:10.5px;font-weight:800;color:var(--dim)}
   .sh-sw.on .st{color:#ffc862}
   .sh-sw.offline{opacity:.55}
+  .sh-purifiers{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .sh-pur{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:10px 14px}
+  .sh-pur-info{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sh-pur-info b{color:#eef1f8;font-weight:800}
   .sh-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
   .sh-refresh{
     appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
@@ -1325,6 +1329,7 @@
       </div>
       <div class="sh-grid" id="shSensors"></div>
       <div class="sh-switches" id="shSwitches"></div>
+      <div class="sh-purifiers" id="shPurifiers"></div>
       <p class="sh-note" id="shNote"></p>
     </section>
 
@@ -3437,6 +3442,32 @@
     });
   }
 
+  const SH_AIR_KO = { good: '좋음', mild: '양호', medium: '보통', severe: '나쁨' };
+  const SH_FAN_KO = { low: '약', mid: '중', high: '강', auto: '자동' };
+
+  function shPurifierRow(p) {
+    const chip = el('button', {
+      type: 'button',
+      class: 'sh-sw' + (p.on ? ' on' : '') + (p.online ? '' : ' offline'),
+      disabled: p.online ? null : true,
+      'aria-pressed': p.on ? 'true' : 'false',
+      title: p.online ? p.name + (p.on ? ' 끄기' : ' 켜기') : null,
+      onclick: function () { toggleSwitch(p.name, { code: p.code || 'switch', on: p.on }, chip); }
+    },
+      el('span', { class: 'dot', 'aria-hidden': 'true' }),
+      p.name,
+      el('span', { class: 'st' }, p.online ? (p.on ? '켜짐' : '꺼짐') : '오프라인')
+    );
+    const info = [];
+    if (typeof p.pm25 === 'number') info.push(el('span', null, 'PM2.5 ', el('b', null, String(Math.round(p.pm25)))));
+    if (p.airQuality) info.push(el('span', null, '공기질 ', el('b', null, SH_AIR_KO[p.airQuality] || p.airQuality)));
+    if (typeof p.humidity === 'number') info.push(el('span', null, '습도 ', el('b', null, Math.round(p.humidity) + '%')));
+    if (typeof p.temp === 'number') info.push(el('span', null, '온도 ', el('b', null, (Math.round(p.temp * 10) / 10).toFixed(1) + '℃')));
+    if (p.fanSpeed) info.push(el('span', null, '팬 ', el('b', null, SH_FAN_KO[p.fanSpeed] || p.fanSpeed)));
+    return el('div', { class: 'sh-pur' }, chip,
+      info.length ? el('div', { class: 'sh-pur-info' }, info) : null);
+  }
+
   async function toggleSwitch(device, ch, chip) {
     if (!ch.code || chip.classList.contains('busy')) return;
     chip.classList.add('busy');
@@ -3486,6 +3517,8 @@
       loadSmartHomeHistory();
       document.getElementById('shSwitches').replaceChildren(
         ...(json.switches || []).flatMap(shSwitchChips));
+      document.getElementById('shPurifiers').replaceChildren(
+        ...(json.purifiers || []).map(shPurifierRow));
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
       noteEl.textContent = '온습도는 센서가 마지막으로 보고한 값이라 실제와 조금 차이 날 수 있어요. 스위치는 눌러서 켜고 끌 수 있어요.';
     } catch (e) {

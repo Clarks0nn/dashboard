@@ -221,6 +221,26 @@ function bucketAverage(points, start, end) {
     .sort(function (a, b) { return a[0] - b[0]; });
 }
 
+function parsePurifier(name, device) {
+  const dp = statusMap(device.status);
+  const scaled = function (v) {
+    return typeof v === 'number' ? (Math.abs(v) > 60 ? v / 10 : v) : null;
+  };
+  return {
+    name: name,
+    online: device.online === true,
+    on: dp.switch === true,
+    code: 'switch',
+    pm25: typeof dp.pm25 === 'number' ? dp.pm25 : null,
+    tvoc: typeof dp.tvoc === 'number' ? dp.tvoc : null,
+    airQuality: typeof dp.air_quality === 'string' ? dp.air_quality : null,
+    temp: scaled(dp.temp_indoor),
+    humidity: scaled(dp.humidity),
+    fanSpeed: typeof dp.fan_speed_enum === 'string' ? dp.fan_speed_enum : null,
+    filterLife: typeof dp.filter_life === 'number' ? dp.filter_life : null
+  };
+}
+
 export async function onRequestGet(context) {
   const env = context.env || {};
   if (!env.TUYA_ACCESS_ID || !env.TUYA_ACCESS_SECRET || !env.TUYA_DEVICES) {
@@ -256,8 +276,10 @@ export async function onRequestGet(context) {
 
     const sensors = [];
     const switches = [];
+    const purifiers = [];
     for (const r of results) {
       if (r.config.type === 'sensor') sensors.push(parseSensor(r.config.name, r.device));
+      else if (r.config.type === 'purifier') purifiers.push(parsePurifier(r.config.name, r.device));
       else switches.push(parseSwitch(r.config.name, r.device));
     }
 
@@ -265,7 +287,8 @@ export async function onRequestGet(context) {
       ok: true,
       updatedAt: new Date().toISOString(),
       sensors: sensors,
-      switches: switches
+      switches: switches,
+      purifiers: purifiers
     });
   } catch (err) {
     return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);
@@ -294,9 +317,14 @@ export async function onRequestPost(context) {
   } catch (e) {
     return reply({ ok: false, error: 'bad_body' }, 400);
   }
-  const target = devices.find(function (d) { return d.name === body.device && d.type === 'switch'; });
+  const target = devices.find(function (d) {
+    return d.name === body.device && (d.type === 'switch' || d.type === 'purifier');
+  });
   const code = String(body.code || '');
-  if (!target || !/^switch(_led)?_\d+$/.test(code) || typeof body.value !== 'boolean') {
+  const codeOk = target && (target.type === 'purifier'
+    ? code === 'switch'
+    : /^switch(_led)?_\d+$/.test(code));
+  if (!target || !codeOk || typeof body.value !== 'boolean') {
     return reply({ ok: false, error: 'bad_command' }, 400);
   }
 
