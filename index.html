@@ -3238,7 +3238,9 @@
   function shSwitchChips(sw) {
     const channels = Array.isArray(sw.channels) && sw.channels.length ? sw.channels : [{ label: '', on: sw.on }];
     return channels.map(function (ch) {
-      const label = channels.length > 1 ? sw.name + ' ' + ch.label : sw.name;
+      const label = channels.length > 1
+        ? (/^\d+번$/.test(ch.label) ? sw.name + ' ' + ch.label : ch.label)
+        : sw.name;
       return el('span', { class: 'sh-sw' + (ch.on ? ' on' : '') + (sw.online ? '' : ' offline') },
         el('span', { class: 'dot', 'aria-hidden': 'true' }),
         label,
