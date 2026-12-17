@@ -126,14 +126,22 @@ function parseSensor(name, device) {
   };
 }
 
+/* 기기별 채널 이름. 여기 없으면 1번, 2번처럼 번호로 표시합니다. */
+const CHANNEL_LABELS = {
+  '전등': ['작은방등', '실링팬']
+};
+
 function parseSwitch(name, device) {
   const dp = statusMap(device.status);
   const channels = [];
   for (const code of Object.keys(dp).sort()) {
     if (/^switch(_led)?_\d+$/.test(code) || code === 'switch') {
       const num = code.match(/(\d+)$/);
+      const named = CHANNEL_LABELS[name] && num
+        ? CHANNEL_LABELS[name][Number(num[1]) - 1]
+        : null;
       channels.push({
-        label: num ? num[1] + '번' : '스위치',
+        label: named || (num ? num[1] + '번' : '스위치'),
         on: dp[code] === true
       });
     }
