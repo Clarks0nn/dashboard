@@ -1286,6 +1286,22 @@
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
+    <section class="panel" id="smartHome" aria-label="스마트홈" style="--accent:#ffc862">
+      <div class="panel-head">
+        <div style="min-width:0">
+          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg> Smart Home</h2>
+          <p class="panel-sub">작은방·거실 온습도와 스위치 켜짐/꺼짐</p>
+        </div>
+        <div class="badge-wrap">
+          <span class="pill-snap" id="shStamp">불러오는 중</span>
+          <button class="sh-refresh" id="shRefresh" type="button">새로고침</button>
+        </div>
+      </div>
+      <div class="sh-grid" id="shSensors"></div>
+      <div class="sh-switches" id="shSwitches"></div>
+      <p class="sh-note" id="shNote"></p>
+    </section>
+
     <section class="panel" id="homeHero" aria-label="평택 날씨" style="--accent:#63b3ff"></section>
 
     <div class="home-cols">
@@ -1354,21 +1370,6 @@
       </div>
     </div>
 
-    <section class="panel" id="smartHome" aria-label="스마트홈" style="--accent:#ffc862">
-      <div class="panel-head">
-        <div style="min-width:0">
-          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg> Smart Home</h2>
-          <p class="panel-sub">작은방·거실 온습도와 스위치 켜짐/꺼짐</p>
-        </div>
-        <div class="badge-wrap">
-          <span class="pill-snap" id="shStamp">불러오는 중</span>
-          <button class="sh-refresh" id="shRefresh" type="button">새로고침</button>
-        </div>
-      </div>
-      <div class="sh-grid" id="shSensors"></div>
-      <div class="sh-switches" id="shSwitches"></div>
-      <p class="sh-note" id="shNote"></p>
-    </section>
   </div>
 
   <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시·뉴스" hidden>
