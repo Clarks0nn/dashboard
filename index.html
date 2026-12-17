@@ -580,6 +580,40 @@
   @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .mk-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
 
+  /* smart home */
+  .sh-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px;
+  }
+  .sh-card{background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;min-width:0}
+  .sh-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .sh-name{font-size:12.5px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh-off{font-size:9.5px;font-weight:800;color:#ffb3ba;background:rgba(255,90,110,.13);border-radius:999px;padding:1px 7px;flex:0 0 auto}
+  .sh-vals{display:flex;align-items:baseline;gap:14px;margin-top:6px;flex-wrap:wrap}
+  .sh-val{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sh-val small{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0;margin-left:2px}
+  .sh-val .sh-k{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+  .sh-batt{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .sh-switches{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .sh-sw{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:-.01em;
+  }
+  .sh-sw .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);flex:0 0 auto}
+  .sh-sw.on{border-color:rgba(255,200,98,.45);background:rgba(255,200,98,.10);color:#ffe1a8}
+  .sh-sw.on .dot{background:#ffc862;box-shadow:0 0 8px rgba(255,200,98,.85)}
+  .sh-sw .st{font-size:10.5px;font-weight:800;color:var(--dim)}
+  .sh-sw.on .st{color:#ffc862}
+  .sh-sw.offline{opacity:.55}
+  .sh-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
+  .sh-refresh{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    font:inherit;font-size:11px;font-weight:700;padding:4px 11px;border-radius:999px;cursor:pointer;
+  }
+  .sh-refresh:hover{color:var(--text)}
+  @media (max-width:620px){ .sh-grid{grid-template-columns:1fr} }
+
   .news-list{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
   .news-item{padding:11px 2px;border-top:1px solid rgba(255,255,255,.05)}
   .news-list .news-item:first-child{border-top:0;padding-top:4px}
@@ -1319,6 +1353,22 @@
       <main class="grid" id="cards"></main>
       </div>
     </div>
+
+    <section class="panel" id="smartHome" aria-label="스마트홈" style="--accent:#ffc862">
+      <div class="panel-head">
+        <div style="min-width:0">
+          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg> Smart Home</h2>
+          <p class="panel-sub">작은방·거실 온습도와 스위치 켜짐/꺼짐</p>
+        </div>
+        <div class="badge-wrap">
+          <span class="pill-snap" id="shStamp">불러오는 중</span>
+          <button class="sh-refresh" id="shRefresh" type="button">새로고침</button>
+        </div>
+      </div>
+      <div class="sh-grid" id="shSensors"></div>
+      <div class="sh-switches" id="shSwitches"></div>
+      <p class="sh-note" id="shNote"></p>
+    </section>
   </div>
 
   <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시·뉴스" hidden>
@@ -2413,6 +2463,9 @@
     renderTodos();
     initMemo();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
+    loadSmartHome();
+    document.getElementById('shRefresh').addEventListener('click', loadSmartHome);
+    setInterval(function () { if (!document.hidden) loadSmartHome(); }, 300000);
     refreshLive(false, true);
     refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
     setInterval(function () {
@@ -3151,6 +3204,78 @@
         timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
       }).format(d);
     } catch (e) { return ''; }
+  }
+
+  /* ---------- smart home ---------- */
+
+  let shLoaded = false;
+
+  function shSensorCard(s) {
+    const vals = [];
+    if (typeof s.temp === 'number') {
+      vals.push(el('div', { class: 'sh-val' },
+        el('span', { class: 'sh-k' }, '온도'),
+        (Math.round(s.temp * 10) / 10).toFixed(1), el('small', null, '℃')));
+    }
+    if (typeof s.humidity === 'number') {
+      vals.push(el('div', { class: 'sh-val' },
+        el('span', { class: 'sh-k' }, '습도'),
+        String(Math.round(s.humidity)), el('small', null, '%')));
+    }
+    return el('div', { class: 'sh-card' },
+      el('div', { class: 'sh-top' },
+        el('span', { class: 'sh-name' }, s.name),
+        s.online ? null : el('span', { class: 'sh-off' }, '오프라인')
+      ),
+      el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')),
+      typeof s.battery === 'number'
+        ? el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(s.battery) + '%')
+        : null
+    );
+  }
+
+  function shSwitchChips(sw) {
+    const channels = Array.isArray(sw.channels) && sw.channels.length ? sw.channels : [{ label: '', on: sw.on }];
+    return channels.map(function (ch) {
+      const label = channels.length > 1 ? sw.name + ' ' + ch.label : sw.name;
+      return el('span', { class: 'sh-sw' + (ch.on ? ' on' : '') + (sw.online ? '' : ' offline') },
+        el('span', { class: 'dot', 'aria-hidden': 'true' }),
+        label,
+        el('span', { class: 'st' }, sw.online ? (ch.on ? '켜짐' : '꺼짐') : '오프라인')
+      );
+    });
+  }
+
+  async function loadSmartHome() {
+    const stampEl = document.getElementById('shStamp');
+    const noteEl = document.getElementById('shNote');
+    if (!stampEl) return;
+    try {
+      const res = await fetch('/api/smart-home', { cache: 'no-store' });
+      const json = await res.json().catch(function () { return null; });
+      if (!res.ok || !json || json.ok !== true) {
+        if (json && json.error === 'not_configured') {
+          stampEl.textContent = '설정 대기 중';
+          noteEl.textContent = 'Tuya 연동 키가 아직 등록되지 않았어요. Cloudflare 환경변수에 키를 넣으면 여기에 온습도와 스위치 상태가 표시됩니다.';
+        } else if (!shLoaded) {
+          stampEl.textContent = '불러오기 실패';
+          noteEl.textContent = '스마트홈 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+        }
+        return;
+      }
+      shLoaded = true;
+      document.getElementById('shSensors').replaceChildren(
+        ...(json.sensors || []).map(shSensorCard));
+      document.getElementById('shSwitches').replaceChildren(
+        ...(json.switches || []).flatMap(shSwitchChips));
+      stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
+      noteEl.textContent = '온습도는 센서가 마지막으로 보고한 값이라 실제와 조금 차이 날 수 있어요.';
+    } catch (e) {
+      if (!shLoaded) {
+        stampEl.textContent = '불러오기 실패';
+        noteEl.textContent = '스마트홈 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+      }
+    }
   }
 
   function renderMarket() {
