@@ -114,11 +114,11 @@
   "camping": {
     "name": "캠핑장 예약내역",
     "place": "평택",
-    "checkedAt": "2026-12-16T12:32:00+09:00",
+    "checkedAt": "2026-12-17T12:00:00+09:00",
     "weatherCheckedAt": "2026-12-16T12:32:00+09:00",
     "weatherNote": "예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.",
     "source": "야놀자 예약내역",
-    "summary": "확정 4건 · 7박",
+    "summary": "확정 6건 · 11박",
     "reservations": [
       {
         "id": "r-1218",
@@ -234,6 +234,48 @@
         },
         "startDate": "2027-01-08",
         "endDate": "2027-01-10"
+      },
+      {
+        "id": "r-0115",
+        "dateLabel": "1/15(금)",
+        "endLabel": "1/17(일)",
+        "nights": 2,
+        "site": "G-115",
+        "zone": "G구역",
+        "size": "9m×8m",
+        "parking": "주차 파쇄석",
+        "freeCancel": "무료취소 ~1/10(일) 00:00",
+        "bookingNo": "2612161258300110",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2027-01-01",
+          "availableFromLabel": "1/1",
+          "days": []
+        },
+        "startDate": "2027-01-15",
+        "endDate": "2027-01-17"
+      },
+      {
+        "id": "r-0122",
+        "dateLabel": "1/22(금)",
+        "endLabel": "1/24(일)",
+        "nights": 2,
+        "site": "A-21",
+        "zone": "A구역",
+        "size": "8m×6m",
+        "parking": "주차 아스팔트",
+        "freeCancel": "무료취소 ~1/17(일) 00:00",
+        "bookingNo": "2612161257300097",
+        "weather": {
+          "status": "pending",
+          "note": "예보 대기",
+          "availableFrom": "2027-01-08",
+          "availableFromLabel": "1/8",
+          "days": []
+        },
+        "startDate": "2027-01-22",
+        "endDate": "2027-01-24"
       },
       {
         "id": "r-0129",
