@@ -589,7 +589,8 @@
     position:relative;z-index:1;
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px;
   }
-  .sh-card{background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;min-width:0}
+  .sh-card{background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;min-width:0;display:flex;gap:16px;align-items:center}
+  .sh-main{flex:0 0 auto;min-width:0}
   .sh-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .sh-name{font-size:12.5px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sh-off{font-size:9.5px;font-weight:800;color:#ffb3ba;background:rgba(255,90,110,.13);border-radius:999px;padding:1px 7px;flex:0 0 auto}
@@ -598,8 +599,8 @@
   .sh-val small{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0;margin-left:2px}
   .sh-val .sh-k{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.02em}
   .sh-batt{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
-  .sh-chart{margin-top:10px}
-  .sh-chart svg{display:block;width:100%;height:64px}
+  .sh-chart{flex:1 1 auto;min-width:0}
+  .sh-chart svg{display:block;width:100%;height:56px}
   .sh-chart-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums}
   .sh-legend{display:flex;gap:10px;margin-top:6px;font-size:10px;font-weight:700;color:var(--muted)}
   .sh-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -3353,14 +3354,16 @@
         String(Math.round(s.humidity)), el('small', null, '%')));
     }
     return el('div', { class: 'sh-card' },
-      el('div', { class: 'sh-top' },
-        el('span', { class: 'sh-name' }, s.name),
-        s.online ? null : el('span', { class: 'sh-off' }, '오프라인')
-      ),
-      el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')),
-      typeof s.battery === 'number'
-        ? el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(s.battery) + '%')
-        : null
+      el('div', { class: 'sh-main' },
+        el('div', { class: 'sh-top' },
+          el('span', { class: 'sh-name' }, s.name),
+          s.online ? null : el('span', { class: 'sh-off' }, '오프라인')
+        ),
+        el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')),
+        typeof s.battery === 'number'
+          ? el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(s.battery) + '%')
+          : null
+      )
     );
   }
 
