@@ -827,7 +827,7 @@
 
   /* ================= home ================= */
   /* 홈은 좌우 1:1 두 열입니다(모든 카드 좌우 폭 동일).
-     왼쪽 열 = 달력·캠핑장 예약내역, 오른쪽 열 = 할 일 메모·Pickle 피클.
+     왼쪽 열 = 달력+할 일 메모, 오른쪽 열 = 캠핑장 예약내역.
      두 열이 각자 위에서 아래로 흐르므로, 한쪽 카드가 짧아 빈 공간이 생겨도
      반대쪽 카드를 그 높이에 맞춰 밀어 내리지 않고 gap만 두고 자연스럽게 이어 붙습니다. */
   .home-cols{
@@ -836,12 +836,11 @@
   }
   .home-col{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);min-width:0}
   @media (max-width:980px){
-    /* 모바일은 1열: 달력 → 할 일 메모 → 캠핑장 예약내역 */
+    /* 모바일은 1열: 달력+할 일 메모 → 캠핑장 예약내역 */
     .home-cols{display:flex;flex-direction:column;align-items:stretch}
     .home-col{display:contents}
     #calendarPanel{order:1}
-    #todoPanel{order:2}
-    #glance{order:3}
+    #glance{order:2}
   }
   .home-cols .glance{margin:0}
   .home-cols .glance-grid{grid-template-columns:1fr}
@@ -928,6 +927,8 @@
   }
   .cal-btn:hover{color:var(--text);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
   .cal-btn.today-btn{font-size:11px;letter-spacing:-.01em;padding:0 9px}
+  .merged-todo{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);position:relative;z-index:1}
+  .merged-head{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;letter-spacing:-.015em;margin-bottom:10px}
   .cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:13px;position:relative;z-index:1}
   .cal-dow span{text-align:center;font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--dim)}
   .cal-dow span.sun{color:#ff9aa4}
@@ -1344,19 +1345,8 @@
           <span><i class="cal-dot d-todo" aria-hidden="true"></i>할 일</span>
         </div>
         <div class="cal-note" id="calNote"></div>
-      </section>
-
-      <section class="glance" id="glance" aria-label="캠핑장 예약내역"></section>
-      </div>
-      <div class="home-col">
-
-      <section class="panel" id="todoPanel" aria-label="할 일 메모" style="--accent:#ffc862">
-        <div class="panel-head">
-          <div style="min-width:0">
-            <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-note"/></svg> 할 일 메모</h2>
-            <p class="panel-sub">이 브라우저에 자동 저장됩니다</p>
-          </div>
-        </div>
+        <div class="merged-todo">
+          <div class="merged-head"><svg class="p-ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><use href="#ico-note"/></svg> 할 일 메모</div>
         <form class="todo-add" id="todoForm" autocomplete="off">
           <input id="todoInput" type="text" placeholder="할 일을 적고 Enter" aria-label="할 일 입력" maxlength="120">
           <button type="submit">추가</button>
@@ -1379,7 +1369,14 @@
           <textarea id="memoInput" rows="4" placeholder="생각나는 대로 적어 두세요. 입력하면 자동 저장됩니다." aria-label="간단 메모"></textarea>
           <div class="memo-foot"><span>이 브라우저에만 저장</span><span id="memoSaved">자동 저장</span></div>
         </div>
+        </div>
       </section>
+
+      </div>
+      <div class="home-col">
+
+      <section class="glance" id="glance" aria-label="캠핑장 예약내역"></section>
+
 
       </div>
     </div>
