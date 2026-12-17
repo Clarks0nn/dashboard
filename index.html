@@ -3932,19 +3932,29 @@
 
   const PLANT_FILTERS = [
     { id: 'all', label: '전체 14' },
+    { id: 'due', label: '오늘 물주기' },
     { id: 'winter', label: '동형 6' },
     { id: 'summer', label: '하형 7' },
     { id: 'spring', label: '춘추형 1' }
   ];
   let plantFilter = 'all';
 
+  /* 오늘 물줘야 하는 식물: 다음 물주는 날이 오늘이거나 이미 지난 것 */
+  function isWaterDueToday(p) {
+    const iso = (waterLog && waterLog[String(p.no)]) || '';
+    const plan = iso ? waterPlan(p.no, iso) : null;
+    return !!(plan && plan.kind === 'due' && plan.diff !== null && plan.diff <= 0);
+  }
+
   function renderPlantChips() {
+    const dueCount = PLANTS.filter(isWaterDueToday).length;
     plantChipsEl.replaceChildren.apply(plantChipsEl, PLANT_FILTERS.map(function (f) {
+      const label = f.id === 'due' ? f.label + ' ' + dueCount : f.label;
       return el('button', {
         type: 'button', class: 'plant-chip' + (plantFilter === f.id ? ' on' : ''),
         'data-t': f.id, 'aria-pressed': plantFilter === f.id ? 'true' : 'false',
         onclick: function () { plantFilter = f.id; renderPlantChips(); renderPlants(); }
-      }, f.label);
+      }, label);
     }));
   }
 
@@ -4004,7 +4014,7 @@
     const month = kstNow().m;
     /* 순서는 새로고침 때 정해 둔 plantOrder를 그대로 씁니다(날짜 수정으로 카드가 튀지 않게). */
     const list = PLANTS
-      .filter(function (p) { return plantFilter === 'all' || p.type === plantFilter; })
+      .filter(function (p) { return plantFilter === 'all' || (plantFilter === 'due' ? isWaterDueToday(p) : p.type === plantFilter); })
       .map(function (p) { return { p: p, i: plantOrderIndex(p.no) }; })
       .sort(function (a, b) { return a.i - b.i; })
       .map(function (x) { return x.p; });
@@ -4032,6 +4042,7 @@
       );
     }));
     updateWaterDue();
+    renderPlantChips();
   }
 
   function openSheet(p) {
