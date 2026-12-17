@@ -10,7 +10,7 @@
  *
  * Tuya IoT Platform 프로젝트(iot_home)에 Smart Life 계정을 연동한 뒤,
  * 기기 상태(온습도센서 va_temperature/va_humidity, 스위치 switch_*)를 읽어 옵니다.
- * 조회 전용입니다. 기기 제어 명령은 보내지 않습니다.
+ * 조회와 스위치 제어(POST)를 지원합니다.
  *
  * 필요한 환경변수 (Pages 프로젝트 Settings → Variables and Secrets):
  *   TUYA_ACCESS_ID     프로젝트 Overview의 Access ID
@@ -62,11 +62,16 @@ async function hmacSha256Hex(secret, text) {
 /* Tuya 서명: clientId + [accessToken] + t + nonce + stringToSign 을
  * Access Secret으로 HMAC-SHA256 서명합니다. */
 async function tuyaGet(env, path, accessToken) {
+  return tuyaRequest(env, 'GET', path, null, accessToken);
+}
+
+async function tuyaRequest(env, method, path, body, accessToken) {
   const host = env.TUYA_API_HOST || 'openapi.tuyaus.com';
   const t = String(Date.now());
   const nonce = crypto.randomUUID().replace(/-/g, '');
-  const contentHash = await sha256Hex('');
-  const stringToSign = 'GET\n' + contentHash + '\n\n' + path;
+  const bodyText = body ? JSON.stringify(body) : '';
+  const contentHash = await sha256Hex(bodyText);
+  const stringToSign = method + '\n' + contentHash + '\n\n' + path;
   const signStr = env.TUYA_ACCESS_ID + (accessToken || '') + t + nonce + stringToSign;
   const sign = await hmacSha256Hex(env.TUYA_ACCESS_SECRET, signStr);
 
@@ -80,7 +85,9 @@ async function tuyaGet(env, path, accessToken) {
   };
   if (accessToken) headers['access_token'] = accessToken;
 
-  const res = await fetch('https://' + host + path, { method: 'GET', headers: headers });
+  const res = await fetch('https://' + host + path, {
+    method: method, headers: headers, body: bodyText || undefined
+  });
   const json = await res.json().catch(function () { return null; });
   if (!json || json.success !== true) {
     const msg = json && (json.msg || json.code) ? String(json.msg || json.code) : 'HTTP ' + res.status;
@@ -145,6 +152,7 @@ function parseSwitch(name, device) {
         : null;
       channels.push({
         label: named || (num ? num[1] + '번' : '스위치'),
+        code: code,
         on: dp[code] === true
       });
     }
@@ -259,6 +267,45 @@ export async function onRequestGet(context) {
       sensors: sensors,
       switches: switches
     });
+  } catch (err) {
+    return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);
+  }
+}
+
+/* POST /api/smart-home  { device: '전등', code: 'switch_1', value: true }
+ * TUYA_DEVICES에 등록된 스위치 기기의 switch_* 코드만 제어할 수 있습니다.
+ * 대시보드가 공개 상태라 주소만 알면 누구나 제어할 수 있습니다(사용자 선택). */
+export async function onRequestPost(context) {
+  const env = context.env || {};
+  if (!env.TUYA_ACCESS_ID || !env.TUYA_ACCESS_SECRET || !env.TUYA_DEVICES) {
+    return reply({ ok: false, error: 'not_configured' }, 503);
+  }
+  let devices;
+  try {
+    devices = JSON.parse(env.TUYA_DEVICES);
+    if (!Array.isArray(devices) || !devices.length) throw new Error('empty');
+  } catch (e) {
+    return reply({ ok: false, error: 'bad_device_list' }, 500);
+  }
+
+  let body;
+  try {
+    body = await context.request.json();
+  } catch (e) {
+    return reply({ ok: false, error: 'bad_body' }, 400);
+  }
+  const target = devices.find(function (d) { return d.name === body.device && d.type === 'switch'; });
+  const code = String(body.code || '');
+  if (!target || !/^switch(_led)?_\d+$/.test(code) || typeof body.value !== 'boolean') {
+    return reply({ ok: false, error: 'bad_command' }, 400);
+  }
+
+  try {
+    const token = await getToken(env);
+    await tuyaRequest(env, 'POST',
+      '/v1.0/devices/' + encodeURIComponent(target.id) + '/commands',
+      { commands: [{ code: code, value: body.value }] }, token);
+    return reply({ ok: true, device: target.name, code: code, value: body.value });
   } catch (err) {
     return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);
   }

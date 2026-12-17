@@ -616,9 +616,12 @@
   .sh-switches{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .sh-sw{
     display:inline-flex;align-items:center;gap:7px;
-    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;
     border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:-.01em;
+    font-family:inherit;cursor:pointer;
   }
+  .sh-sw:disabled{cursor:default;opacity:.55}
+  .sh-sw.busy{opacity:.6;pointer-events:none}
   .sh-sw .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);flex:0 0 auto}
   .sh-sw.on{border-color:rgba(255,200,98,.45);background:rgba(255,200,98,.10);color:#ffe1a8}
   .sh-sw.on .dot{background:#ffc862;box-shadow:0 0 8px rgba(255,200,98,.85)}
@@ -3418,12 +3421,46 @@
       const label = channels.length > 1
         ? (/^\d+번$/.test(ch.label) ? sw.name + ' ' + ch.label : ch.label)
         : sw.name;
-      return el('span', { class: 'sh-sw' + (ch.on ? ' on' : '') + (sw.online ? '' : ' offline') },
+      const chip = el('button', {
+        type: 'button',
+        class: 'sh-sw' + (ch.on ? ' on' : '') + (sw.online ? '' : ' offline'),
+        disabled: sw.online && ch.code ? null : true,
+        'aria-pressed': ch.on ? 'true' : 'false',
+        title: sw.online && ch.code ? label + (ch.on ? ' 끄기' : ' 켜기') : null,
+        onclick: function () { toggleSwitch(sw.name, ch, chip); }
+      },
         el('span', { class: 'dot', 'aria-hidden': 'true' }),
         label,
         el('span', { class: 'st' }, sw.online ? (ch.on ? '켜짐' : '꺼짐') : '오프라인')
       );
+      return chip;
     });
+  }
+
+  async function toggleSwitch(device, ch, chip) {
+    if (!ch.code || chip.classList.contains('busy')) return;
+    chip.classList.add('busy');
+    try {
+      const res = await fetch('/api/smart-home', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device: device, code: ch.code, value: !ch.on })
+      });
+      const json = await res.json().catch(function () { return null; });
+      if (!res.ok || !json || json.ok !== true) throw new Error('failed');
+      ch.on = !ch.on;
+      chip.classList.toggle('on', ch.on);
+      chip.setAttribute('aria-pressed', ch.on ? 'true' : 'false');
+      const st = chip.querySelector('.st');
+      if (st) st.textContent = ch.on ? '켜짐' : '꺼짐';
+      setTimeout(loadSmartHome, 1500);
+    } catch (e) {
+      const st = chip.querySelector('.st');
+      if (st) st.textContent = '실패';
+      setTimeout(loadSmartHome, 1500);
+    } finally {
+      chip.classList.remove('busy');
+    }
   }
 
   async function loadSmartHome() {
@@ -3450,7 +3487,7 @@
       document.getElementById('shSwitches').replaceChildren(
         ...(json.switches || []).flatMap(shSwitchChips));
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
-      noteEl.textContent = '온습도는 센서가 마지막으로 보고한 값이라 실제와 조금 차이 날 수 있어요.';
+      noteEl.textContent = '온습도는 센서가 마지막으로 보고한 값이라 실제와 조금 차이 날 수 있어요. 스위치는 눌러서 켜고 끌 수 있어요.';
     } catch (e) {
       if (!shLoaded) {
         stampEl.textContent = '불러오기 실패';
