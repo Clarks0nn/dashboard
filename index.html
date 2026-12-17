@@ -594,6 +594,14 @@
   .sh-val small{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0;margin-left:2px}
   .sh-val .sh-k{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.02em}
   .sh-batt{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .sh-chart{margin-top:10px}
+  .sh-chart svg{display:block;width:100%;height:64px}
+  .sh-chart-meta{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .sh-legend{display:flex;gap:10px;margin-top:6px;font-size:10px;font-weight:700;color:var(--muted)}
+  .sh-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .sh-range{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .sh-range button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer}
+  .sh-range button.on{background:rgba(255,200,98,.16);color:#ffe1a8}
   .sh-switches{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .sh-sw{
     display:inline-flex;align-items:center;gap:7px;
@@ -1294,6 +1302,10 @@
         </div>
         <div class="badge-wrap">
           <span class="pill-snap" id="shStamp">불러오는 중</span>
+          <span class="sh-range" role="group" aria-label="온습도 그래프 기간">
+            <button type="button" data-sh-hours="24" class="on">24시간</button>
+            <button type="button" data-sh-hours="168">7일</button>
+          </span>
           <button class="sh-refresh" id="shRefresh" type="button">새로고침</button>
         </div>
       </div>
@@ -2466,6 +2478,15 @@
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
     document.getElementById('shRefresh').addEventListener('click', loadSmartHome);
+    document.querySelectorAll('[data-sh-hours]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        shHours = Number(btn.dataset.shHours) || 24;
+        document.querySelectorAll('[data-sh-hours]').forEach(function (b) {
+          b.classList.toggle('on', b === btn);
+        });
+        loadSmartHomeHistory();
+      });
+    });
     setInterval(function () { if (!document.hidden) loadSmartHome(); }, 300000);
     refreshLive(false, true);
     refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
@@ -3210,6 +3231,75 @@
   /* ---------- smart home ---------- */
 
   let shLoaded = false;
+  let shSensors = [];
+  let shHistory = null;
+  let shHours = 24;
+
+  function shLine(points, start, end, min, max, w, h, pad) {
+    if (!points || points.length < 2) return '';
+    const span = (max - min) || 1;
+    return points.map(function (p, i) {
+      const x = pad + (p[0] - start) / (end - start) * (w - pad * 2);
+      const y = h - pad - (p[1] - min) / span * (h - pad * 2);
+      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+  }
+
+  function shChart(hist) {
+    if (!hist || (hist.temp.length < 2 && hist.humidity.length < 2)) return null;
+    const end = Date.now();
+    const start = end - shHours * 3600000;
+    const w = 320, h = 64, pad = 4;
+    function range(points) {
+      const vs = points.map(function (p) { return p[1]; });
+      let min = Math.min.apply(null, vs), max = Math.max.apply(null, vs);
+      if (max - min < 2) { min -= 1; max += 1; }
+      return [min, max];
+    }
+    const tr = hist.temp.length ? range(hist.temp) : [0, 1];
+    const hr = hist.humidity.length ? range(hist.humidity) : [0, 1];
+    const fmtT = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+    const svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">'
+      + (hist.humidity.length > 1 ? '<path d="' + shLine(hist.humidity, start, end, hr[0], hr[1], w, h, pad) + '" fill="none" stroke="#63b3ff" stroke-width="1.6" stroke-linejoin="round"/>' : '')
+      + (hist.temp.length > 1 ? '<path d="' + shLine(hist.temp, start, end, tr[0], tr[1], w, h, pad) + '" fill="none" stroke="#ffc862" stroke-width="1.8" stroke-linejoin="round"/>' : '')
+      + '</svg>';
+    const wrap = el('div', { class: 'sh-chart' });
+    wrap.innerHTML = svg;
+    const startLabel = shHours > 24
+      ? new Date(start).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' })
+      : kstClock(start);
+    wrap.append(
+      el('div', { class: 'sh-chart-meta' },
+        el('span', null, startLabel),
+        el('span', null, '지금')),
+      el('div', { class: 'sh-legend' },
+        hist.temp.length ? el('span', null, el('i', { style: 'background:#ffc862' }), '온도 ' + fmtT(tr[0]) + '~' + fmtT(tr[1]) + '℃') : null,
+        hist.humidity.length ? el('span', null, el('i', { style: 'background:#63b3ff' }), '습도 ' + Math.round(hr[0]) + '~' + Math.round(hr[1]) + '%') : null)
+    );
+    return wrap;
+  }
+
+  function renderSmartHomeSensors() {
+    document.getElementById('shSensors').replaceChildren(
+      ...shSensors.map(function (s) {
+        const card = shSensorCard(s);
+        const hist = shHistory && shHistory.find(function (x) { return x.name === s.name; });
+        const chart = hist ? shChart(hist) : null;
+        if (chart) card.append(chart);
+        return card;
+      }));
+  }
+
+  async function loadSmartHomeHistory() {
+    try {
+      const res = await fetch('/api/smart-home?history=' + shHours, { cache: 'no-store' });
+      const json = await res.json().catch(function () { return null; });
+      if (res.ok && json && json.ok === true) {
+        shHistory = json.history || [];
+        renderSmartHomeSensors();
+      }
+    } catch (e) { /* 그래프만 조용히 생략 */ }
+  }
 
   function shSensorCard(s) {
     const vals = [];
@@ -3267,8 +3357,9 @@
         return;
       }
       shLoaded = true;
-      document.getElementById('shSensors').replaceChildren(
-        ...(json.sensors || []).map(shSensorCard));
+      shSensors = json.sensors || [];
+      renderSmartHomeSensors();
+      loadSmartHomeHistory();
       document.getElementById('shSwitches').replaceChildren(
         ...(json.switches || []).flatMap(shSwitchChips));
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';

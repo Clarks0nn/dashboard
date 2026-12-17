@@ -4,6 +4,9 @@
  *   → { ok, updatedAt,
  *       sensors:  [{ name, online, temp, humidity, battery }],
  *       switches: [{ name, online, on, channels: [{ label, on }] }] }
+ * GET /api/smart-home?history=24   (시간 단위, 최대 168)
+ *   → { ok, hours, history: [{ name, temp: [[시각ms, 값]], humidity: [[시각ms, 값]] }] }
+ *   센서 기기 로그(type=7, DP 보고)에서 온습도 기록만 추려 구간 평균으로 줄입니다.
  *
  * Tuya IoT Platform 프로젝트(iot_home)에 Smart Life 계정을 연동한 뒤,
  * 기기 상태(온습도센서 va_temperature/va_humidity, 스위치 switch_*)를 읽어 옵니다.
@@ -154,6 +157,53 @@ function parseSwitch(name, device) {
   };
 }
 
+
+/* 센서 온습도 기록. 기기 로그에서 va_temperature/va_humidity만 추립니다. */
+async function sensorHistory(env, token, deviceId, hours) {
+  const end = Date.now();
+  const start = end - hours * 3600000;
+  const temp = [];
+  const humidity = [];
+  let lastRowKey = '';
+  for (let page = 0; page < 12; page++) {
+    let path = '/v1.0/devices/' + encodeURIComponent(deviceId) + '/logs'
+      + '?start_time=' + start + '&end_time=' + end + '&type=7&size=100';
+    if (lastRowKey) path += '&last_row_key=' + encodeURIComponent(lastRowKey);
+    const result = await tuyaGet(env, path, token);
+    const logs = (result && result.logs) || [];
+    for (const log of logs) {
+      const t = Number(log.event_time);
+      const v = Number(log.value);
+      if (!t || isNaN(v)) continue;
+      if (log.code === 'va_temperature' || log.code === 'temp_current') {
+        temp.push([t, Math.abs(v) > 60 ? v / 10 : v]);
+      } else if (log.code === 'va_humidity' || log.code === 'humidity_value') {
+        humidity.push([t, v]);
+      }
+    }
+    if (!result || result.has_next !== true || !result.last_row_key) break;
+    lastRowKey = result.last_row_key;
+  }
+  return { temp: bucketAverage(temp, start, end), humidity: bucketAverage(humidity, start, end) };
+}
+
+/* 그래프용으로 최대 96개 구간 평균으로 줄입니다. */
+function bucketAverage(points, start, end) {
+  points.sort(function (a, b) { return a[0] - b[0]; });
+  if (points.length <= 96) return points;
+  const width = (end - start) / 96;
+  const buckets = new Map();
+  for (const p of points) {
+    const key = Math.min(95, Math.floor((p[0] - start) / width));
+    const b = buckets.get(key) || { t: 0, v: 0, n: 0 };
+    b.t += p[0]; b.v += p[1]; b.n += 1;
+    buckets.set(key, b);
+  }
+  return Array.from(buckets.values())
+    .map(function (b) { return [Math.round(b.t / b.n), Math.round(b.v / b.n * 10) / 10]; })
+    .sort(function (a, b) { return a[0] - b[0]; });
+}
+
 export async function onRequestGet(context) {
   const env = context.env || {};
   if (!env.TUYA_ACCESS_ID || !env.TUYA_ACCESS_SECRET || !env.TUYA_DEVICES) {
@@ -170,6 +220,18 @@ export async function onRequestGet(context) {
 
   try {
     const token = await getToken(env);
+
+    const historyHours = Number(new URL(context.request.url).searchParams.get('history'));
+    if (historyHours > 0) {
+      const hours = Math.min(168, Math.max(1, Math.round(historyHours)));
+      const sensorsOnly = devices.filter(function (d) { return d.type === 'sensor'; });
+      const history = await Promise.all(sensorsOnly.map(async function (d) {
+        const h = await sensorHistory(env, token, d.id, hours);
+        return { name: d.name, temp: h.temp, humidity: h.humidity };
+      }));
+      return reply({ ok: true, hours: hours, history: history });
+    }
+
     const results = await Promise.all(devices.map(async function (d) {
       const device = await tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token);
       return { config: d, device: device };
