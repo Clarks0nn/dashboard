@@ -449,6 +449,10 @@
   .attrib svg{display:block;flex:0 0 auto;margin-top:-1px}
 
   /* camping */
+  .camp-nav{display:flex;align-items:center;gap:6px;margin-top:12px;position:relative;z-index:1}
+  .camp-month{font-size:13.5px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
+  .camp-nav .cal-btn:disabled{opacity:.35;cursor:default}
+  .camp-nav .camp-count{margin-left:auto;font-size:11px;font-weight:700;color:var(--dim)}
   .res-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
   .res{background:rgba(0,0,0,.22);border:1px solid var(--line-soft);border-radius:14px;padding:11px 12px}
   .res-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -832,13 +836,12 @@
   }
   .home-col{display:flex;flex-direction:column;gap:clamp(14px,2vw,20px);min-width:0}
   @media (max-width:980px){
-    /* 모바일은 1열: 달력 → 할 일 메모 → 캠핑장 예약내역 → Pickle 피클 */
+    /* 모바일은 1열: 달력 → 할 일 메모 → 캠핑장 예약내역 */
     .home-cols{display:flex;flex-direction:column;align-items:stretch}
     .home-col{display:contents}
     #calendarPanel{order:1}
     #todoPanel{order:2}
     #glance{order:3}
-    #cards{order:4}
   }
   .home-cols .glance{margin:0}
   .home-cols .glance-grid{grid-template-columns:1fr}
@@ -1378,7 +1381,6 @@
         </div>
       </section>
 
-      <main class="grid" id="cards"></main>
       </div>
     </div>
 
@@ -2870,6 +2872,8 @@
     );
   }
 
+  let campMonth = null;
+
   function renderCampingCard(c) {
     const card = el('section', { class: 'card info-card', 'aria-label': '캠핑장 예약내역' });
     card.style.setProperty('--accent', '#3ddc97');
@@ -2885,11 +2889,46 @@
       c.summary ? el('span', { class: 'info-badge' }, c.summary) : null
     );
 
+    /* 월별로 나눠 보여줍니다. 달력처럼 ‹ ›로 달을 넘깁니다. */
+    const months = Array.from(new Set(
+      c.reservations.concat(c.watching)
+        .map(function (r) { return String(r.startDate || '').slice(0, 7); })
+        .filter(function (m) { return /^\d{4}-\d{2}$/.test(m); })
+    )).sort();
+    if (!campMonth || months.indexOf(campMonth) === -1) {
+      const nowKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }).slice(0, 7);
+      campMonth = months.find(function (m) { return m >= nowKey; }) || months[months.length - 1] || nowKey;
+    }
+    const monthIdx = months.indexOf(campMonth);
+    const monthRes = c.reservations.filter(function (r) {
+      return String(r.startDate || '').slice(0, 7) === campMonth;
+    });
+    const monthWatch = c.watching.filter(function (r) {
+      return String(r.startDate || '').slice(0, 7) === campMonth;
+    });
+    const nav = months.length > 1 ? el('div', { class: 'camp-nav' },
+      el('button', {
+        class: 'cal-btn', type: 'button', 'aria-label': '이전 달',
+        disabled: monthIdx <= 0 ? true : null,
+        onclick: function () { campMonth = months[monthIdx - 1]; renderHome(); }
+      }, '‹'),
+      el('span', { class: 'camp-month' },
+        campMonth.slice(0, 4) + '년 ' + Number(campMonth.slice(5, 7)) + '월'),
+      el('button', {
+        class: 'cal-btn', type: 'button', 'aria-label': '다음 달',
+        disabled: monthIdx >= months.length - 1 ? true : null,
+        onclick: function () { campMonth = months[monthIdx + 1]; renderHome(); }
+      }, '›'),
+      el('span', { class: 'camp-count' },
+        monthRes.length ? '이 달 ' + monthRes.length + '건' : '')
+    ) : null;
+
     const list = el('ul', { class: 'res-list' });
-    if (!c.reservations.length) {
-      list.append(el('li', { class: 'empty' }, '확정된 예약이 없습니다.'));
+    if (!monthRes.length) {
+      list.append(el('li', { class: 'empty' },
+        c.reservations.length ? '이 달에는 확정된 예약이 없습니다.' : '확정된 예약이 없습니다.'));
     } else {
-      c.reservations.forEach(function (r) {
+      monthRes.forEach(function (r) {
         const meta = [];
         [r.zone, r.size, r.parking].filter(Boolean).forEach(function (t, i) {
           if (i) meta.push(el('span', { class: 'dot', 'aria-hidden': 'true' }));
@@ -2913,7 +2952,7 @@
       });
     }
 
-    const watches = c.watching.map(function (r) {
+    const watches = monthWatch.map(function (r) {
       return el('div', { class: 'watch' },
         el('div', { class: 'watch-head' },
           el('span', { class: 'dot', 'aria-hidden': 'true' }), '빈자리 감시 중'),
@@ -2937,11 +2976,12 @@
         '예약일 날씨 · Open-Meteo ECMWF · ' + (kstStamp(c.liveWeatherAt) || '방금') + ' 기준')
       : null;
 
-    card.append.apply(card, [head, list].concat(watches, [notice, wxSrc]).filter(Boolean));
+    card.append.apply(card, [head, nav, list].concat(watches, [notice, wxSrc]).filter(Boolean));
     return card;
   }
 
   function renderCards() {
+    if (!cardsEl) return; /* 피클 칸은 제거됨 */
     const frag = document.createDocumentFragment();
     for (const ai of state.data.ais) frag.append(renderCard(ai));
     cardsEl.replaceChildren(frag);
