@@ -166,9 +166,18 @@ async function sensorHistory(env, token, deviceId, hours) {
   const humidity = [];
   let lastRowKey = '';
   for (let page = 0; page < 12; page++) {
-    let path = '/v1.0/devices/' + encodeURIComponent(deviceId) + '/logs'
-      + '?start_time=' + start + '&end_time=' + end + '&type=7&size=100';
-    if (lastRowKey) path += '&last_row_key=' + encodeURIComponent(lastRowKey);
+    /* Tuya 서명은 쿼리 파라미터가 알파벳순일 때만 유효합니다. */
+    const params = {
+      end_time: String(end),
+      size: '100',
+      start_time: String(start),
+      type: '7'
+    };
+    if (lastRowKey) params.last_row_key = lastRowKey;
+    const query = Object.keys(params).sort()
+      .map(function (k) { return k + '=' + encodeURIComponent(params[k]); })
+      .join('&');
+    const path = '/v1.0/devices/' + encodeURIComponent(deviceId) + '/logs?' + query;
     const result = await tuyaGet(env, path, token);
     const logs = (result && result.logs) || [];
     for (const log of logs) {
