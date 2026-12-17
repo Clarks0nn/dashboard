@@ -234,8 +234,8 @@ function parsePurifier(name, device) {
     pm25: typeof dp.pm25 === 'number' ? dp.pm25 : null,
     tvoc: typeof dp.tvoc === 'number' ? dp.tvoc : null,
     airQuality: typeof dp.air_quality === 'string' ? dp.air_quality : null,
-    temp: scaled(dp.temp_indoor),
-    humidity: scaled(dp.humidity),
+    temp: scaled(typeof dp.temp_indoor === 'number' ? dp.temp_indoor : dp.temp),
+    humidity: scaled(typeof dp.humidity === 'number' ? dp.humidity : dp.humidity_value),
     fanSpeed: typeof dp.fan_speed_enum === 'string' ? dp.fan_speed_enum : null,
     filterLife: typeof dp.filter_life === 'number' ? dp.filter_life : null
   };
