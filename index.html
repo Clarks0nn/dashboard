@@ -2827,12 +2827,8 @@
     }
   }
 
-  /* 실시간 날씨면 그 지점의 시/군 이름을 제목으로 씁니다(예: 평택 날씨). */
   function heroTitle(w) {
-    if (!w || !w.live) return '평택 날씨';
-    const parts = String(w.place || '').split(' ').filter(Boolean);
-    const city = parts.find(function (t) { return /(시|군|구)$/.test(t); }) || parts[0] || '';
-    return (city ? city.replace(/(특별자치시|특별시|광역시|시|군|구)$/, '') : '') + ' 날씨';
+    return '날씨';
   }
 
   function buildHomeHero(w) {
