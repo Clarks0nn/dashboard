@@ -1359,19 +1359,23 @@
   .sh-dp b{color:#eef1f8;font-weight:800}
   .sh-dev-note{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--dim)}
   .sh-dev .sh-vals{margin-top:2px}
-  /* 실링팬 카드: 전체 너비로 길게, 컨트롤은 가로로 나란히 배치해 높이를 낮춤 */
+  /* 실링팬 카드: 전체 너비로 길게, 조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
   .sh-dev.sh-fan{
     grid-column:1 / -1;
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
-    column-gap:32px;align-content:start;
+    display:grid;grid-template-columns:1fr 1fr;
+    column-gap:40px;align-content:start;
   }
   .sh-dev.sh-fan .sh-dev-head{grid-column:1 / -1}
   .sh-dev.sh-fan .sh-dev-note{grid-column:1 / -1}
   .sh-dev.sh-fan .sh-row{padding:6px 0}
   .sh-dev.sh-fan .sh-row-k{flex-basis:64px}
+  .sh-fan-group{min-width:0}
+  .sh-fan-group-h{margin:2px 0 4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+  @media (max-width:760px){
+    .sh-dev.sh-fan{grid-template-columns:1fr}
+  }
   @media (max-width:620px){
     .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px}
-    .sh-dev.sh-fan{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -3929,9 +3933,11 @@
         colorBtn.disabled = false;
       }
     }, '적용');
-    const rows = [
+    /* 조명 묶음 → 팬 묶음 순서로, 각 묶음 안에서는 위에서 아래로 읽히게 정렬 */
+    const lightGroup = el('div', { class: 'sh-fan-group' },
+      el('p', { class: 'sh-fan-group-h' }, '조명'),
       shRow('조명', shToggle(dev, 'switch_led', dp.switch_led === true, '조명')),
-      shRow('조명 모드', shSeg(dev, 'work_mode',
+      shRow('모드', shSeg(dev, 'work_mode',
         [['white', '백색'], ['colour', '컬러'], ['scene', '장면'], ['music', '음악']],
         dp.work_mode)),
       shRow('밝기', shSlider(dev, 'bright_value', 10, 1000, 10,
@@ -3939,16 +3945,18 @@
       shRow('색온도', shSlider(dev, 'temp_value', 0, 1000, 10,
         typeof dp.temp_value === 'number' ? dp.temp_value : 0,
         function (v) { return v < 334 ? '따뜻함' : (v < 667 ? '중간' : '차가움'); })),
-      shRow('색상', el('span', { class: 'sh-color' }, colorInput, colorBtn)),
+      shRow('색상', el('span', { class: 'sh-color' }, colorInput, colorBtn)));
+    const fanGroup = el('div', { class: 'sh-fan-group' },
+      el('p', { class: 'sh-fan-group-h' }, '팬'),
       shRow('팬', shToggle(dev, 'fan_switch', dp.fan_switch === true, '팬')),
-      shRow('팬 속도', shSlider(dev, 'fan_speed', 1, 100, 1,
+      shRow('속도', shSlider(dev, 'fan_speed', 1, 100, 1,
         typeof dp.fan_speed === 'number' ? dp.fan_speed : 1,
         function (v) { return v + '%'; })),
-      shRow('팬 방향', shSeg(dev, 'fan_direction',
+      shRow('방향', shSeg(dev, 'fan_direction',
         [['forward', '정방향'], ['reverse', '역방향']], dp.fan_direction)),
-      shRow('팬 모드', shSeg(dev, 'fan_mode',
-        [['fresh', '일반'], ['nature', '자연풍']], dp.fan_mode))
-    ];
+      shRow('모드', shSeg(dev, 'fan_mode',
+        [['fresh', '일반'], ['nature', '자연풍']], dp.fan_mode)));
+    const rows = [lightGroup, fanGroup];
     if (!dev.online) {
       rows.push(el('p', { class: 'sh-dev-note' },
         '오프라인 상태예요. 벽 스위치로 전원을 끄면 Wi-Fi도 끊기니, 제어하려면 벽 스위치를 켜 둔 상태로 두세요.'));
