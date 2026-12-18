@@ -1295,6 +1295,71 @@
     }
     .tab{flex:1 1 0;padding:11px 6px;border-radius:16px}
   }
+
+  /* ================= 스마트홈 탭 기기 카드 (2026-12-19) ================= */
+  .sh-dev-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px;
+  }
+  .sh-dev{
+    background:rgba(10,15,28,.42);border:1px solid var(--line-soft);border-radius:18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    padding:14px 16px;min-width:0;
+  }
+  .sh-dev.offline{opacity:.62}
+  .sh-dev-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .sh-dev-name{font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh-dev-type{font-size:10px;font-weight:750;color:var(--dim);background:rgba(255,255,255,.06);border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .sh-dev-head .sh-off{margin-left:auto}
+  .sh-dev-on{margin-left:auto;font-size:10px;font-weight:800;color:#8fe6c3;background:rgba(61,220,151,.12);border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .sh-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .sh-row:first-of-type{border-top:0}
+  .sh-row-k{flex:0 0 74px;font-size:12px;font-weight:750;color:var(--muted);letter-spacing:-.01em}
+  .sh-row-v{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .sh-row .sh-sw{padding:7px 12px 7px 14px;font-size:12px}
+  .sh-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.03)}
+  .sh-seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:5px 11px;cursor:pointer;white-space:nowrap}
+  .sh-seg button.on{background:linear-gradient(160deg,rgba(124,140,255,.85),rgba(96,112,232,.85));color:#fff}
+  .sh-seg button:disabled{cursor:default;opacity:.5}
+  .sh-seg.busy{opacity:.6;pointer-events:none}
+  .sh-slider{flex:1 1 auto;min-width:90px;display:flex;align-items:center;gap:9px}
+  .sh-slider input[type=range]{
+    flex:1 1 auto;min-width:0;appearance:none;-webkit-appearance:none;height:6px;border-radius:999px;
+    background:linear-gradient(90deg,rgba(255,200,98,.75),rgba(255,200,98,.25));outline:none;cursor:pointer;
+  }
+  .sh-slider input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff8ec;border:2px solid #f5a83d;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+  }
+  .sh-slider input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:#fff8ec;border:2px solid #f5a83d;cursor:pointer;
+  }
+  .sh-slider input[type=range]:disabled{opacity:.45;cursor:default}
+  .sh-slider .sh-num{flex:0 0 auto;font-size:12px;font-weight:800;color:#ffe1a8;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+  .sh-color{display:inline-flex;align-items:center;gap:8px}
+  .sh-color input[type=color]{
+    appearance:none;-webkit-appearance:none;width:44px;height:30px;padding:0;cursor:pointer;
+    border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.05);
+  }
+  .sh-color input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+  .sh-color input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
+  .sh-color input[type=color]:disabled{opacity:.45;cursor:default}
+  .sh-apply{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);
+    font:inherit;font-size:11.5px;font-weight:750;padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  }
+  .sh-apply:hover{background:rgba(255,255,255,.12)}
+  .sh-apply:disabled{cursor:default;opacity:.5}
+  .sh-text{
+    flex:1 1 auto;min-width:70px;background:rgba(0,0,0,.3);border:1px solid var(--line-soft);
+    border-radius:10px;color:var(--text);font:inherit;font-size:12px;padding:6px 10px;outline:none;
+  }
+  .sh-text:focus{border-color:rgba(150,164,255,.6)}
+  .sh-dp{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-all;text-align:right}
+  .sh-dp b{color:#eef1f8;font-weight:800}
+  .sh-dev-note{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--dim)}
+  .sh-dev .sh-vals{margin-top:2px}
+  @media (max-width:620px){ .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px} }
 </style>
 </head>
 <body>
@@ -1308,6 +1373,15 @@
         <path d="M3.8 11.4 12 4.3l8.2 7.1" vector-effect="non-scaling-stroke"/>
         <path d="M6.3 9.8v9.9h11.4V9.8" vector-effect="non-scaling-stroke"/>
         <path d="M10.1 19.7v-4.3h3.8v4.3" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
+    <symbol id="ico-smart" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.6 10.6 12 4l7.4 6.6" vector-effect="non-scaling-stroke"/>
+        <path d="M6.8 8.9v10.6h10.4V8.9" vector-effect="non-scaling-stroke"/>
+        <path d="M9.2 15.6a4 4 0 0 1 5.6 0" vector-effect="non-scaling-stroke"/>
+        <path d="M10.6 17.8a2 2 0 0 1 2.8 0" vector-effect="non-scaling-stroke"/>
+        <circle cx="12" cy="19.9" r=".4" fill="currentColor" stroke="none"/>
       </g>
     </symbol>
     <symbol id="ico-chart" viewBox="0 0 24 24">
@@ -1426,6 +1500,7 @@
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
+    <button class="tab" type="button" role="tab" data-tab="smarthome" aria-selected="false" aria-controls="pane-smarthome"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg>스마트홈</button>
     <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시·뉴스</button>
     <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-n">14</span><span class="tab-dot" aria-hidden="true"></span></button>
   </nav>
@@ -1515,6 +1590,23 @@
       </div>
     </div>
 
+  </div>
+
+  <div class="tabpane" id="pane-smarthome" role="tabpanel" aria-label="스마트홈" hidden>
+  <section class="panel" id="smartHomeTab" aria-label="스마트홈 기기 전체" style="--accent:#ffc862">
+    <div class="panel-head">
+      <div style="min-width:0">
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg> 스마트홈</h2>
+        <p class="panel-sub">Smart Life에 연결된 모든 기기 상태와 제어</p>
+      </div>
+      <div class="badge-wrap">
+        <span class="pill-snap" id="shTabStamp">불러오는 중</span>
+        <button class="sh-refresh" id="shTabRefresh" type="button">새로고침</button>
+      </div>
+    </div>
+    <div class="sh-dev-grid" id="shDevices"></div>
+    <p class="sh-note" id="shTabNote"></p>
+  </section>
   </div>
 
   <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시·뉴스" hidden>
@@ -1690,7 +1782,7 @@
     ]
   };
 
-  const TABS = ['home', 'market', 'plants'];
+  const TABS = ['home', 'smarthome', 'market', 'plants'];
 
   const state = {
     data: null,
@@ -1754,6 +1846,9 @@
     /* 증시·뉴스 탭을 열 때 값이 1분 넘게 지난 상태면 그 자리에서 다시 읽습니다. */
     if (tab === 'market' && state.data && state.data.market && Date.now() - (LIVE.marketTried || 0) > 60000) {
       refreshLive(true, true);
+    }
+    if (tab === 'smarthome' && Date.now() - shLastLoad > 60000) {
+      loadSmartHome();
     }
   }
 
@@ -2637,6 +2732,7 @@
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
     document.getElementById('shRefresh').addEventListener('click', loadSmartHome);
+    document.getElementById('shTabRefresh').addEventListener('click', loadSmartHome);
     document.querySelectorAll('[data-sh-hours]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         shHours = Number(btn.dataset.shHours) || 24;
@@ -3440,6 +3536,8 @@
 
   let shLoaded = false;
   let shSensors = [];
+  let shDevices = [];
+  let shLastLoad = 0;
   let shHistory = null;
   let shHours = 24;
 
@@ -3620,14 +3718,24 @@
         if (json && json.error === 'not_configured') {
           stampEl.textContent = '설정 대기 중';
           noteEl.textContent = 'Tuya 연동 키가 아직 등록되지 않았어요. Cloudflare 환경변수에 키를 넣으면 여기에 온습도와 스위치 상태가 표시됩니다.';
+          document.getElementById('shTabStamp').textContent = '설정 대기 중';
+          document.getElementById('shTabNote').textContent = noteEl.textContent;
         } else if (!shLoaded) {
           stampEl.textContent = '불러오기 실패';
           noteEl.textContent = '스마트홈 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+          document.getElementById('shTabStamp').textContent = '불러오기 실패';
+          document.getElementById('shTabNote').textContent = noteEl.textContent;
         }
         return;
       }
       shLoaded = true;
+      shLastLoad = Date.now();
       shSensors = json.sensors || [];
+      shDevices = json.devices || [];
+      renderSmartHomeTab();
+      document.getElementById('shTabStamp').textContent = kstClock(json.updatedAt) + ' 기준';
+      document.getElementById('shTabNote').textContent =
+        '기기 카드를 눌러 바로 제어할 수 있어요. 오프라인 기기는 전원이 켜져 Wi-Fi에 다시 연결되면 제어됩니다.';
       renderSmartHomeSensors();
       loadSmartHomeHistory();
       document.getElementById('shSwitches').replaceChildren(
@@ -3642,6 +3750,299 @@
         noteEl.textContent = '스마트홈 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
       }
     }
+  }
+
+  /* ---------- 스마트홈 탭 (전체 기기) ---------- */
+
+  const SH_TYPE_KO = {
+    sensor: '센서', switch: '스위치', purifier: '공기청정기',
+    fanlight: '실링팬', generic: '기기'
+  };
+  const SH_DP_KO = {
+    switch: '전원', switch_led: '조명', fan_switch: '팬',
+    work_mode: '조명 모드', bright_value: '밝기', temp_value: '색온도',
+    colour_data: '색상', fan_mode: '팬 모드', fan_speed: '팬 속도',
+    fan_direction: '팬 방향', countdown: '타이머', countdown_left_fan: '팬 타이머 남은 시간',
+    fan_speed_enum: '팬 속도', air_quality: '공기질', pm25: 'PM2.5', tvoc: 'TVOC',
+    humidity: '습도', temp_indoor: '온도', temp: '온도', filter_life: '필터 수명',
+    va_temperature: '온도', va_humidity: '습도', va_battery: '배터리',
+    temp_current: '현재 온도', temp_set: '설정 온도', humidity_value: '습도',
+    battery_percentage: '배터리', power: '전원', mode: '모드', volume: '볼륨',
+    channel: '채널', mute: '음소거', lock: '잠금', child_lock: '어린이 잠금',
+    fault: '오류', do_not_disturb: '방해금지'
+  };
+  /* 읽기 전용으로 보이는 DP는 제어 없이 상태만 표시합니다. */
+  const SH_READONLY = /^(va_|battery|temp_current|humidity_value|pm25|tvoc|air_quality|fault|filter_life|countdown_left|.*_quality.*|.*_left.*)$/;
+
+  function shDpLabel(code) {
+    if (SH_DP_KO[code]) return SH_DP_KO[code];
+    const m = code.match(/^switch(?:_led)?_(\d+)$/);
+    if (m) return '스위치 ' + m[1] + '번';
+    return code;
+  }
+
+  function shRow(label, control) {
+    return el('div', { class: 'sh-row' },
+      el('span', { class: 'sh-row-k' }, label),
+      el('div', { class: 'sh-row-v' }, control));
+  }
+
+  function shToggle(dev, code, on, label) {
+    const chip = el('button', {
+      type: 'button',
+      class: 'sh-sw' + (on ? ' on' : '') + (dev.online ? '' : ' offline'),
+      disabled: dev.online ? null : true,
+      'aria-pressed': on ? 'true' : 'false',
+      title: dev.online ? label + (on ? ' 끄기' : ' 켜기') : null,
+      onclick: function () { toggleSwitch(dev.name, { code: code, on: on }, chip); }
+    },
+      el('span', { class: 'dot', 'aria-hidden': 'true' }),
+      el('span', { class: 'st' }, dev.online ? (on ? '켜짐' : '꺼짐') : '오프라인')
+    );
+    return chip;
+  }
+
+  async function sendShCommand(device, code, value, busyEl, reloadMs) {
+    if (busyEl) busyEl.classList.add('busy');
+    try {
+      const res = await fetch('/api/smart-home', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device: device, code: code, value: value })
+      });
+      const json = await res.json().catch(function () { return null; });
+      if (!res.ok || !json || json.ok !== true) throw new Error('failed');
+      const dev = shDevices.find(function (d) { return d.name === device; });
+      if (dev && dev.status) dev.status[code] = value;
+      setTimeout(loadSmartHome, reloadMs || 1500);
+      return true;
+    } catch (e) {
+      setTimeout(loadSmartHome, 1500);
+      return false;
+    } finally {
+      if (busyEl) busyEl.classList.remove('busy');
+    }
+  }
+
+  function shSeg(dev, code, options, current) {
+    const seg = el('span', { class: 'sh-seg', role: 'group', 'aria-label': shDpLabel(code) },
+      options.map(function (opt) {
+        return el('button', {
+          type: 'button',
+          class: opt[0] === current ? 'on' : null,
+          disabled: dev.online ? null : true,
+          'aria-pressed': opt[0] === current ? 'true' : 'false',
+          onclick: function () {
+            if (opt[0] === current) return;
+            seg.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+            this.classList.add('on');
+            sendShCommand(dev.name, code, opt[0], seg);
+          }
+        }, opt[1]);
+      }));
+    return seg;
+  }
+
+  function shSlider(dev, code, min, max, step, value, fmt) {
+    const num = el('span', { class: 'sh-num' }, fmt(value));
+    const input = el('input', {
+      type: 'range', min: String(min), max: String(max), step: String(step),
+      value: String(value), disabled: dev.online ? null : true,
+      'aria-label': shDpLabel(code),
+      oninput: function () { num.textContent = fmt(Number(input.value)); },
+      onchange: function () {
+        sendShCommand(dev.name, code, Math.round(Number(input.value)), wrap, 2500);
+      }
+    });
+    const wrap = el('span', { class: 'sh-slider' }, input, num);
+    return wrap;
+  }
+
+  function shHexToHsv(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    if (d) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return {
+      h: Math.round(h),
+      s: Math.round(max ? d / max * 1000 : 0),
+      v: Math.round(max * 1000)
+    };
+  }
+
+  function shHsvToHex(c) {
+    if (!c || typeof c.h !== 'number') return '#ffffff';
+    const h = ((c.h % 360) + 360) % 360, s = (c.s || 0) / 1000, v = (c.v == null ? 1000 : c.v) / 1000;
+    const f = function (n) {
+      const k = (n + h / 60) % 6;
+      const val = v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+      return Math.round(val * 255).toString(16).padStart(2, '0');
+    };
+    return '#' + f(5) + f(3) + f(1);
+  }
+
+  function shParseColour(raw) {
+    if (raw && typeof raw === 'object') return raw;
+    if (typeof raw === 'string' && raw) {
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  function shFanlightRows(dev) {
+    const dp = dev.status || {};
+    const pct = function (v) { return Math.round(v / 10) + '%'; };
+    const colour = shParseColour(dp.colour_data);
+    const colorInput = el('input', {
+      type: 'color', value: shHsvToHex(colour),
+      disabled: dev.online ? null : true, 'aria-label': '조명 색상'
+    });
+    const colorBtn = el('button', {
+      type: 'button', class: 'sh-apply', disabled: dev.online ? null : true,
+      onclick: async function () {
+        colorBtn.disabled = true;
+        if (dp.work_mode !== 'colour') {
+          await sendShCommand(dev.name, 'work_mode', 'colour', null, 60000);
+        }
+        await sendShCommand(dev.name, 'colour_data', shHexToHsv(colorInput.value), null, 2000);
+        colorBtn.disabled = false;
+      }
+    }, '적용');
+    const rows = [
+      shRow('조명', shToggle(dev, 'switch_led', dp.switch_led === true, '조명')),
+      shRow('조명 모드', shSeg(dev, 'work_mode',
+        [['white', '백색'], ['colour', '컬러'], ['scene', '장면'], ['music', '음악']],
+        dp.work_mode)),
+      shRow('밝기', shSlider(dev, 'bright_value', 10, 1000, 10,
+        typeof dp.bright_value === 'number' ? dp.bright_value : 500, pct)),
+      shRow('색온도', shSlider(dev, 'temp_value', 0, 1000, 10,
+        typeof dp.temp_value === 'number' ? dp.temp_value : 0,
+        function (v) { return v < 334 ? '따뜻함' : (v < 667 ? '중간' : '차가움'); })),
+      shRow('색상', el('span', { class: 'sh-color' }, colorInput, colorBtn)),
+      shRow('팬', shToggle(dev, 'fan_switch', dp.fan_switch === true, '팬')),
+      shRow('팬 속도', shSlider(dev, 'fan_speed', 1, 100, 1,
+        typeof dp.fan_speed === 'number' ? dp.fan_speed : 1,
+        function (v) { return v + '%'; })),
+      shRow('팬 방향', shSeg(dev, 'fan_direction',
+        [['forward', '정방향'], ['reverse', '역방향']], dp.fan_direction)),
+      shRow('팬 모드', shSeg(dev, 'fan_mode',
+        [['fresh', '일반'], ['nature', '자연풍']], dp.fan_mode))
+    ];
+    if (!dev.online) {
+      rows.push(el('p', { class: 'sh-dev-note' },
+        '오프라인 상태예요. 벽 스위치로 전원을 끄면 Wi-Fi도 끊기니, 제어하려면 벽 스위치를 켜 둔 상태로 두세요.'));
+    }
+    return rows;
+  }
+
+  function shGenericRows(dev) {
+    const dp = dev.status || {};
+    const codes = Object.keys(dp).sort();
+    if (!codes.length) {
+      return [el('p', { class: 'sh-dev-note' },
+        dev.online ? '표시할 상태 정보가 없어요.' : '오프라인 상태예요.')];
+    }
+    return codes.map(function (code) {
+      const value = dp[code];
+      const label = shDpLabel(code);
+      if (typeof value === 'boolean' && !SH_READONLY.test(code)) {
+        return shRow(label, shToggle(dev, code, value, label));
+      }
+      if (typeof value === 'number' && !SH_READONLY.test(code)) {
+        const max = value <= 100 ? 100 : (value <= 1000 ? 1000 : 10000);
+        const min = value < 0 ? -100 : 0;
+        return shRow(label, shSlider(dev, code, min, max, max > 1000 ? 10 : 1, value,
+          function (v) { return String(v); }));
+      }
+      if (typeof value === 'string' && value && !SH_READONLY.test(code)) {
+        const input = el('input', {
+          type: 'text', class: 'sh-text', value: value,
+          disabled: dev.online ? null : true, 'aria-label': label + ' 값'
+        });
+        const btn = el('button', {
+          type: 'button', class: 'sh-apply', disabled: dev.online ? null : true,
+          onclick: function () {
+            if (input.value && input.value !== value) {
+              sendShCommand(dev.name, code, input.value, btn);
+            }
+          }
+        }, '적용');
+        return shRow(label, el('span', { class: 'sh-slider' }, input, btn));
+      }
+      const shown = value === null || value === '' ? '—'
+        : (typeof value === 'object' ? JSON.stringify(value) : String(value));
+      return shRow(label, el('span', { class: 'sh-dp' }, el('b', null, shown)));
+    });
+  }
+
+  function shDeviceCard(dev) {
+    const head = el('div', { class: 'sh-dev-head' },
+      el('span', { class: 'sh-dev-name' }, dev.name),
+      el('span', { class: 'sh-dev-type' }, SH_TYPE_KO[dev.type] || '기기'),
+      dev.online
+        ? el('span', { class: 'sh-dev-on' }, '온라인')
+        : el('span', { class: 'sh-off' }, '오프라인'));
+    let body = [];
+    if (dev.type === 'sensor') {
+      const vals = [];
+      if (typeof dev.temp === 'number') {
+        vals.push(el('div', { class: 'sh-val' },
+          el('span', { class: 'sh-k' }, '온도'),
+          (Math.round(dev.temp * 10) / 10).toFixed(1), el('small', null, '℃')));
+      }
+      if (typeof dev.humidity === 'number') {
+        vals.push(el('div', { class: 'sh-val' },
+          el('span', { class: 'sh-k' }, '습도'),
+          String(Math.round(dev.humidity)), el('small', null, '%')));
+      }
+      body.push(el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')));
+      if (typeof dev.battery === 'number') {
+        body.push(el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(dev.battery) + '%'));
+      }
+    } else if (dev.type === 'switch') {
+      const channels = Array.isArray(dev.channels) ? dev.channels : [];
+      body = channels.length
+        ? channels.map(function (ch) {
+            const label = channels.length > 1 ? ch.label : dev.name;
+            return shRow(label, shToggle(dev, ch.code, ch.on, label));
+          })
+        : shGenericRows(dev);
+    } else if (dev.type === 'fanlight') {
+      body = shFanlightRows(dev);
+    } else if (dev.type === 'purifier') {
+      body.push(shRow('전원', shToggle(dev, dev.code || 'switch', dev.on === true, dev.name)));
+      const info = [];
+      if (typeof dev.pm25 === 'number') info.push(['PM2.5', String(Math.round(dev.pm25))]);
+      if (dev.airQuality) info.push(['공기질', SH_AIR_KO[dev.airQuality] || dev.airQuality]);
+      if (typeof dev.humidity === 'number') info.push(['습도', Math.round(dev.humidity) + '%']);
+      if (typeof dev.temp === 'number') info.push(['온도', (Math.round(dev.temp * 10) / 10).toFixed(1) + '℃']);
+      if (dev.fanSpeed) info.push(['팬', SH_FAN_KO[dev.fanSpeed] || dev.fanSpeed]);
+      if (typeof dev.tvoc === 'number') info.push(['TVOC', String(Math.round(dev.tvoc))]);
+      info.forEach(function (pair) {
+        body.push(shRow(pair[0], el('span', { class: 'sh-dp' }, el('b', null, pair[1]))));
+      });
+    } else {
+      body = shGenericRows(dev);
+    }
+    return el('div', { class: 'sh-dev' + (dev.online ? '' : ' offline') }, head, body);
+  }
+
+  function renderSmartHomeTab() {
+    const grid = document.getElementById('shDevices');
+    if (!grid) return;
+    if (!shDevices.length) {
+      grid.replaceChildren(el('p', { class: 'sh-dev-note' }, '등록된 기기가 없어요.'));
+      return;
+    }
+    grid.replaceChildren(...shDevices.map(shDeviceCard));
   }
 
   function renderMarket() {

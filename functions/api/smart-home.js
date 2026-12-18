@@ -3,7 +3,12 @@
  * GET /api/smart-home
  *   → { ok, updatedAt,
  *       sensors:  [{ name, online, temp, humidity, battery }],
- *       switches: [{ name, online, on, channels: [{ label, on }] }] }
+ *       switches: [{ name, online, on, channels: [{ label, code, on }] }],
+ *       purifiers: [{ name, online, on, code, pm25, ... }],
+ *       devices:  [{ name, type, online, category, status: { DP코드: 값 },
+ *                    (타입별 파싱 필드: temp/humidity/battery, channels, pm25 등) }] }
+ *   devices는 스마트홈 탭용 전체 기기 목록입니다. type은
+ *   sensor | switch | purifier | fanlight | generic 중 하나입니다.
  * GET /api/smart-home?history=24   (시간 단위, 최대 168)
  *   → { ok, hours, history: [{ name, temp: [[시각ms, 값]], humidity: [[시각ms, 값]] }] }
  *   센서 기기 로그(type=7, DP 보고)에서 온습도 기록만 추려 구간 평균으로 줄입니다.
@@ -17,7 +22,9 @@
  *   TUYA_ACCESS_SECRET 프로젝트 Overview의 Access Secret
  *   TUYA_DEVICES       기기 목록 JSON
  *     [{"id":"...","name":"작은방","type":"sensor"},
- *      {"id":"...","name":"전등","type":"switch"}]
+ *      {"id":"...","name":"전등","type":"switch"},
+ *      {"id":"...","name":"실링팬","type":"fanlight"},
+ *      {"id":"...","name":"TV","type":"generic"}]
  *   TUYA_API_HOST      (선택) 기본 openapi.tuyaus.com (Western America)
  *
  * 키는 코드에 넣지 않습니다. 환경변수가 없으면 503을 돌려주고
@@ -241,6 +248,37 @@ function parsePurifier(name, device) {
   };
 }
 
+/* 스마트홈 탭용 전체 기기 항목. 상태 DP 원본(status)과 타입별 파싱 필드를 함께 담습니다. */
+function parseDevice(config, device) {
+  const entry = {
+    name: config.name,
+    type: config.type || 'generic',
+    online: device.online === true,
+    category: typeof device.category === 'string' ? device.category : null,
+    status: statusMap(device.status)
+  };
+  if (entry.type === 'sensor') {
+    const parsed = parseSensor(config.name, device);
+    entry.temp = parsed.temp;
+    entry.humidity = parsed.humidity;
+    entry.battery = parsed.battery;
+  } else if (entry.type === 'switch') {
+    entry.channels = parseSwitch(config.name, device).channels;
+  } else if (entry.type === 'purifier') {
+    const parsed = parsePurifier(config.name, device);
+    entry.on = parsed.on;
+    entry.code = parsed.code;
+    entry.pm25 = parsed.pm25;
+    entry.tvoc = parsed.tvoc;
+    entry.airQuality = parsed.airQuality;
+    entry.temp = parsed.temp;
+    entry.humidity = parsed.humidity;
+    entry.fanSpeed = parsed.fanSpeed;
+    entry.filterLife = parsed.filterLife;
+  }
+  return entry;
+}
+
 export async function onRequestGet(context) {
   const env = context.env || {};
   if (!env.TUYA_ACCESS_ID || !env.TUYA_ACCESS_SECRET || !env.TUYA_DEVICES) {
@@ -277,10 +315,13 @@ export async function onRequestGet(context) {
     const sensors = [];
     const switches = [];
     const purifiers = [];
+    const allDevices = [];
     for (const r of results) {
+      allDevices.push(parseDevice(r.config, r.device));
       if (r.config.type === 'sensor') sensors.push(parseSensor(r.config.name, r.device));
       else if (r.config.type === 'purifier') purifiers.push(parsePurifier(r.config.name, r.device));
-      else switches.push(parseSwitch(r.config.name, r.device));
+      else if (r.config.type === 'switch') switches.push(parseSwitch(r.config.name, r.device));
+      /* fanlight/generic은 홈 패널에 넣지 않고 devices에만 담습니다. */
     }
 
     return reply({
@@ -288,7 +329,8 @@ export async function onRequestGet(context) {
       updatedAt: new Date().toISOString(),
       sensors: sensors,
       switches: switches,
-      purifiers: purifiers
+      purifiers: purifiers,
+      devices: allDevices
     });
   } catch (err) {
     return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);
@@ -296,8 +338,55 @@ export async function onRequestGet(context) {
 }
 
 /* POST /api/smart-home  { device: '전등', code: 'switch_1', value: true }
- * TUYA_DEVICES에 등록된 스위치 기기의 switch_* 코드만 제어할 수 있습니다.
+ * TUYA_DEVICES에 등록된 기기만 제어할 수 있고, 허용 코드·값은 기기 타입별로 제한합니다.
+ *   switch:   switch_* / switch_led_* (boolean)
+ *   purifier: switch (boolean)
+ *   fanlight: switch_led·fan_switch(boolean), work_mode·fan_mode·fan_direction(enum),
+ *             bright_value(10-1000)·temp_value(0-1000)·fan_speed(1-100)·
+ *             countdown(0-86400)·countdown_left_fan(0-540) 숫자,
+ *             colour_data {h:0-360, s:0-1000, v:0-1000}
+ *   generic:  boolean/숫자/짧은 문자열 값인 DP (TV·에어컨·IR 등 DP 미확인 기기용)
+ *   sensor:   제어 불가
  * 대시보드가 공개 상태라 주소만 알면 누구나 제어할 수 있습니다(사용자 선택). */
+
+const FANLIGHT_RULES = {
+  switch_led: function (v) { return typeof v === 'boolean'; },
+  fan_switch: function (v) { return typeof v === 'boolean'; },
+  work_mode: function (v) { return ['white', 'colour', 'scene', 'music'].indexOf(v) >= 0; },
+  fan_mode: function (v) { return ['fresh', 'nature'].indexOf(v) >= 0; },
+  fan_direction: function (v) { return ['forward', 'reverse'].indexOf(v) >= 0; },
+  bright_value: function (v) { return Number.isInteger(v) && v >= 10 && v <= 1000; },
+  temp_value: function (v) { return Number.isInteger(v) && v >= 0 && v <= 1000; },
+  fan_speed: function (v) { return Number.isInteger(v) && v >= 1 && v <= 100; },
+  countdown: function (v) { return Number.isInteger(v) && v >= 0 && v <= 86400; },
+  countdown_left_fan: function (v) { return Number.isInteger(v) && v >= 0 && v <= 540; },
+  colour_data: function (v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v)
+      && Number.isInteger(v.h) && v.h >= 0 && v.h <= 360
+      && Number.isInteger(v.s) && v.s >= 0 && v.s <= 1000
+      && Number.isInteger(v.v) && v.v >= 0 && v.v <= 1000;
+  }
+};
+
+function commandOk(target, code, value) {
+  if (!target || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(code)) return false;
+  if (target.type === 'switch') {
+    return /^switch(_led)?_\d+$/.test(code) && typeof value === 'boolean';
+  }
+  if (target.type === 'purifier') {
+    return code === 'switch' && typeof value === 'boolean';
+  }
+  if (target.type === 'fanlight') {
+    const rule = FANLIGHT_RULES[code];
+    return !!rule && rule(value);
+  }
+  if (target.type === 'generic') {
+    return typeof value === 'boolean'
+      || (typeof value === 'number' && isFinite(value))
+      || (typeof value === 'string' && value.length > 0 && value.length <= 200);
+  }
+  return false; /* sensor 등 그 외 타입은 제어 불가 */
+}
 export async function onRequestPost(context) {
   const env = context.env || {};
   if (!env.TUYA_ACCESS_ID || !env.TUYA_ACCESS_SECRET || !env.TUYA_DEVICES) {
@@ -317,14 +406,9 @@ export async function onRequestPost(context) {
   } catch (e) {
     return reply({ ok: false, error: 'bad_body' }, 400);
   }
-  const target = devices.find(function (d) {
-    return d.name === body.device && (d.type === 'switch' || d.type === 'purifier');
-  });
+  const target = devices.find(function (d) { return d.name === body.device; });
   const code = String(body.code || '');
-  const codeOk = target && (target.type === 'purifier'
-    ? code === 'switch'
-    : /^switch(_led)?_\d+$/.test(code));
-  if (!target || !codeOk || typeof body.value !== 'boolean') {
+  if (!commandOk(target, code, body.value)) {
     return reply({ ok: false, error: 'bad_command' }, 400);
   }
 
