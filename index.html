@@ -1176,6 +1176,125 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
+
+  /* ================= smart-home hub theme (2026-12-19) =================
+     어두운 네이비 + 반투명 유리 카드 + 왼쪽 사이드바(데스크톱)/하단 메뉴(모바일).
+     기능·구조는 그대로, 겉모습만 덮어씁니다. */
+  :root{
+    --bg:#0b101d;
+    --bg-soft:#10182b;
+    --panel:rgba(255,255,255,.055);
+    --panel-strong:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.11);
+    --line-soft:rgba(255,255,255,.07);
+    --text:#eef3fb;
+    --muted:#a7b4ca;
+    --dim:#74839e;
+    --accent:#7c8cff;
+    --radius:24px;
+    --shadow:0 24px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  body{
+    background:
+      radial-gradient(1100px 620px at 85% -10%,rgba(64,92,196,.28),transparent 62%),
+      radial-gradient(900px 560px at -10% 12%,rgba(38,140,150,.16),transparent 60%),
+      linear-gradient(165deg,#0d1424 0%,#0a0f1c 46%,#0c1222 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    inset:auto -10% -30% -10%;height:60vh;
+    background:
+      radial-gradient(42% 58% at 22% 100%,rgba(124,140,255,.14),transparent 70%),
+      radial-gradient(38% 52% at 80% 100%,rgba(46,196,190,.10),transparent 72%);
+  }
+  .panel,.card{
+    background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.028) 55%,rgba(255,255,255,.018));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(16px) saturate(145%);
+    backdrop-filter:blur(16px) saturate(145%);
+  }
+  .panel::before,.card::before{opacity:.35}
+  .sh-card,.sh-pur,.mk{
+    background:rgba(10,15,28,.42);
+    border:1px solid var(--line-soft);
+    border-radius:18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .btn,.chip,.plant-chip,.sh-refresh{
+    background:rgba(255,255,255,.055);
+    border:1px solid var(--line-soft);
+    border-radius:999px;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .btn:hover,.plant-chip:hover{background:rgba(255,255,255,.1)}
+  .plant-chip.on{
+    background:linear-gradient(160deg,rgba(124,140,255,.34),rgba(99,116,240,.24));
+    border-color:rgba(150,164,255,.55);color:#e6eaff;
+  }
+  .chip.on{background:rgba(124,140,255,.26);color:#fff}
+  .tab.on{
+    background:linear-gradient(160deg,rgba(124,140,255,.92),rgba(96,112,232,.92));
+    box-shadow:0 10px 24px -14px rgba(124,140,255,.95),inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  /* 스위치 칩 -> 토글 스위치 모양 */
+  .sh-sw{
+    border-radius:18px;padding:10px 14px 10px 16px;gap:10px;
+    background:rgba(10,15,28,.42);border:1px solid var(--line-soft);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .sh-sw .dot{
+    order:3;width:42px;height:24px;border-radius:999px;position:relative;
+    background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);
+    transition:background .18s ease;
+  }
+  .sh-sw .dot::after{
+    content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:#dfe7f4;box-shadow:0 2px 6px rgba(0,0,0,.45);
+    transition:transform .18s ease,background .18s ease;
+  }
+  .sh-sw.on{
+    background:linear-gradient(165deg,rgba(255,200,98,.16),rgba(255,200,98,.07));
+    border-color:rgba(255,200,98,.5);color:#ffe9bd;
+  }
+  .sh-sw.on .dot{background:linear-gradient(160deg,#ffc862,#f5a83d);box-shadow:0 0 14px rgba(255,200,98,.45)}
+  .sh-sw.on .dot::after{transform:translateX(18px);background:#fff8ec}
+  .sh-sw .st{order:2}
+  /* 데스크톱: 왼쪽 사이드바 */
+  @media (min-width:1024px){
+    .wrap{width:min(1320px,100%);padding-left:248px}
+    .tabbar{
+      position:fixed;left:22px;top:22px;bottom:22px;z-index:40;
+      width:196px;margin:0;padding:18px 12px;
+      flex-direction:column;align-items:stretch;gap:6px;
+      background:linear-gradient(175deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+      border:1px solid var(--line);border-radius:26px;
+      box-shadow:var(--shadow);
+      -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+    }
+    .tabbar::before{
+      content:"Noor Home";display:block;padding:4px 12px 14px;
+      font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--text);
+    }
+    .tab{justify-content:flex-start;padding:12px 14px;border-radius:16px;font-size:14px}
+    .tab .tab-ico{width:17px;height:17px}
+    .tab .tab-n{margin-left:auto}
+    .top{border-bottom:0;padding-bottom:6px}
+  }
+  /* 모바일: 하단 고정 메뉴 */
+  @media (max-width:1023px){
+    .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    .tabbar{
+      position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+      top:auto;z-index:40;width:auto;margin:0;padding:6px;
+      background:rgba(13,19,34,.82);border:1px solid var(--line);border-radius:22px;
+      box-shadow:0 18px 44px -20px rgba(0,0,0,.9);
+      -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    }
+    .tab{flex:1 1 0;padding:11px 6px;border-radius:16px}
+  }
 </style>
 </head>
 <body>
