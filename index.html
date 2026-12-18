@@ -1359,7 +1359,20 @@
   .sh-dp b{color:#eef1f8;font-weight:800}
   .sh-dev-note{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--dim)}
   .sh-dev .sh-vals{margin-top:2px}
-  @media (max-width:620px){ .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px} }
+  /* 실링팬 카드: 전체 너비로 길게, 컨트롤은 가로로 나란히 배치해 높이를 낮춤 */
+  .sh-dev.sh-fan{
+    grid-column:1 / -1;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+    column-gap:32px;align-content:start;
+  }
+  .sh-dev.sh-fan .sh-dev-head{grid-column:1 / -1}
+  .sh-dev.sh-fan .sh-dev-note{grid-column:1 / -1}
+  .sh-dev.sh-fan .sh-row{padding:6px 0}
+  .sh-dev.sh-fan .sh-row-k{flex-basis:64px}
+  @media (max-width:620px){
+    .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px}
+    .sh-dev.sh-fan{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -4032,7 +4045,7 @@
     } else {
       body = shGenericRows(dev);
     }
-    return el('div', { class: 'sh-dev' + (dev.online ? '' : ' offline') }, head, body);
+    return el('div', { class: 'sh-dev' + (dev.type === 'fanlight' ? ' sh-fan' : '') + (dev.online ? '' : ' offline') }, head, body);
   }
 
   function renderSmartHomeTab() {
