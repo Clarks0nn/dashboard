@@ -1,877 +1,825 @@
 {
-  "schemaVersion": 2,
-  "updatedAt": "2026-12-16T03:35:53Z",
-  "weather": {
-    "place": "경기도 평택시",
-    "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
-    "observedAt": "2026-12-14T06:05:00+09:00",
-    "now": {
-      "condition": "흐림",
-      "icon": "☁️",
-      "temperature": 5,
-      "feelsLike": 3,
-      "humidity": 89,
-      "windDirection": "북동풍",
-      "windSpeedMs": 3.1,
-      "uvIndex": 0
-    },
-    "today": {
-      "date": "2026-12-14",
-      "weekday": "월",
-      "condition": "이슬비 후 흐림",
-      "icon": "🌦️",
-      "summary": "새벽 이슬비 뒤 하루 종일 흐림, 낮 최고 8°C",
-      "precipitation": "강수확률 새벽 78% · 낮·밤 0%",
-      "high": 8,
-      "low": 4,
-      "sunrise": "07:36",
-      "sunset": "17:15"
-    },
-    "forecast": [
-      {
-        "date": "2026-12-15",
-        "weekday": "화",
-        "condition": "흐림",
-        "icon": "☁️",
-        "high": 8,
-        "low": 2,
-        "precipitationChance": 0
-      },
-      {
-        "date": "2026-12-16",
-        "weekday": "수",
-        "condition": "비",
-        "icon": "🌧️",
-        "high": 7,
-        "low": 3,
-        "precipitationChance": 78
-      },
-      {
-        "date": "2026-12-17",
-        "weekday": "목",
-        "condition": "비",
-        "icon": "🌧️",
-        "high": 7,
-        "low": 3,
-        "precipitationChance": 93
-      },
-      {
-        "date": "2026-12-18",
-        "weekday": "금",
-        "condition": "구름 조금",
-        "icon": "⛅",
-        "high": 4,
-        "low": -2,
-        "precipitationChance": 0
-      },
-      {
-        "date": "2026-12-19",
-        "weekday": "토",
-        "condition": "흐림",
-        "icon": "☁️",
-        "high": 3,
-        "low": -4,
-        "precipitationChance": 0
-      },
-      {
-        "date": "2026-12-20",
-        "weekday": "일",
-        "condition": "이슬비",
-        "icon": "🌦️",
-        "high": 5,
-        "low": -4,
-        "precipitationChance": 67
-      },
-      {
-        "date": "2026-12-21",
-        "weekday": "월",
-        "condition": "이슬비",
-        "icon": "🌦️",
-        "high": 5,
-        "low": -1,
-        "precipitationChance": 76
-      }
-    ],
-    "air": {
-      "station": "비전동",
-      "observedAt": "2026-12-14T05:00:00+09:00",
-      "pm10": {
-        "value": 2,
-        "unit": "µg/m³",
-        "grade": "좋음"
-      },
-      "pm25": {
-        "value": 2,
-        "unit": "µg/m³",
-        "grade": "좋음"
-      }
-    },
-    "links": {
-      "weather": "https://developer.apple.com/weatherkit/data-source-attribution/",
-      "air": "https://www.airkorea.or.kr/"
-    }
+ "schemaVersion": 2,
+ "updatedAt": "2026-12-16T03:35:53Z",
+ "weather": {
+  "place": "경기도 평택시",
+  "placeEn": "Pyeongtaek-si, Gyeonggi-do, South Korea",
+  "observedAt": "2026-12-14T06:05:00+09:00",
+  "now": {
+   "condition": "흐림",
+   "icon": "☁️",
+   "temperature": 5,
+   "feelsLike": 3,
+   "humidity": 89,
+   "windDirection": "북동풍",
+   "windSpeedMs": 3.1,
+   "uvIndex": 0
   },
-  "camping": {
-    "name": "캠핑장 예약내역",
-    "place": "평택",
-    "checkedAt": "2026-12-17T12:00:00+09:00",
-    "weatherCheckedAt": "2026-12-16T12:32:00+09:00",
-    "weatherNote": "예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.",
-    "source": "야놀자 예약내역",
-    "summary": "확정 6건 · 11박",
-    "reservations": [
-      {
-        "id": "r-1218",
-        "dateLabel": "12/18(금)",
-        "endLabel": "12/20(일)",
-        "nights": 2,
-        "site": "H-129",
-        "zone": "H구역",
-        "size": "9m×6m",
-        "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 기한 경과 (취소수수료 20% ~12/18 00:00 / 10% ~12/17 00:00)",
-        "bookingNo": "2611180608300010 · 2611151136300076",
-        "weather": {
-          "status": "ready",
-          "note": "12/18(금)~20(일) 예보 반영 · 일요일 눈 77%, 최저 -5~-2°C",
-          "availableFrom": "2026-12-09",
-          "availableFromLabel": "12/9",
-          "days": [
-            {
-              "date": "2026-12-18",
-              "weekday": "금",
-              "icon": "☁️",
-              "condition": "흐림",
-              "low": -2,
-              "high": 6,
-              "precipitationChance": 6,
-              "windMs": 5.7
-            },
-            {
-              "date": "2026-12-19",
-              "weekday": "토",
-              "icon": "☁️",
-              "condition": "흐림",
-              "low": -5,
-              "high": 2,
-              "precipitationChance": 2,
-              "windMs": 3.4
-            },
-            {
-              "date": "2026-12-20",
-              "weekday": "일",
-              "icon": "🌨️",
-              "condition": "눈",
-              "low": -3,
-              "high": 3,
-              "precipitationChance": 77,
-              "windMs": 3.1
-            }
-          ]
-        },
-        "startDate": "2026-12-18",
-        "endDate": "2026-12-20"
-      },
-      {
-        "id": "r-1226",
-        "dateLabel": "12/26(토)",
-        "endLabel": "12/27(일)",
-        "nights": 1,
-        "site": "G-124",
-        "zone": "G구역",
-        "size": "9m×8m",
-        "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~12/21(월) 00:00",
-        "bookingNo": "2611201401300076",
-        "weather": {
-          "status": "ready",
-          "note": "12/26(토)~27(일) 예보 반영 · 일요일 눈 8%, 최저 -13~-8°C",
-          "availableFrom": "2026-12-16",
-          "availableFromLabel": "12/16",
-          "days": [
-            {
-              "date": "2026-12-26",
-              "weekday": "토",
-              "icon": "🌤️",
-              "condition": "구름 조금",
-              "low": -8,
-              "high": -2,
-              "precipitationChance": 4,
-              "windMs": 5.9
-            },
-            {
-              "date": "2026-12-27",
-              "weekday": "일",
-              "icon": "🌨️",
-              "condition": "눈",
-              "low": -13,
-              "high": -6,
-              "precipitationChance": 8,
-              "windMs": 7.4
-            }
-          ]
-        },
-        "startDate": "2026-12-26",
-        "endDate": "2026-12-27"
-      },
-      {
-        "id": "r-0108",
-        "dateLabel": "1/8(금)",
-        "endLabel": "1/10(일)",
-        "nights": 2,
-        "site": "G-115",
-        "zone": "G구역",
-        "size": "9m×8m",
-        "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~1/3(일) 00:00",
-        "bookingNo": "2612160757300022",
-        "weather": {
-          "status": "pending",
-          "note": "예보 대기",
-          "availableFrom": "2026-12-25",
-          "availableFromLabel": "12/25",
-          "days": []
-        },
-        "startDate": "2027-01-08",
-        "endDate": "2027-01-10"
-      },
-      {
-        "id": "r-0115",
-        "dateLabel": "1/15(금)",
-        "endLabel": "1/17(일)",
-        "nights": 2,
-        "site": "G-115",
-        "zone": "G구역",
-        "size": "9m×8m",
-        "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~1/10(일) 00:00",
-        "bookingNo": "2612161258300110",
-        "weather": {
-          "status": "pending",
-          "note": "예보 대기",
-          "availableFrom": "2027-01-01",
-          "availableFromLabel": "1/1",
-          "days": []
-        },
-        "startDate": "2027-01-15",
-        "endDate": "2027-01-17"
-      },
-      {
-        "id": "r-0122",
-        "dateLabel": "1/22(금)",
-        "endLabel": "1/24(일)",
-        "nights": 2,
-        "site": "A-21",
-        "zone": "A구역",
-        "size": "8m×6m",
-        "parking": "주차 아스팔트",
-        "freeCancel": "무료취소 ~1/17(일) 00:00",
-        "bookingNo": "2612161257300097",
-        "weather": {
-          "status": "pending",
-          "note": "예보 대기",
-          "availableFrom": "2027-01-08",
-          "availableFromLabel": "1/8",
-          "days": []
-        },
-        "startDate": "2027-01-22",
-        "endDate": "2027-01-24"
-      },
-      {
-        "id": "r-0129",
-        "dateLabel": "1/29(금)",
-        "endLabel": "1/31(일)",
-        "nights": 2,
-        "site": "G-115",
-        "zone": "G구역",
-        "size": "9m×8m",
-        "parking": "주차 파쇄석",
-        "freeCancel": "무료취소 ~1/24(일) 00:00",
-        "bookingNo": "2612160806300008",
-        "weather": {
-          "status": "pending",
-          "note": "예보 대기",
-          "availableFrom": "2027-01-15",
-          "availableFromLabel": "1/15",
-          "days": []
-        },
-        "startDate": "2027-01-29",
-        "endDate": "2027-01-31"
-      }
-    ],
-    "watching": [
-      {
-        "id": "w-1225",
-        "dateLabel": "12/25(금)",
-        "endLabel": "12/26(토)",
-        "nights": 1,
-        "site": "G-124",
-        "note": "연박용",
-        "cadence": "30분 주기 자동 감시",
-        "status": "12:05 기준 전석 마감",
-        "weather": {
-          "status": "ready",
-          "note": "12/25(금)~26(토) 예보 반영 · 금요일 이슬비 20%, 최저 -8~-6°C",
-          "availableFrom": "2026-12-16",
-          "availableFromLabel": "12/16",
-          "days": [
-            {
-              "date": "2026-12-25",
-              "weekday": "금",
-              "icon": "🌦️",
-              "condition": "이슬비",
-              "low": -6,
-              "high": 7,
-              "precipitationChance": 20,
-              "windMs": 8.9
-            },
-            {
-              "date": "2026-12-26",
-              "weekday": "토",
-              "icon": "🌤️",
-              "condition": "구름 조금",
-              "low": -8,
-              "high": -2,
-              "precipitationChance": 4,
-              "windMs": 5.9
-            }
-          ]
-        },
-        "startDate": "2026-12-25",
-        "endDate": "2026-12-26"
-      }
-    ],
-    "closed": null,
-    "notice": ""
+  "today": {
+   "date": "2026-12-14",
+   "weekday": "월",
+   "condition": "이슬비 후 흐림",
+   "icon": "🌦️",
+   "summary": "새벽 이슬비 뒤 하루 종일 흐림, 낮 최고 8°C",
+   "precipitation": "강수확률 새벽 78% · 낮·밤 0%",
+   "high": 8,
+   "low": 4,
+   "sunrise": "07:36",
+   "sunset": "17:15"
   },
-  "market": {
-    "snapshotAt": "2026-12-15T01:12:47.149Z",
-    "snapshotLabel": "12/15 10:12 기준",
-    "note": "지수·원/달러는 네이버 금융, 비트코인·이더리움은 바이낸스 USDT, 뉴스는 연합뉴스 RSS에서 페이지를 열거나 새로고침할 때마다 새로 읽습니다. 연결이 안 될 때는 아래에 저장해 둔 값을 그대로 보여 줍니다.",
-    "indexes": [
-      {
-        "id": "dow",
-        "label": "다우존스",
-        "market": "US",
-        "value": 48499.55,
-        "changeAbs": -494.33,
-        "changePct": -1.01,
-        "marketStatus": "CLOSE",
-        "asOf": "2026-12-14T21:53:36.000Z"
-      },
-      {
-        "id": "sp500",
-        "label": "S&P 500",
-        "market": "US",
-        "value": 6984.58,
-        "changeAbs": -81.59,
-        "changePct": -1.15,
-        "marketStatus": "CLOSE",
-        "asOf": "2026-12-14T21:53:31.000Z"
-      },
-      {
-        "id": "nasdaq",
-        "label": "나스닥",
-        "market": "US",
-        "value": 23308.75,
-        "changeAbs": -279.21,
-        "changePct": -1.18,
-        "marketStatus": "CLOSE",
-        "asOf": "2026-12-14T22:15:59.000Z"
-      },
-      {
-        "id": "kospi",
-        "label": "코스피",
-        "market": "KR",
-        "value": 5003.96,
-        "changeAbs": -127.28,
-        "changePct": -2.48,
-        "marketStatus": "OPEN",
-        "asOf": "2026-12-15T01:12:46.000Z"
-      },
-      {
-        "id": "kosdaq",
-        "label": "코스닥",
-        "market": "KR",
-        "value": 727.95,
-        "changeAbs": -6.22,
-        "changePct": -0.85,
-        "marketStatus": "OPEN",
-        "asOf": "2026-12-15T01:12:46.000Z"
-      }
-    ],
-    "fx": {
-      "id": "usdkrw",
-      "label": "원/달러",
-      "value": 1329.2,
-      "prevClose": 1325.5,
-      "prevCloseLabel": "전일",
-      "asOfDate": "2026-12-15",
-      "changePct": 0.28,
-      "source": "네이버 금융 매매기준율",
-      "cadence": "매일 갱신"
-    },
-    "crypto": [
-      {
-        "id": "btc",
-        "label": "비트코인",
-        "symbol": "BTC",
-        "pair": "BTCUSDT",
-        "valueUsdt": 45603.6,
-        "changePct": -4.02,
-        "highUsdt": 47893.75,
-        "lowUsdt": 45055.0,
-        "asOf": "2026-12-15T01:12:49.004000Z",
-        "source": "바이낸스 USDT"
-      },
-      {
-        "id": "eth",
-        "label": "이더리움",
-        "symbol": "ETH",
-        "pair": "ETHUSDT",
-        "valueUsdt": 1389.78,
-        "changePct": -5.44,
-        "highUsdt": 1490.31,
-        "lowUsdt": 1366.64,
-        "asOf": "2026-12-15T01:12:49.014000Z",
-        "source": "바이낸스 USDT"
-      }
-    ],
-    "news": [
-      {
-        "id": "n1",
-        "tag": "증시",
-        "title": "[특징주] '모두의AI' 공개 앞두고 참여사 주가 혼조…AI에이전트주는 급등",
-        "summary": "15일 전국민 무료 인공지능(AI) 서비스인 '모두의 AI'(모두아이) 개시를 앞두고 참여사들의 주가가 장 초...",
-        "source": "연합뉴스",
-        "time": "12/15 09:38",
-        "url": "https://www.yna.co.kr/view/AKR20261215049300008"
-      },
-      {
-        "id": "n2",
-        "tag": "증시",
-        "title": "코스피, 장초반 1%대 하락 5,100선 하회…코스닥 보합(종합)",
-        "summary": "코스피가 15일 장 초반 1% 넘게 하락해 5,100선을 하향 이탈했다.",
-        "source": "연합뉴스",
-        "time": "12/15 09:31",
-        "url": "https://www.yna.co.kr/view/AKR20261215038851008"
-      },
-      {
-        "id": "n3",
-        "tag": "가상자산",
-        "title": "고팍스, 입출금 재개 위해 가상자산 지갑 교체 작업 착수",
-        "summary": "가상자산 거래소 고팍스가 가상자산 입출금 서비스를 재개하기 위해 지갑 교체 작업에 착수한다고 14일 밝혔다.",
-        "source": "연합뉴스",
-        "time": "12/14 21:43",
-        "url": "https://www.yna.co.kr/view/AKR20261214175300002"
-      },
-      {
-        "id": "n4",
-        "tag": "경제",
-        "title": "세인트루이스 연은 총재 \"내년 봄까지 금리 추가 인상\"",
-        "summary": "미국 세인트루이스 연방준비은행의 알베르토 무살렘 총재가 물가를 연방준비제도(Fed·연준) 목표치인 2%로 되돌...",
-        "source": "연합뉴스",
-        "time": "12/15 09:35",
-        "url": "https://www.yna.co.kr/view/AKR20261215049000009"
-      },
-      {
-        "id": "n5",
-        "tag": "테크",
-        "title": "AI 불안감 엄습한 올해의 단어…에이전시·휴먼·슬로파간다",
-        "summary": "미국의 유명 사전 출판사 메리엄-웹스터는 인공지능(AI)에 맞서는 인간의 주체성 또는 행위 주체성을 뜻하는 '...",
-        "source": "연합뉴스",
-        "time": "12/15 10:07",
-        "url": "https://www.yna.co.kr/view/AKR20261215056900009"
-      },
-      {
-        "id": "n6",
-        "tag": "사회",
-        "title": "메가박스, 고양스타필드에 신규 특별관 '컴포트 120' 개관",
-        "summary": "메가박스가 고양스타필드 지점에 신규 특별관 '컴포트 120'을 16일 개관한다.",
-        "source": "연합뉴스",
-        "time": "12/15 10:09",
-        "url": "https://www.yna.co.kr/view/AKR20261215062200005"
-      }
-    ]
-  },
-  "ais": [
-    {
-      "id": "pickle",
-      "name": "Pickle",
-      "nameKo": "피클",
-      "alias": "조조",
-      "role": "일상 비서",
-      "accent": "#8b7bff",
-      "status": "가동 중",
-      "tasks": [
-        {
-          "id": "pickle-t1",
-          "title": "진위천캠핑장 12/25~26 G-124 빈자리 감시",
-          "status": "진행 중",
-          "detail": "30분 주기 자동 점검 · 06:05 기준 전석 마감 · 취소표 시 전화 알림"
-        },
-        {
-          "id": "pickle-t2",
-          "title": "매일 아침 06:32 일일 브리핑",
-          "status": "진행 중",
-          "detail": "미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약"
-        },
-        {
-          "id": "pickle-t3",
-          "title": "GitHub AI 대시보드",
-          "status": "진행 중",
-          "detail": "Clarks0nn/dashboard 관리 · 현황·시장/뉴스·날씨·캠핑·식물 통합"
-        },
-        {
-          "id": "pickle-t4",
-          "title": "식물 14종 관리표 미니앱",
-          "status": "완료",
-          "detail": "대표사진·특징·관리법 정리 및 합식 반영"
-        }
-      ]
-    }
+  "forecast": [
+   {
+    "date": "2026-12-15",
+    "weekday": "화",
+    "condition": "흐림",
+    "icon": "☁️",
+    "high": 8,
+    "low": 2,
+    "precipitationChance": 0
+   },
+   {
+    "date": "2026-12-16",
+    "weekday": "수",
+    "condition": "비",
+    "icon": "🌧️",
+    "high": 7,
+    "low": 3,
+    "precipitationChance": 78
+   },
+   {
+    "date": "2026-12-17",
+    "weekday": "목",
+    "condition": "비",
+    "icon": "🌧️",
+    "high": 7,
+    "low": 3,
+    "precipitationChance": 93
+   },
+   {
+    "date": "2026-12-18",
+    "weekday": "금",
+    "condition": "구름 조금",
+    "icon": "⛅",
+    "high": 4,
+    "low": -2,
+    "precipitationChance": 0
+   },
+   {
+    "date": "2026-12-19",
+    "weekday": "토",
+    "condition": "흐림",
+    "icon": "☁️",
+    "high": 3,
+    "low": -4,
+    "precipitationChance": 0
+   },
+   {
+    "date": "2026-12-20",
+    "weekday": "일",
+    "condition": "이슬비",
+    "icon": "🌦️",
+    "high": 5,
+    "low": -4,
+    "precipitationChance": 67
+   },
+   {
+    "date": "2026-12-21",
+    "weekday": "월",
+    "condition": "이슬비",
+    "icon": "🌦️",
+    "high": 5,
+    "low": -1,
+    "precipitationChance": 76
+   }
   ],
-  "plants": {
-    "updatedAt": "2026-12-06T17:35:00+09:00",
-    "note": "대표 사진 출처와 12개월 급수 간격. 실제 수형은 plants-guide 미니앱과 같습니다.",
-    "items": [
-      {
-        "no": 1,
-        "name": "아라비쿰 DHA",
-        "img": "plants/01-arabicum-dha.jpg",
-        "src": "iNaturalist @ronyristow (CC BY 4.0)",
-        "water": {
-          "months": [
-            30,
-            "단수",
-            21,
-            14,
-            7,
-            7,
-            7,
-            7,
-            7,
-            14,
-            "단수",
-            "단수"
-          ],
-          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
-          "restNote": "겨울 휴면기 · 단수, 흙 완전 건조 확인 후 월 1회 소량"
-        }
-      },
-      {
-        "no": 2,
-        "name": "미니오베사",
-        "img": "plants/02-euphorbia-obesa-mini.jpg",
-        "src": "iNaturalist @sardinemachine (CC0)",
-        "water": {
-          "months": [
-            30,
-            30,
-            21,
-            14,
-            14,
-            10,
-            10,
-            10,
-            14,
-            21,
-            30,
-            30
-          ],
-          "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 10~14일",
-          "restNote": "겨울 휴면기 · 월 1회 미스트 정도로만"
-        }
-      },
-      {
-        "no": 3,
-        "name": "미니아라비쿰",
-        "img": "plants/03-arabicum-mini.jpg",
-        "src": "iNaturalist @conboy (CC BY 4.0)",
-        "water": {
-          "months": [
-            30,
-            "단수",
-            21,
-            14,
-            7,
-            7,
-            7,
-            7,
-            7,
-            14,
-            "단수",
-            "단수"
-          ],
-          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
-          "restNote": "겨울 휴면기 · 단수, 월 1회 소량까지"
-        }
-      },
-      {
-        "no": 4,
-        "name": "알부카 스피랄리스",
-        "img": "plants/04-albuca-spiralis.jpg",
-        "src": "iNaturalist photo 44500748",
-        "water": {
-          "months": [
-            7,
-            7,
-            7,
-            10,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            14,
-            7,
-            7,
-            7
-          ],
-          "growNote": "동형 성장기 · 흙이 마르면 흠뻑, 주 1회",
-          "restNote": "여름 휴면기 · 완전 단수, 서늘한 그늘 보관"
-        }
-      },
-      {
-        "no": 5,
-        "name": "페라고늄 아펜디쿨라텀",
-        "img": "plants/05-pelargonium-appendiculatum.jpg",
-        "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)",
-        "water": {
-          "months": [
-            14,
-            14,
-            14,
-            14,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            14,
-            14,
-            14,
-            14
-          ],
-          "growNote": "동형 성장기 · 완전히 마르면 흠뻑, 10~14일",
-          "restNote": "여름 휴면기 · 단수, 월 1회 극소량까지"
-        }
-      },
-      {
-        "no": 6,
-        "name": "틸레코돈 부흐홀지아누스",
-        "img": "plants/06-tylecodon-buchholzianus.jpg",
-        "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)",
-        "water": {
-          "months": [
-            10,
-            10,
-            10,
-            10,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            14,
-            10,
-            10,
-            10
-          ],
-          "growNote": "동형 성장기 · 흙이 거의 마르면 관수",
-          "restNote": "여름 휴면기 · 완전 단수, 밑동 썩음 주의"
-        }
-      },
-      {
-        "no": 7,
-        "name": "바이네시",
-        "img": "plants/07-cyphostemma-bainesii.jpg",
-        "src": "iNaturalist @anibotani (CC BY-SA 4.0)",
-        "water": {
-          "months": [
-            45,
-            "단수",
-            30,
-            21,
-            7,
-            6,
-            6,
-            7,
-            10,
-            21,
-            "단수",
-            "단수"
-          ],
-          "growNote": "성장기 · 흙이 마르면 흠뻑, 5~7일",
-          "restNote": "겨울 휴면기 · 잎이 지면 완전 단수"
-        }
-      },
-      {
-        "no": 8,
-        "name": "세로페기아 시모네+기키이",
-        "img": "plants/08-ceropegia-simoneae-gikyi.jpg",
-        "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)",
-        "water": {
-          "months": [
-            30,
-            30,
-            21,
-            14,
-            7,
-            7,
-            7,
-            7,
-            10,
-            14,
-            30,
-            "단수"
-          ],
-          "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회",
-          "restNote": "겨울 휴면기 · 월 1회 미스트 수준"
-        }
-      },
-      {
-        "no": 9,
-        "name": "하월시아 옵투샤",
-        "img": "plants/09-haworthia-obtusa.jpg",
-        "src": "Wikimedia Commons (Tariskal, CC0)",
-        "water": {
-          "months": [
-            18,
-            18,
-            18,
-            18,
-            30,
-            30,
-            30,
-            30,
-            18,
-            18,
-            21,
-            21
-          ],
-          "growNote": "춘추 성장기 · 완전히 마른 뒤 저면관수, 2~3주",
-          "restNote": "여름·한겨울 · 월 1~2회 소량"
-        }
-      },
-      {
-        "no": 10,
-        "name": "미니부르게리",
-        "img": "plants/10-conophytum-burgeri.jpg",
-        "src": "Wikimedia Commons (Fauzhaid, CC0)",
-        "water": {
-          "months": [
-            14,
-            21,
-            21,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            21,
-            14,
-            14
-          ],
-          "growNote": "동형 성장기 · 소량씩 저녁 관수, 2~3주",
-          "restNote": "여름 휴면기 · 완전 단수, 껍질 속 휴면"
-        }
-      },
-      {
-        "no": 11,
-        "name": "불바인 하월소이데스",
-        "img": "plants/11-bulbine-haworthioides.jpg",
-        "src": "iNaturalist photo 16010330",
-        "water": {
-          "months": [
-            14,
-            14,
-            14,
-            14,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            14,
-            14,
-            14
-          ],
-          "growNote": "동형 성장기 · 잎이 있으면 흙 마를 때 저녁 관수",
-          "restNote": "여름 휴면기 · 완전 단수, 덩이뿌리 썩음 주의"
-        }
-      },
-      {
-        "no": 12,
-        "name": "구갑룡",
-        "img": "plants/12-dioscorea-elephantipes.jpg",
-        "src": "iNaturalist @omar_cervantes (CC BY 4.0)",
-        "water": {
-          "months": [
-            14,
-            7,
-            7,
-            21,
-            "단수",
-            "단수",
-            "단수",
-            "단수",
-            21,
-            14,
-            14,
-            14
-          ],
-          "growNote": "동형 성장기 · 마르면 흠뻑, 1~2주",
-          "restNote": "여름 휴면기 · 완전 단수, 덩굴 마름은 정상"
-        }
-      },
-      {
-        "no": 13,
-        "name": "흑룡각",
-        "img": "plants/13-orbea-melanantha.jpg",
-        "src": "iNaturalist @mrpopp (CC BY 4.0)",
-        "water": {
-          "months": [
-            21,
-            30,
-            14,
-            14,
-            21,
-            21,
-            21,
-            21,
-            14,
-            14,
-            30,
-            30
-          ],
-          "growNote": "성장기 · 흙이 마르면 충분히, 약 2주",
-          "restNote": "휴면기 · 월 1~2회로 절제"
-        }
-      },
-      {
-        "no": 14,
-        "name": "화이트라코비",
-        "img": "plants/14-mammillaria-white-racovi.jpg",
-        "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)",
-        "water": {
-          "months": [
-            30,
-            "단수",
-            21,
-            14,
-            14,
-            14,
-            14,
-            14,
-            14,
-            21,
-            "단수",
-            "단수"
-          ],
-          "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 2주~월 1회",
-          "restNote": "겨울 휴면기 · 거의 단수, 5~10°C 서늘하게"
-        }
-      }
-    ],
-    "waterNote": "months는 1~12월 권장 급수 간격(일)이며 \"단수\"는 물을 주지 않는 휴면기입니다. index.html의 PLANT_WATER와 같은 값입니다."
+  "air": {
+   "station": "비전동",
+   "observedAt": "2026-12-14T05:00:00+09:00",
+   "pm10": {
+    "value": 2,
+    "unit": "µg/m³",
+    "grade": "좋음"
+   },
+   "pm25": {
+    "value": 2,
+    "unit": "µg/m³",
+    "grade": "좋음"
+   }
+  },
+  "links": {
+   "weather": "https://developer.apple.com/weatherkit/data-source-attribution/",
+   "air": "https://www.airkorea.or.kr/"
   }
+ },
+ "camping": {
+  "name": "캠핑장 예약내역",
+  "place": "평택",
+  "checkedAt": "2026-12-19T06:07:00+09:00",
+  "weatherCheckedAt": "2026-12-16T12:32:00+09:00",
+  "weatherNote": "예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.",
+  "source": "야놀자 예약내역",
+  "summary": "확정 5건 · 9박",
+  "reservations": [
+   {
+    "id": "r-1226",
+    "dateLabel": "12/26(토)",
+    "endLabel": "12/27(일)",
+    "nights": 1,
+    "site": "G-124",
+    "zone": "G구역",
+    "size": "9m×8m",
+    "parking": "주차 파쇄석",
+    "freeCancel": "무료취소 ~12/21(월) 00:00",
+    "bookingNo": "2611201401300076",
+    "weather": {
+     "status": "ready",
+     "note": "12/26(토)~27(일) 예보 반영 · 일요일 눈 8%, 최저 -13~-8°C",
+     "availableFrom": "2026-12-16",
+     "availableFromLabel": "12/16",
+     "days": [
+      {
+       "date": "2026-12-26",
+       "weekday": "토",
+       "icon": "🌤️",
+       "condition": "구름 조금",
+       "low": -8,
+       "high": -2,
+       "precipitationChance": 4,
+       "windMs": 5.9
+      },
+      {
+       "date": "2026-12-27",
+       "weekday": "일",
+       "icon": "🌨️",
+       "condition": "눈",
+       "low": -13,
+       "high": -6,
+       "precipitationChance": 8,
+       "windMs": 7.4
+      }
+     ]
+    },
+    "startDate": "2026-12-26",
+    "endDate": "2026-12-27"
+   },
+   {
+    "id": "r-0108",
+    "dateLabel": "1/8(금)",
+    "endLabel": "1/10(일)",
+    "nights": 2,
+    "site": "G-115",
+    "zone": "G구역",
+    "size": "9m×8m",
+    "parking": "주차 파쇄석",
+    "freeCancel": "무료취소 ~1/3(일) 00:00",
+    "bookingNo": "2612160757300022",
+    "weather": {
+     "status": "pending",
+     "note": "예보 대기",
+     "availableFrom": "2026-12-25",
+     "availableFromLabel": "12/25",
+     "days": []
+    },
+    "startDate": "2027-01-08",
+    "endDate": "2027-01-10"
+   },
+   {
+    "id": "r-0115",
+    "dateLabel": "1/15(금)",
+    "endLabel": "1/17(일)",
+    "nights": 2,
+    "site": "G-115",
+    "zone": "G구역",
+    "size": "9m×8m",
+    "parking": "주차 파쇄석",
+    "freeCancel": "무료취소 ~1/10(일) 00:00",
+    "bookingNo": "2612161258300110",
+    "weather": {
+     "status": "pending",
+     "note": "예보 대기",
+     "availableFrom": "2027-01-01",
+     "availableFromLabel": "1/1",
+     "days": []
+    },
+    "startDate": "2027-01-15",
+    "endDate": "2027-01-17"
+   },
+   {
+    "id": "r-0122",
+    "dateLabel": "1/22(금)",
+    "endLabel": "1/24(일)",
+    "nights": 2,
+    "site": "A-21",
+    "zone": "A구역",
+    "size": "8m×6m",
+    "parking": "주차 아스팔트",
+    "freeCancel": "무료취소 ~1/17(일) 00:00",
+    "bookingNo": "2612161257300097",
+    "weather": {
+     "status": "pending",
+     "note": "예보 대기",
+     "availableFrom": "2027-01-08",
+     "availableFromLabel": "1/8",
+     "days": []
+    },
+    "startDate": "2027-01-22",
+    "endDate": "2027-01-24"
+   },
+   {
+    "id": "r-0129",
+    "dateLabel": "1/29(금)",
+    "endLabel": "1/31(일)",
+    "nights": 2,
+    "site": "G-115",
+    "zone": "G구역",
+    "size": "9m×8m",
+    "parking": "주차 파쇄석",
+    "freeCancel": "무료취소 ~1/24(일) 00:00",
+    "bookingNo": "2612160806300008",
+    "weather": {
+     "status": "pending",
+     "note": "예보 대기",
+     "availableFrom": "2027-01-15",
+     "availableFromLabel": "1/15",
+     "days": []
+    },
+    "startDate": "2027-01-29",
+    "endDate": "2027-01-31"
+   }
+  ],
+  "watching": [
+   {
+    "id": "w-1225",
+    "dateLabel": "12/25(금)",
+    "endLabel": "12/26(토)",
+    "nights": 1,
+    "site": "G-124",
+    "note": "연박용",
+    "cadence": "30분 주기 자동 감시",
+    "status": "12:05 기준 전석 마감",
+    "weather": {
+     "status": "ready",
+     "note": "12/25(금)~26(토) 예보 반영 · 금요일 이슬비 20%, 최저 -8~-6°C",
+     "availableFrom": "2026-12-16",
+     "availableFromLabel": "12/16",
+     "days": [
+      {
+       "date": "2026-12-25",
+       "weekday": "금",
+       "icon": "🌦️",
+       "condition": "이슬비",
+       "low": -6,
+       "high": 7,
+       "precipitationChance": 20,
+       "windMs": 8.9
+      },
+      {
+       "date": "2026-12-26",
+       "weekday": "토",
+       "icon": "🌤️",
+       "condition": "구름 조금",
+       "low": -8,
+       "high": -2,
+       "precipitationChance": 4,
+       "windMs": 5.9
+      }
+     ]
+    },
+    "startDate": "2026-12-25",
+    "endDate": "2026-12-26"
+   }
+  ],
+  "closed": null,
+  "notice": ""
+ },
+ "market": {
+  "snapshotAt": "2026-12-15T01:12:47.149Z",
+  "snapshotLabel": "12/15 10:12 기준",
+  "note": "지수·원/달러는 네이버 금융, 비트코인·이더리움은 바이낸스 USDT, 뉴스는 연합뉴스 RSS에서 페이지를 열거나 새로고침할 때마다 새로 읽습니다. 연결이 안 될 때는 아래에 저장해 둔 값을 그대로 보여 줍니다.",
+  "indexes": [
+   {
+    "id": "dow",
+    "label": "다우존스",
+    "market": "US",
+    "value": 48499.55,
+    "changeAbs": -494.33,
+    "changePct": -1.01,
+    "marketStatus": "CLOSE",
+    "asOf": "2026-12-14T21:53:36.000Z"
+   },
+   {
+    "id": "sp500",
+    "label": "S&P 500",
+    "market": "US",
+    "value": 6984.58,
+    "changeAbs": -81.59,
+    "changePct": -1.15,
+    "marketStatus": "CLOSE",
+    "asOf": "2026-12-14T21:53:31.000Z"
+   },
+   {
+    "id": "nasdaq",
+    "label": "나스닥",
+    "market": "US",
+    "value": 23308.75,
+    "changeAbs": -279.21,
+    "changePct": -1.18,
+    "marketStatus": "CLOSE",
+    "asOf": "2026-12-14T22:15:59.000Z"
+   },
+   {
+    "id": "kospi",
+    "label": "코스피",
+    "market": "KR",
+    "value": 5003.96,
+    "changeAbs": -127.28,
+    "changePct": -2.48,
+    "marketStatus": "OPEN",
+    "asOf": "2026-12-15T01:12:46.000Z"
+   },
+   {
+    "id": "kosdaq",
+    "label": "코스닥",
+    "market": "KR",
+    "value": 727.95,
+    "changeAbs": -6.22,
+    "changePct": -0.85,
+    "marketStatus": "OPEN",
+    "asOf": "2026-12-15T01:12:46.000Z"
+   }
+  ],
+  "fx": {
+   "id": "usdkrw",
+   "label": "원/달러",
+   "value": 1329.2,
+   "prevClose": 1325.5,
+   "prevCloseLabel": "전일",
+   "asOfDate": "2026-12-15",
+   "changePct": 0.28,
+   "source": "네이버 금융 매매기준율",
+   "cadence": "매일 갱신"
+  },
+  "crypto": [
+   {
+    "id": "btc",
+    "label": "비트코인",
+    "symbol": "BTC",
+    "pair": "BTCUSDT",
+    "valueUsdt": 45603.6,
+    "changePct": -4.02,
+    "highUsdt": 47893.75,
+    "lowUsdt": 45055.0,
+    "asOf": "2026-12-15T01:12:49.004000Z",
+    "source": "바이낸스 USDT"
+   },
+   {
+    "id": "eth",
+    "label": "이더리움",
+    "symbol": "ETH",
+    "pair": "ETHUSDT",
+    "valueUsdt": 1389.78,
+    "changePct": -5.44,
+    "highUsdt": 1490.31,
+    "lowUsdt": 1366.64,
+    "asOf": "2026-12-15T01:12:49.014000Z",
+    "source": "바이낸스 USDT"
+   }
+  ],
+  "news": [
+   {
+    "id": "n1",
+    "tag": "증시",
+    "title": "[특징주] '모두의AI' 공개 앞두고 참여사 주가 혼조…AI에이전트주는 급등",
+    "summary": "15일 전국민 무료 인공지능(AI) 서비스인 '모두의 AI'(모두아이) 개시를 앞두고 참여사들의 주가가 장 초...",
+    "source": "연합뉴스",
+    "time": "12/15 09:38",
+    "url": "https://www.yna.co.kr/view/AKR20261215049300008"
+   },
+   {
+    "id": "n2",
+    "tag": "증시",
+    "title": "코스피, 장초반 1%대 하락 5,100선 하회…코스닥 보합(종합)",
+    "summary": "코스피가 15일 장 초반 1% 넘게 하락해 5,100선을 하향 이탈했다.",
+    "source": "연합뉴스",
+    "time": "12/15 09:31",
+    "url": "https://www.yna.co.kr/view/AKR20261215038851008"
+   },
+   {
+    "id": "n3",
+    "tag": "가상자산",
+    "title": "고팍스, 입출금 재개 위해 가상자산 지갑 교체 작업 착수",
+    "summary": "가상자산 거래소 고팍스가 가상자산 입출금 서비스를 재개하기 위해 지갑 교체 작업에 착수한다고 14일 밝혔다.",
+    "source": "연합뉴스",
+    "time": "12/14 21:43",
+    "url": "https://www.yna.co.kr/view/AKR20261214175300002"
+   },
+   {
+    "id": "n4",
+    "tag": "경제",
+    "title": "세인트루이스 연은 총재 \"내년 봄까지 금리 추가 인상\"",
+    "summary": "미국 세인트루이스 연방준비은행의 알베르토 무살렘 총재가 물가를 연방준비제도(Fed·연준) 목표치인 2%로 되돌...",
+    "source": "연합뉴스",
+    "time": "12/15 09:35",
+    "url": "https://www.yna.co.kr/view/AKR20261215049000009"
+   },
+   {
+    "id": "n5",
+    "tag": "테크",
+    "title": "AI 불안감 엄습한 올해의 단어…에이전시·휴먼·슬로파간다",
+    "summary": "미국의 유명 사전 출판사 메리엄-웹스터는 인공지능(AI)에 맞서는 인간의 주체성 또는 행위 주체성을 뜻하는 '...",
+    "source": "연합뉴스",
+    "time": "12/15 10:07",
+    "url": "https://www.yna.co.kr/view/AKR20261215056900009"
+   },
+   {
+    "id": "n6",
+    "tag": "사회",
+    "title": "메가박스, 고양스타필드에 신규 특별관 '컴포트 120' 개관",
+    "summary": "메가박스가 고양스타필드 지점에 신규 특별관 '컴포트 120'을 16일 개관한다.",
+    "source": "연합뉴스",
+    "time": "12/15 10:09",
+    "url": "https://www.yna.co.kr/view/AKR20261215062200005"
+   }
+  ]
+ },
+ "ais": [
+  {
+   "id": "pickle",
+   "name": "Pickle",
+   "nameKo": "피클",
+   "alias": "조조",
+   "role": "일상 비서",
+   "accent": "#8b7bff",
+   "status": "가동 중",
+   "tasks": [
+    {
+     "id": "pickle-t1",
+     "title": "진위천캠핑장 12/25~26 G-124 빈자리 감시",
+     "status": "진행 중",
+     "detail": "30분 주기 자동 점검 · 06:05 기준 전석 마감 · 취소표 시 전화 알림"
+    },
+    {
+     "id": "pickle-t2",
+     "title": "매일 아침 06:32 일일 브리핑",
+     "status": "진행 중",
+     "detail": "미국 증시·환율·가상자산·평택 날씨(m/s)·일정 요약"
+    },
+    {
+     "id": "pickle-t3",
+     "title": "GitHub AI 대시보드",
+     "status": "진행 중",
+     "detail": "Clarks0nn/dashboard 관리 · 현황·시장/뉴스·날씨·캠핑·식물 통합"
+    },
+    {
+     "id": "pickle-t4",
+     "title": "식물 14종 관리표 미니앱",
+     "status": "완료",
+     "detail": "대표사진·특징·관리법 정리 및 합식 반영"
+    }
+   ]
+  }
+ ],
+ "plants": {
+  "updatedAt": "2026-12-06T17:35:00+09:00",
+  "note": "대표 사진 출처와 12개월 급수 간격. 실제 수형은 plants-guide 미니앱과 같습니다.",
+  "items": [
+   {
+    "no": 1,
+    "name": "아라비쿰 DHA",
+    "img": "plants/01-arabicum-dha.jpg",
+    "src": "iNaturalist @ronyristow (CC BY 4.0)",
+    "water": {
+     "months": [
+      30,
+      "단수",
+      21,
+      14,
+      7,
+      7,
+      7,
+      7,
+      7,
+      14,
+      "단수",
+      "단수"
+     ],
+     "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
+     "restNote": "겨울 휴면기 · 단수, 흙 완전 건조 확인 후 월 1회 소량"
+    }
+   },
+   {
+    "no": 2,
+    "name": "미니오베사",
+    "img": "plants/02-euphorbia-obesa-mini.jpg",
+    "src": "iNaturalist @sardinemachine (CC0)",
+    "water": {
+     "months": [
+      30,
+      30,
+      21,
+      14,
+      14,
+      10,
+      10,
+      10,
+      14,
+      21,
+      30,
+      30
+     ],
+     "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 10~14일",
+     "restNote": "겨울 휴면기 · 월 1회 미스트 정도로만"
+    }
+   },
+   {
+    "no": 3,
+    "name": "미니아라비쿰",
+    "img": "plants/03-arabicum-mini.jpg",
+    "src": "iNaturalist @conboy (CC BY 4.0)",
+    "water": {
+     "months": [
+      30,
+      "단수",
+      21,
+      14,
+      7,
+      7,
+      7,
+      7,
+      7,
+      14,
+      "단수",
+      "단수"
+     ],
+     "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회 내외",
+     "restNote": "겨울 휴면기 · 단수, 월 1회 소량까지"
+    }
+   },
+   {
+    "no": 4,
+    "name": "알부카 스피랄리스",
+    "img": "plants/04-albuca-spiralis.jpg",
+    "src": "iNaturalist photo 44500748",
+    "water": {
+     "months": [
+      7,
+      7,
+      7,
+      10,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      14,
+      7,
+      7,
+      7
+     ],
+     "growNote": "동형 성장기 · 흙이 마르면 흠뻑, 주 1회",
+     "restNote": "여름 휴면기 · 완전 단수, 서늘한 그늘 보관"
+    }
+   },
+   {
+    "no": 5,
+    "name": "페라고늄 아펜디쿨라텀",
+    "img": "plants/05-pelargonium-appendiculatum.jpg",
+    "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)",
+    "water": {
+     "months": [
+      14,
+      14,
+      14,
+      14,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      14,
+      14,
+      14,
+      14
+     ],
+     "growNote": "동형 성장기 · 완전히 마르면 흠뻑, 10~14일",
+     "restNote": "여름 휴면기 · 단수, 월 1회 극소량까지"
+    }
+   },
+   {
+    "no": 6,
+    "name": "틸레코돈 부흐홀지아누스",
+    "img": "plants/06-tylecodon-buchholzianus.jpg",
+    "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)",
+    "water": {
+     "months": [
+      10,
+      10,
+      10,
+      10,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      14,
+      10,
+      10,
+      10
+     ],
+     "growNote": "동형 성장기 · 흙이 거의 마르면 관수",
+     "restNote": "여름 휴면기 · 완전 단수, 밑동 썩음 주의"
+    }
+   },
+   {
+    "no": 7,
+    "name": "바이네시",
+    "img": "plants/07-cyphostemma-bainesii.jpg",
+    "src": "iNaturalist @anibotani (CC BY-SA 4.0)",
+    "water": {
+     "months": [
+      45,
+      "단수",
+      30,
+      21,
+      7,
+      6,
+      6,
+      7,
+      10,
+      21,
+      "단수",
+      "단수"
+     ],
+     "growNote": "성장기 · 흙이 마르면 흠뻑, 5~7일",
+     "restNote": "겨울 휴면기 · 잎이 지면 완전 단수"
+    }
+   },
+   {
+    "no": 8,
+    "name": "세로페기아 시모네+기키이",
+    "img": "plants/08-ceropegia-simoneae-gikyi.jpg",
+    "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)",
+    "water": {
+     "months": [
+      30,
+      30,
+      21,
+      14,
+      7,
+      7,
+      7,
+      7,
+      10,
+      14,
+      30,
+      "단수"
+     ],
+     "growNote": "성장기 · 흙이 마르면 흠뻑, 주 1회",
+     "restNote": "겨울 휴면기 · 월 1회 미스트 수준"
+    }
+   },
+   {
+    "no": 9,
+    "name": "하월시아 옵투샤",
+    "img": "plants/09-haworthia-obtusa.jpg",
+    "src": "Wikimedia Commons (Tariskal, CC0)",
+    "water": {
+     "months": [
+      18,
+      18,
+      18,
+      18,
+      30,
+      30,
+      30,
+      30,
+      18,
+      18,
+      21,
+      21
+     ],
+     "growNote": "춘추 성장기 · 완전히 마른 뒤 저면관수, 2~3주",
+     "restNote": "여름·한겨울 · 월 1~2회 소량"
+    }
+   },
+   {
+    "no": 10,
+    "name": "미니부르게리",
+    "img": "plants/10-conophytum-burgeri.jpg",
+    "src": "Wikimedia Commons (Fauzhaid, CC0)",
+    "water": {
+     "months": [
+      14,
+      21,
+      21,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      21,
+      14,
+      14
+     ],
+     "growNote": "동형 성장기 · 소량씩 저녁 관수, 2~3주",
+     "restNote": "여름 휴면기 · 완전 단수, 껍질 속 휴면"
+    }
+   },
+   {
+    "no": 11,
+    "name": "불바인 하월소이데스",
+    "img": "plants/11-bulbine-haworthioides.jpg",
+    "src": "iNaturalist photo 16010330",
+    "water": {
+     "months": [
+      14,
+      14,
+      14,
+      14,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      14,
+      14,
+      14
+     ],
+     "growNote": "동형 성장기 · 잎이 있으면 흙 마를 때 저녁 관수",
+     "restNote": "여름 휴면기 · 완전 단수, 덩이뿌리 썩음 주의"
+    }
+   },
+   {
+    "no": 12,
+    "name": "구갑룡",
+    "img": "plants/12-dioscorea-elephantipes.jpg",
+    "src": "iNaturalist @omar_cervantes (CC BY 4.0)",
+    "water": {
+     "months": [
+      14,
+      7,
+      7,
+      21,
+      "단수",
+      "단수",
+      "단수",
+      "단수",
+      21,
+      14,
+      14,
+      14
+     ],
+     "growNote": "동형 성장기 · 마르면 흠뻑, 1~2주",
+     "restNote": "여름 휴면기 · 완전 단수, 덩굴 마름은 정상"
+    }
+   },
+   {
+    "no": 13,
+    "name": "흑룡각",
+    "img": "plants/13-orbea-melanantha.jpg",
+    "src": "iNaturalist @mrpopp (CC BY 4.0)",
+    "water": {
+     "months": [
+      21,
+      30,
+      14,
+      14,
+      21,
+      21,
+      21,
+      21,
+      14,
+      14,
+      30,
+      30
+     ],
+     "growNote": "성장기 · 흙이 마르면 충분히, 약 2주",
+     "restNote": "휴면기 · 월 1~2회로 절제"
+    }
+   },
+   {
+    "no": 14,
+    "name": "화이트라코비",
+    "img": "plants/14-mammillaria-white-racovi.jpg",
+    "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)",
+    "water": {
+     "months": [
+      30,
+      "단수",
+      21,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      21,
+      "단수",
+      "단수"
+     ],
+     "growNote": "성장기 · 완전히 마른 뒤 흠뻑, 2주~월 1회",
+     "restNote": "겨울 휴면기 · 거의 단수, 5~10°C 서늘하게"
+    }
+   }
+  ],
+  "waterNote": "months는 1~12월 권장 급수 간격(일)이며 \"단수\"는 물을 주지 않는 휴면기입니다. index.html의 PLANT_WATER와 같은 값입니다."
+ }
 }
