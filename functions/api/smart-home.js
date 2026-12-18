@@ -362,7 +362,7 @@ export async function onRequestGet(context) {
 
 /* POST /api/smart-home  { device: '전등', code: 'switch_1', value: true }
  * TUYA_DEVICES에 등록된 기기만 제어할 수 있고, 허용 코드·값은 기기 타입별로 제한합니다.
- *   switch:   switch_* / switch_led_* (boolean)
+ *   switch:   switch_* / switch_led_* (boolean), bright_value_* (10-1000, 식물등 밝기)
  *   purifier: switch (boolean), mode ('Air_Purifier'|'Humidifier')
  *   fanlight: switch_led·fan_switch(boolean), work_mode·fan_mode·fan_direction(enum),
  *             bright_value(10-1000)·temp_value(0-1000)·fan_speed(1-100)·
@@ -394,7 +394,11 @@ const FANLIGHT_RULES = {
 function commandOk(target, code, value) {
   if (!target || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(code)) return false;
   if (target.type === 'switch') {
-    return /^switch(_led)?_\d+$/.test(code) && typeof value === 'boolean';
+    if (/^switch(_led)?_\d+$/.test(code)) return typeof value === 'boolean';
+    if (/^bright_value_\d+$/.test(code)) {
+      return Number.isInteger(value) && value >= 10 && value <= 1000;
+    }
+    return false;
   }
   if (target.type === 'purifier') {
     if (code === 'switch') return typeof value === 'boolean';

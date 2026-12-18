@@ -3805,7 +3805,7 @@
   };
   const SH_DP_KO = {
     switch: '전원', switch_led: '조명', fan_switch: '팬',
-    work_mode: '조명 모드', bright_value: '밝기', temp_value: '색온도',
+    work_mode: '조명 모드', bright_value: '밝기', bright_value_1: '밝기', temp_value: '색온도',
     colour_data: '색상', fan_mode: '팬 모드', fan_speed: '팬 속도',
     fan_direction: '팬 방향', countdown: '타이머', countdown_left_fan: '팬 타이머 남은 시간',
     fan_speed_enum: '팬 속도', air_quality: '공기질', pm25: 'PM2.5', tvoc: 'TVOC',
@@ -4065,6 +4065,12 @@
           })
         : shGenericRows(dev);
       if (dev.name === '식물등') {
+        const dp = dev.status || {};
+        if (typeof dp.bright_value_1 === 'number') {
+          body.push(shRow('밝기', shSlider(dev, 'bright_value_1', 10, 1000, 10,
+            dp.bright_value_1,
+            function (v) { return Math.round(v / 10) + '%'; })));
+        }
         body.push(shRow('예약', el('span', { class: 'sh-sched' }, plantLightScheduleText())));
       }
       if (dev.name === '전등' && moodDev) {
