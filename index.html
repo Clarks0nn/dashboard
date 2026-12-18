@@ -2669,16 +2669,33 @@
     return true;
   }
 
+  /* 마지막으로 허용된 현재 위치를 캐시해, 다음 접속 때 위치를 다시 못 받아도
+     그 지점 날씨를 유지합니다. 권한 팝업은 브라우저가 허용 여부를 기억합니다. */
+  const WX_SPOT_KEY = 'dashboard.wxSpot.v1';
+  function loadCachedSpot() {
+    try {
+      const raw = localStorage.getItem(WX_SPOT_KEY);
+      if (!raw) return null;
+      const v = JSON.parse(raw);
+      if (!v || !hasNum(v.lat) || !hasNum(v.lon)) return null;
+      return { lat: Number(v.lat), lon: Number(v.lon), label: str(v.label) || '현재 위치' };
+    } catch (e) { return null; }
+  }
+  function saveCachedSpot(spot) {
+    try { localStorage.setItem(WX_SPOT_KEY, JSON.stringify(spot)); } catch (e) { /* noop */ }
+  }
+
   async function refreshWeather() {
     if (WX.pending) return;
     WX.pending = true;
     WX.triedAt = new Date();
     try {
-      let spot = WX.home;
+      let spot = loadCachedSpot() || WX.home;
       const pos = await getPosition();
       if (pos) {
         const label = await placeNameOf(pos.lat, pos.lon);
         spot = { lat: pos.lat, lon: pos.lon, label: label || '현재 위치' };
+        saveCachedSpot(spot);
       }
       WX.spot = spot;
       const got = await Promise.all([
@@ -2949,7 +2966,10 @@
 
   function buildHomeHero(w) {
     const headBits = [];
-    if (w.place) headBits.push(w.place.split(' ').pop());
+    if (w.place) {
+      const placeBits = w.place.split(' ').filter(Boolean);
+      headBits.push(placeBits.slice(-2).join(' ') || '평택');
+    }
     if (w.live) headBits.push('실시간');
     headBits.push((kstStamp(w.observedAt) || '방금') + (w.live ? ' 기준' : ' 관측'));
 
