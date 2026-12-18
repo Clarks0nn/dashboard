@@ -228,7 +228,24 @@ function bucketAverage(points, start, end) {
     .sort(function (a, b) { return a[0] - b[0]; });
 }
 
-function parsePurifier(name, device) {
+/* mode DP는 표준 명령에 매핑되지 않아 /v1.0/devices/{id} 상태에 안 나옵니다.
+ * things shadow properties에서 읽어 옵니다. 실패하면 null (카드 표시는 생략). */
+async function purifierMode(env, token, deviceId) {
+  try {
+    const result = await tuyaGet(env,
+      '/v2.0/cloud/thing/' + encodeURIComponent(deviceId) + '/shadow/properties', token);
+    const props = (result && result.properties) || result || [];
+    if (Array.isArray(props)) {
+      for (const p of props) {
+        if (p && p.code === 'mode'
+            && (p.value === 'Air_Purifier' || p.value === 'Humidifier')) return p.value;
+      }
+    }
+  } catch (e) { /* shadow 조회 실패 시 모드 없이 동작 */ }
+  return null;
+}
+
+function parsePurifier(name, device, mode) {
   const dp = statusMap(device.status);
   const scaled = function (v) {
     return typeof v === 'number' ? (Math.abs(v) > 60 ? v / 10 : v) : null;
@@ -244,12 +261,14 @@ function parsePurifier(name, device) {
     temp: scaled(typeof dp.temp_indoor === 'number' ? dp.temp_indoor : dp.temp),
     humidity: scaled(typeof dp.humidity === 'number' ? dp.humidity : dp.humidity_value),
     fanSpeed: typeof dp.fan_speed_enum === 'string' ? dp.fan_speed_enum : null,
+    mode: (mode === 'Air_Purifier' || mode === 'Humidifier') ? mode
+      : (dp.mode === 'Air_Purifier' || dp.mode === 'Humidifier' ? dp.mode : null),
     filterLife: typeof dp.filter_life === 'number' ? dp.filter_life : null
   };
 }
 
 /* 스마트홈 탭용 전체 기기 항목. 상태 DP 원본(status)과 타입별 파싱 필드를 함께 담습니다. */
-function parseDevice(config, device) {
+function parseDevice(config, device, mode) {
   const entry = {
     name: config.name,
     type: config.type || 'generic',
@@ -265,7 +284,7 @@ function parseDevice(config, device) {
   } else if (entry.type === 'switch') {
     entry.channels = parseSwitch(config.name, device).channels;
   } else if (entry.type === 'purifier') {
-    const parsed = parsePurifier(config.name, device);
+    const parsed = parsePurifier(config.name, device, mode);
     entry.on = parsed.on;
     entry.code = parsed.code;
     entry.pm25 = parsed.pm25;
@@ -274,6 +293,8 @@ function parseDevice(config, device) {
     entry.temp = parsed.temp;
     entry.humidity = parsed.humidity;
     entry.fanSpeed = parsed.fanSpeed;
+    entry.mode = parsed.mode;
+    if (parsed.mode) entry.status.mode = parsed.mode;
     entry.filterLife = parsed.filterLife;
   }
   return entry;
@@ -309,7 +330,9 @@ export async function onRequestGet(context) {
 
     const results = await Promise.all(devices.map(async function (d) {
       const device = await tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token);
-      return { config: d, device: device };
+      const mode = d.type === 'purifier'
+        ? await purifierMode(env, token, d.id) : null;
+      return { config: d, device: device, mode: mode };
     }));
 
     const sensors = [];
@@ -317,9 +340,9 @@ export async function onRequestGet(context) {
     const purifiers = [];
     const allDevices = [];
     for (const r of results) {
-      allDevices.push(parseDevice(r.config, r.device));
+      allDevices.push(parseDevice(r.config, r.device, r.mode));
       if (r.config.type === 'sensor') sensors.push(parseSensor(r.config.name, r.device));
-      else if (r.config.type === 'purifier') purifiers.push(parsePurifier(r.config.name, r.device));
+      else if (r.config.type === 'purifier') purifiers.push(parsePurifier(r.config.name, r.device, r.mode));
       else if (r.config.type === 'switch') switches.push(parseSwitch(r.config.name, r.device));
       /* fanlight/generic은 홈 패널에 넣지 않고 devices에만 담습니다. */
     }
@@ -340,7 +363,7 @@ export async function onRequestGet(context) {
 /* POST /api/smart-home  { device: '전등', code: 'switch_1', value: true }
  * TUYA_DEVICES에 등록된 기기만 제어할 수 있고, 허용 코드·값은 기기 타입별로 제한합니다.
  *   switch:   switch_* / switch_led_* (boolean)
- *   purifier: switch (boolean)
+ *   purifier: switch (boolean), mode ('Air_Purifier'|'Humidifier')
  *   fanlight: switch_led·fan_switch(boolean), work_mode·fan_mode·fan_direction(enum),
  *             bright_value(10-1000)·temp_value(0-1000)·fan_speed(1-100)·
  *             countdown(0-86400)·countdown_left_fan(0-540) 숫자,
@@ -374,7 +397,9 @@ function commandOk(target, code, value) {
     return /^switch(_led)?_\d+$/.test(code) && typeof value === 'boolean';
   }
   if (target.type === 'purifier') {
-    return code === 'switch' && typeof value === 'boolean';
+    if (code === 'switch') return typeof value === 'boolean';
+    if (code === 'mode') return value === 'Air_Purifier' || value === 'Humidifier';
+    return false;
   }
   if (target.type === 'fanlight') {
     const rule = FANLIGHT_RULES[code];
@@ -414,9 +439,19 @@ export async function onRequestPost(context) {
 
   try {
     const token = await getToken(env);
-    await tuyaRequest(env, 'POST',
-      '/v1.0/devices/' + encodeURIComponent(target.id) + '/commands',
-      { commands: [{ code: code, value: body.value }] }, token);
+    try {
+      await tuyaRequest(env, 'POST',
+        '/v1.0/devices/' + encodeURIComponent(target.id) + '/commands',
+        { commands: [{ code: code, value: body.value }] }, token);
+    } catch (e) {
+      /* mode처럼 표준 명령에 매핑되지 않은 DP는 shadow properties 발행으로 보냅니다. */
+      if (!(target.type === 'purifier' && code === 'mode')) throw e;
+      const props = {};
+      props[code] = body.value;
+      await tuyaRequest(env, 'POST',
+        '/v2.0/cloud/thing/' + encodeURIComponent(target.id) + '/shadow/properties',
+        { properties: JSON.stringify(props) }, token);
+    }
     return reply({ ok: true, device: target.name, code: code, value: body.value });
   } catch (err) {
     return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);

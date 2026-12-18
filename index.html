@@ -3673,7 +3673,8 @@
   }
 
   const SH_AIR_KO = { good: '좋음', mild: '양호', medium: '보통', severe: '나쁨' };
-  const SH_FAN_KO = { low: '약', mid: '중', high: '강', auto: '자동' };
+  const SH_FAN_KO = { low: '약', mid: '중', high: '강', turbo: '터보', auto: '자동' };
+  const SH_MODE_KO = { Air_Purifier: '공기청정', Humidifier: '가습' };
 
   function shPurifierRow(p) {
     const chip = el('button', {
@@ -3694,7 +3695,11 @@
     if (typeof p.humidity === 'number') info.push(el('span', null, '습도 ', el('b', null, Math.round(p.humidity) + '%')));
     if (typeof p.temp === 'number') info.push(el('span', null, '온도 ', el('b', null, (Math.round(p.temp * 10) / 10).toFixed(1) + '℃')));
     if (p.fanSpeed) info.push(el('span', null, '팬 ', el('b', null, SH_FAN_KO[p.fanSpeed] || p.fanSpeed)));
-    return el('div', { class: 'sh-pur' }, chip,
+    const modeSeg = p.mode
+      ? shSeg({ name: p.name, online: p.online }, 'mode',
+          [['Air_Purifier', '공기청정'], ['Humidifier', '가습']], p.mode)
+      : null;
+    return el('div', { class: 'sh-pur' }, chip, modeSeg,
       info.length ? el('div', { class: 'sh-pur-info' }, info) : null);
   }
 
@@ -4040,6 +4045,10 @@
       body = shFanlightRows(dev);
     } else if (dev.type === 'purifier') {
       body.push(shRow('전원', shToggle(dev, dev.code || 'switch', dev.on === true, dev.name)));
+      if (dev.mode) {
+        body.push(shRow('모드', shSeg(dev, 'mode',
+          [['Air_Purifier', '공기청정'], ['Humidifier', '가습']], dev.mode)));
+      }
       const info = [];
       if (typeof dev.pm25 === 'number') info.push(['PM2.5', String(Math.round(dev.pm25))]);
       if (dev.airQuality) info.push(['공기질', SH_AIR_KO[dev.airQuality] || dev.airQuality]);
