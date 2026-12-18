@@ -4032,7 +4032,7 @@
     });
   }
 
-  function shDeviceCard(dev) {
+  function shDeviceCard(dev, moodDev) {
     const head = el('div', { class: 'sh-dev-head' },
       el('span', { class: 'sh-dev-name' }, dev.name),
       el('span', { class: 'sh-dev-type' }, SH_TYPE_KO[dev.type] || '기기'),
@@ -4067,6 +4067,10 @@
       if (dev.name === '식물등') {
         body.push(shRow('예약', el('span', { class: 'sh-sched' }, plantLightScheduleText())));
       }
+      if (dev.name === '전등' && moodDev) {
+        const mch = (Array.isArray(moodDev.channels) && moodDev.channels[0]) || { code: 'switch_1', on: moodDev.on };
+        body.push(shRow('무드등', shToggle(moodDev, mch.code, mch.on, '무드등')));
+      }
     } else if (dev.type === 'fanlight') {
       body = shFanlightRows(dev);
     } else if (dev.type === 'purifier') {
@@ -4098,7 +4102,14 @@
       grid.replaceChildren(el('p', { class: 'sh-dev-note' }, '등록된 기기가 없어요.'));
       return;
     }
-    grid.replaceChildren(...shDevices.map(shDeviceCard));
+    const moodDev = shDevices.find(function (d) { return d.name === '무드등'; });
+    const hasLight = shDevices.some(function (d) { return d.name === '전등'; });
+    const list = hasLight && moodDev
+      ? shDevices.filter(function (d) { return d.name !== '무드등'; })
+      : shDevices;
+    grid.replaceChildren(...list.map(function (d) {
+      return shDeviceCard(d, d.name === '전등' ? moodDev : null);
+    }));
   }
 
   function renderMarket() {
