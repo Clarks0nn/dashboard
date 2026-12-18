@@ -1358,6 +1358,9 @@
   .sh-dp{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-all;text-align:right}
   .sh-dp b{color:#eef1f8;font-weight:800}
   .sh-dev-note{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--dim)}
+  .sh-sched{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+  .sh-chip-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .sh-chip-sched{font-size:10px;font-weight:650;color:var(--dim);padding-left:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sh-dev .sh-vals{margin-top:2px}
   /* 실링팬 카드: 전체 너비로 길게, 조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
   .sh-dev.sh-fan{
@@ -3650,6 +3653,22 @@
     );
   }
 
+  /* 식물등 예약은 Smart Life 앱 타이머라 API로 읽을 수 없어 고정 문구로 표시합니다.
+     매일 06:30 켜짐 ~ 16:30 꺼짐 (한국 시간). */
+  function plantLightScheduleText() {
+    const kst = new Date(Date.now() + 9 * 3600000);
+    const mins = kst.getUTCHours() * 60 + kst.getUTCMinutes() + kst.getUTCSeconds() / 60;
+    const ON = 6 * 60 + 30, OFF = 16 * 60 + 30;
+    let nextLabel, diff;
+    if (mins < ON) { nextLabel = '06:30 켜짐'; diff = ON - mins; }
+    else if (mins < OFF) { nextLabel = '16:30 꺼짐'; diff = OFF - mins; }
+    else { nextLabel = '내일 06:30 켜짐'; diff = 24 * 60 - mins + ON; }
+    const total = Math.ceil(diff);
+    const h = Math.floor(total / 60), m = total % 60;
+    const remain = h ? h + '시간 ' + m + '분' : m + '분';
+    return '예약 06:30~16:30 · ' + nextLabel + '까지 ' + remain;
+  }
+
   function shSwitchChips(sw) {
     const channels = Array.isArray(sw.channels) && sw.channels.length ? sw.channels : [{ label: '', on: sw.on }];
     return channels.map(function (ch) {
@@ -3668,6 +3687,10 @@
         label,
         el('span', { class: 'st' }, sw.online ? (ch.on ? '켜짐' : '꺼짐') : '오프라인')
       );
+      if (sw.name === '식물등') {
+        return el('span', { class: 'sh-chip-wrap' }, chip,
+          el('span', { class: 'sh-chip-sched' }, plantLightScheduleText()));
+      }
       return chip;
     });
   }
@@ -4041,6 +4064,9 @@
             return shRow(label, shToggle(dev, ch.code, ch.on, label));
           })
         : shGenericRows(dev);
+      if (dev.name === '식물등') {
+        body.push(shRow('예약', el('span', { class: 'sh-sched' }, plantLightScheduleText())));
+      }
     } else if (dev.type === 'fanlight') {
       body = shFanlightRows(dev);
     } else if (dev.type === 'purifier') {
