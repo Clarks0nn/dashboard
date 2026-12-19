@@ -931,7 +931,11 @@
 
   /* home: football (리버풀·인천) */
   .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,16px);position:relative;z-index:1;align-items:start}
-  @media (max-width:980px){ .fb-grid{grid-template-columns:1fr} }
+  /* 모바일(하단 메뉴 기준 1023px 이하): 구단 카드가 한 줄씩 전체 너비 */
+  @media (max-width:1023px){
+    .fb-grid{grid-template-columns:minmax(0,1fr)}
+    .fb-grid > .fb-panel{grid-column:1 / -1;width:100%;min-width:0}
+  }
   .fb-panel{margin:0;border-top:3px solid var(--accent)}
   .fb-panel h2{display:flex;align-items:center;gap:8px;line-height:1.25}
   .fb-panel .fb-crest{flex:0 0 auto;width:24px;height:24px;font-size:9px;background:transparent;border-radius:0;box-shadow:none;overflow:hidden}
@@ -1154,6 +1158,8 @@
   .cal-note .t.b-closed{color:var(--muted);background:rgba(255,255,255,.07)}
   .cal-note .t.b-plant{color:#8ee9c0;background:rgba(61,220,151,.13)}
   .cal-note .t.b-plant.b-due{color:#ffb3bd;background:rgba(255,107,122,.15)}
+  .cal-note .t.b-liv{color:#ffb3bd;background:rgba(255,85,102,.15)}
+  .cal-note .t.b-inc{color:#a8ccff;background:rgba(79,156,255,.15)}
   /* 고른 날짜의 할 일: 체크박스 줄 하나씩, 누르면 그 자리에서 완료 처리 */
   .cal-todos{display:flex;flex-direction:column;gap:1px;margin-top:2px}
   .cal-todo{
@@ -4741,6 +4747,24 @@
     return map;
   }
 
+  /* 특정 날짜(KST)의 경기 목록 → 달력 날짜 상세 표시용 */
+  function footballOnDay(iso) {
+    const out = [];
+    for (const team of footballTeams) {
+      const list = Array.isArray(team.schedule) ? team.schedule : [];
+      for (const m of list) {
+        const d = new Date(m.date);
+        if (isNaN(d.getTime())) continue;
+        const day = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(d);
+        if (day === iso) out.push({ team: team, match: m });
+      }
+    }
+    out.sort(function (a, b) { return a.match.date < b.match.date ? -1 : 1; });
+    return out;
+  }
+
 
   function fbDetailBox(team) {
     const d = team.detail;
@@ -6215,12 +6239,13 @@
       const evs = eventsOnDay(events, iso);
       const pots = marks.get(iso) || [];
       const dayTodos = todos.filter(function (t) { return t && t.due === iso; });
+      const dayMatches = footballOnDay(iso);
       const dateRow = el('div', { class: 'cal-row cal-row-date' }, el('b', null, sm + '/' + sd + '(' + dowOf(iso) + ')'));
       const rows = [dateRow];
-      if (!evs.length && !pots.length && !dayTodos.length) {
+      if (!evs.length && !pots.length && !dayTodos.length && !dayMatches.length) {
         dateRow.append(el('span', { class: 'cal-row-txt cal-empty' }, ' · 일정 없음'));
       } else {
-        if (!evs.length && (pots.length || !dayTodos.length)) {
+        if (!evs.length && (pots.length || dayMatches.length || !dayTodos.length)) {
           rows.push(el('div', { class: 'cal-row' },
             el('span', { class: 'cal-row-txt cal-empty' }, '캠핑 일정 없음')));
         }
@@ -6239,6 +6264,22 @@
                 [ev.campName, ev.site].filter(Boolean).join(' ')
                 + (ev.nights ? ' · ' + ev.nights + '박' : ''))));
           }
+        });
+        dayMatches.forEach(function (x) {
+          const m = x.match;
+          const time = new Intl.DateTimeFormat('ko-KR', {
+            timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
+          }).format(new Date(m.date));
+          const score = (m.homeScore != null && m.awayScore != null)
+            ? ' ' + m.homeScore + ':' + m.awayScore + ' ' : ' vs ';
+          rows.push(el('div', { class: 'cal-row' },
+            el('span', { class: 't ' + (x.team.id === 'liverpool' ? 'b-liv' : 'b-inc') },
+              x.team.id === 'liverpool' ? '리버풀' : '인천'),
+            el('span', { class: 'cal-row-txt' },
+              time + ' ' + m.home + score + m.away
+              + (m.isHome ? ' (홈)' : ' (원정)')
+              + (m.competition ? ' · ' + m.competition : '')
+              + (m.venue ? ' · ' + m.venue : ''))));
         });
         if (pots.length) {
           const late = daysFromToday(iso) || 0; /* +면 이미 지난 물줄 날 */
@@ -6292,7 +6333,7 @@
     if (dueNow) {
       kids.push(el('span', { class: 'cal-due' }, '물주기 지난 화분 ' + dueNow + '종 · 화분관리 탭에서 물 준 날 기록'));
     }
-    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정·할 일과 물줄 화분이 표시됩니다.'));
+    kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정·할 일·경기와 물줄 화분이 표시됩니다.'));
     calNoteEl.replaceChildren.apply(calNoteEl, kids);
   }
 
