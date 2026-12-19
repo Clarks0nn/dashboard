@@ -3,7 +3,7 @@
  * GET /api/football
  *   → { ok, updatedAt, teams:[{ id, name, next, recent:[…], source }], errors:[…] }
  *
- * 리버풀은 ESPN 공개 API(전 대회 일정), 인천은 네이버 스포츠 K리그 일정 API에서
+ * 리버풀은 ESPN 공개 API(전 대회 일정), 인천은 K리그 공식 일정 API에서
  * 서버(엣지)가 대신 읽어 옵니다. 브라우저 직접 호출은 CORS에 막힐 수 있어
  * market.js와 같은 방식으로 서버에서 JSON으로 돌려줍니다.
  * 인천은 시즌 종료 후 다음 시즌 일정이 발표되기 전까지 next가 null입니다.
@@ -120,83 +120,113 @@ async function fetchLiverpool(errors) {
   ]);
   let next = null;
   let recent = [];
+  let schedule = [];
   if (results[0].status === 'fulfilled') {
     const events = (results[0].value.events || []).map(espnMatch).filter(Boolean);
     next = events.find(function (m) { return m.status !== 'post'; }) || null;
+    schedule = schedule.concat(events);
   } else {
     errors.push('liverpool fixture ' + (results[0].reason && results[0].reason.message));
   }
   if (results[1].status === 'fulfilled') {
-    recent = (results[1].value.events || []).map(espnMatch)
-      .filter(function (m) { return m && m.status === 'post'; })
-      .slice(0, 2);
+    const past = (results[1].value.events || []).map(espnMatch).filter(Boolean);
+    recent = past.filter(function (m) { return m.status === 'post'; }).slice(0, 2);
+    schedule = schedule.concat(past);
   } else {
     errors.push('liverpool past ' + (results[1].reason && results[1].reason.message));
   }
   if (!next && !recent.length) return null;
-  return { id: 'liverpool', name: '리버풀FC', next: next, recent: recent, source: 'ESPN' };
+  return { id: 'liverpool', name: '리버풀FC', next: next, recent: recent, schedule: schedule, source: 'ESPN' };
 }
 
-/* ---------- 인천유나이티드 (네이버 스포츠 K리그) ---------- */
+/* ---------- 인천유나이티드 (K리그 공식 일정) ---------- */
+/* 네이버 스포츠 API는 Cloudflare 엣지에서 520/시간초과로 막혀
+   K리그 공식 사이트의 월별 일정 JSON(getScheduleList.do)을 씁니다. */
 
-function ymd(date) {
-  return date.toISOString().slice(0, 10);
+async function kleagueMonth(leagueId, year, month) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  try {
+    const res = await fetch('https://www.kleague.com/getScheduleList.do', {
+      method: 'POST',
+      headers: {
+        'User-Agent': UA,
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/plain, */*',
+        'Accept-Language': 'ko-KR,ko;q=0.9',
+        Referer: 'https://www.kleague.com/schedule.do'
+      },
+      body: JSON.stringify({ leagueId: String(leagueId), year: String(year), month: String(month) }),
+      signal: controller.signal,
+      cf: { cacheTtl: 0, cacheEverything: false }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const list = json && json.data && Array.isArray(json.data.scheduleList)
+      ? json.data.scheduleList : [];
+    return list.filter(function (g) {
+      return /인천|INCHEON/i.test((g.homeTeamName || '') + ' ' + (g.awayTeamName || ''));
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-async function fetchIncheonWindow(categoryId, from, to) {
-  const url = 'https://api-gw.sports.naver.com/schedule/games' +
-    '?fields=basic,schedule,homeTeam,awayTeam&upperCategoryId=kfootball' +
-    '&categoryId=' + categoryId + '&fromDate=' + from + '&toDate=' + to + '&size=1000';
-  const json = await getJSON(url, 'https://m.sports.naver.com/kfootball/index');
-  const games = json && json.result && Array.isArray(json.result.games) ? json.result.games : [];
-  return games.filter(function (g) {
-    return (g.homeTeamName || '').includes('인천') || (g.awayTeamName || '').includes('인천');
-  });
-}
-
-function naverMatch(g) {
-  const finished = g.statusCode === 'RESULT';
-  const live = !finished && g.statusNum >= 2 && g.statusNum < 4 && !g.cancel;
+function kleagueMatch(g, leagueId) {
+  const finished = g.endYn === 'Y' || g.gameStatus === 'FE';
+  const live = !finished && g.gameStatus && g.gameStatus !== 'BE' && g.gameStatus !== 'FE';
+  const date = g.gameDate
+    ? g.gameDate.replace(/\./g, '-') + 'T' + (g.gameTime || '00:00') + ':00+09:00'
+    : null;
   return {
-    /* gameDateTime은 KST 기준이라 +09:00을 붙여 ISO로 만듭니다 */
-    date: g.gameDateTime ? g.gameDateTime + '+09:00' : null,
-    competition: g.categoryName || 'K리그',
+    date: date,
+    competition: 'K리그' + leagueId,
     home: g.homeTeamName,
     away: g.awayTeamName,
-    homeScore: finished || live ? g.homeTeamScore : null,
-    awayScore: finished || live ? g.awayTeamScore : null,
-    venue: g.stadium || null,
+    homeScore: finished || live ? g.homeGoal : null,
+    awayScore: finished || live ? g.awayGoal : null,
+    venue: g.fieldNameFull || g.fieldName || null,
     status: finished ? 'post' : live ? 'in' : 'pre',
-    isHome: (g.homeTeamName || '').includes('인천')
+    isHome: /인천|INCHEON/i.test(g.homeTeamName || '')
   };
 }
 
-async function fetchIncheon(errors) {
-  const now = Date.now();
-  const pastFrom = ymd(new Date(now - 200 * 86400000));
-  const today = ymd(new Date(now));
-  const futureTo = ymd(new Date(now + 300 * 86400000));
-  const windows = [];
-  for (const cat of ['kleague', 'kleague2']) {
-    windows.push(fetchIncheonWindow(cat, pastFrom, today));
-    windows.push(fetchIncheonWindow(cat, today, futureTo));
-  }
-  const results = await Promise.allSettled(windows);
-  const byId = {};
+async function fetchIncheonLeague(leagueId, months, errors) {
+  const results = await Promise.allSettled(months.map(function (ym) {
+    return kleagueMonth(leagueId, ym[0], ym[1]);
+  }));
+  const matches = [];
   results.forEach(function (r, i) {
     if (r.status === 'fulfilled') {
-      r.value.forEach(function (g) { byId[g.gameId] = g; });
+      r.value.forEach(function (g) { matches.push(kleagueMatch(g, leagueId)); });
     } else {
-      errors.push('incheon window' + i + ' ' + (r.reason && r.reason.message));
+      errors.push('incheon kleague' + leagueId + ' ' + months[i].join('-') + ' ' +
+        (r.reason && r.reason.message));
     }
   });
-  const matches = Object.values(byId).map(naverMatch)
-    .filter(function (m) { return m.date; })
-    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  return matches.filter(function (m) { return m.date; });
+}
+
+async function fetchIncheon(errors) {
+  /* 최근 2개월 + 앞으로 4개월. 시즌 일정이 발표되면 다음 경기가 자동으로 잡힙니다. */
+  const now = new Date(Date.now() + 9 * 3600000); /* KST 기준 연/월 */
+  const months = [];
+  for (let off = -2; off <= 4; off++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + off, 1));
+    months.push([d.getUTCFullYear(), d.getUTCMonth() + 1]);
+  }
+  let matches = await fetchIncheonLeague(1, months, errors);
+  if (!matches.length) {
+    matches = await fetchIncheonLeague(2, months, errors);
+  }
   if (!matches.length) return null;
+  matches.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   const next = matches.find(function (m) { return m.status !== 'post'; }) || null;
   const recent = matches.filter(function (m) { return m.status === 'post'; }).slice(-2).reverse();
-  return { id: 'incheon', name: '인천유나이티드', next: next, recent: recent, source: '네이버 스포츠' };
+  return {
+    id: 'incheon', name: '인천유나이티드', next: next, recent: recent,
+    schedule: matches, source: 'K리그 공식'
+  };
 }
 
 export async function onRequestGet() {

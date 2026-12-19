@@ -1091,6 +1091,8 @@
   .cal-day.today .cal-todo-dot{box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 7px rgba(255,85,102,.65)}
   .cal-mark{display:block;flex:0 0 auto;width:12px;height:12px;font-size:12px;line-height:1;font-style:normal;min-width:0;padding:0;border:0;text-align:center}
   .cal-mark.m-res{color:#3ddc97}
+  .cal-mark.m-liv{color:#ff5566}
+  .cal-mark.m-inc{color:#4f9cff}
   /* 화분 물주기: 예정은 초록 화분, 물줄 날이 지난 날은 붉은 화분 + 종수 */
   .cal-plant{display:inline-flex;align-items:center;flex:0 0 auto;color:#f6b96b;line-height:0}
   .cal-plant.due{color:#f87171}
@@ -1940,6 +1942,7 @@
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
     <button class="tab" type="button" role="tab" data-tab="smarthome" aria-selected="false" aria-controls="pane-smarthome"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg>스마트홈</button>
     <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시·뉴스</button>
+    <button class="tab" type="button" role="tab" data-tab="sports" aria-selected="false" aria-controls="pane-sports"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>스포츠</button>
     <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-n">14</span><span class="tab-dot" aria-hidden="true"></span></button>
   </nav>
 
@@ -1969,6 +1972,8 @@
           <span><svg class="cal-mark pot" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot"/></svg>물주기 예정</span>
           <span><svg class="cal-mark pot pot-due" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot-due"/></svg>물줄 날</span>
           <span><i class="cal-dot d-todo" aria-hidden="true"></i>할 일</span>
+          <span><svg class="cal-mark m-liv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>리버풀 경기</span>
+          <span><svg class="cal-mark m-inc" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>인천 경기</span>
         </div>
         <div class="cal-note" id="calNote"></div>
         <div class="merged-todo">
@@ -2007,16 +2012,6 @@
       </div>
     </div>
 
-    <section class="panel" id="footballPanel" aria-label="축구 경기 일정" style="--accent:#ff8f9b">
-      <div class="panel-head">
-        <div style="min-width:0">
-          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg> 축구 경기</h2>
-          <p class="panel-sub">리버풀FC · 인천유나이티드 다음 경기와 최근 결과</p>
-        </div>
-        <div class="badge-wrap"><span class="pill-snap" id="fbStamp">불러오는 중</span></div>
-      </div>
-      <div class="fb-grid" id="fbGrid"></div>
-    </section>
 
   </div>
 
@@ -2062,6 +2057,19 @@
       <div class="badge-wrap"><span class="pill-snap" id="newsStamp">불러오는 중</span></div>
     </div>
     <ul class="news-list" id="newsList"></ul>
+  </section>
+  </div>
+
+  <div class="tabpane" id="pane-sports" role="tabpanel" aria-label="스포츠" hidden>
+  <section class="panel" id="footballPanel" aria-label="축구 경기 일정" style="--accent:#ff8f9b">
+    <div class="panel-head">
+      <div style="min-width:0">
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg> 축구 경기</h2>
+        <p class="panel-sub">리버풀FC · 인천유나이티드 다음 경기, 다가오는 일정과 최근 결과</p>
+      </div>
+      <div class="badge-wrap"><span class="pill-snap" id="fbStamp">불러오는 중</span></div>
+    </div>
+    <div class="fb-grid" id="fbGrid"></div>
   </section>
   </div>
 
@@ -2211,7 +2219,7 @@
     ]
   };
 
-  const TABS = ['home', 'smarthome', 'market', 'plants'];
+  const TABS = ['home', 'smarthome', 'market', 'sports', 'plants'];
 
   const state = {
     data: null,
@@ -4664,12 +4672,33 @@
     return { t: '무', c: 'd' };
   }
 
+  let footballTeams = [];
+
+  /* 경기 있는 날 → 달력 축구공 표시 (리버풀 빨강, 인천 파랑) */
+  function footballMarks() {
+    const map = new Map(); /* 'YYYY-MM-DD'(KST) → ['liverpool'|'incheon', …] */
+    for (const team of footballTeams) {
+      const list = Array.isArray(team.schedule) ? team.schedule : [];
+      for (const m of list) {
+        const d = new Date(m.date);
+        if (isNaN(d.getTime())) continue;
+        const iso = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(d);
+        if (!map.has(iso)) map.set(iso, []);
+        if (!map.get(iso).includes(team.id)) map.get(iso).push(team.id);
+      }
+    }
+    return map;
+  }
+
   function renderFootball(data) {
     const grid = document.getElementById('fbGrid');
     const stamp = document.getElementById('fbStamp');
     if (!grid) return;
     grid.textContent = '';
     const teams = data && Array.isArray(data.teams) ? data.teams : [];
+    footballTeams = teams;
     if (!teams.length) {
       grid.appendChild(el('p', { class: 'fb-empty' }, '경기 정보를 불러오지 못했어요.'));
       if (stamp) stamp.textContent = '불러오기 실패';
@@ -4704,6 +4733,23 @@
           '예정된 경기가 없어요. 다음 시즌 일정이 나오면 자동으로 표시돼요.'));
       }
       card.appendChild(nextBox);
+      const upcoming = (Array.isArray(team.schedule) ? team.schedule : [])
+        .filter(function (m) { return m.status !== 'post'; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+        .slice(1, 5);
+      if (upcoming.length) {
+        const up = el('div', { class: 'fb-recent' },
+          el('div', { class: 'fb-recent-k' }, '다가오는 일정'));
+        for (const m of upcoming) {
+          up.appendChild(el('div', { class: 'fb-row' },
+            el('span', { class: 'fb-date' }, fbDateText(m.date, true)),
+            el('span', { class: 'fb-teams' },
+              m.home + ' vs ' + m.away + (m.isHome ? ' (홈)' : ' (원정)') +
+              ' · ' + m.competition)
+          ));
+        }
+        card.appendChild(up);
+      }
       if (Array.isArray(team.recent) && team.recent.length) {
         const rec = el('div', { class: 'fb-recent' },
           el('div', { class: 'fb-recent-k' }, '최근 결과'));
@@ -4731,6 +4777,7 @@
     } catch (e) {
       renderFootball(null);
     }
+    renderCalendar();
   }
 
   async function loadSmartHome() {
@@ -5954,6 +6001,7 @@
       const evs = eventsOnDay(events, iso);
       const pots = marks.get(iso) || [];
       const todoN = todoDays.get(iso) || 0;
+      const fb = fbDays.get(iso) || [];
       const potDays = pots.length ? daysFromToday(iso) : null; /* +면 이미 지난 물줄 날 */
       const classes = ['cal-day'];
       if (dow === 0) classes.push('sun');
@@ -5965,6 +6013,9 @@
         return ev.type === 'res' ? tentMark() : el('i', { class: 'cal-dot d-' + ev.type });
       });
       if (pots.length) dotKids.push(plantMark(pots.length, potDays >= 0));
+      for (const teamId of fb) {
+        dotKids.push(icon('ball', 11, 'cal-mark ' + (teamId === 'liverpool' ? 'm-liv' : 'm-inc')));
+      }
       const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' }, dotKids);
       cells.push(el('button', {
         type: 'button',
@@ -5975,7 +6026,10 @@
           + (iso === todayISO ? ' · 오늘' : '')
           + (evs.length ? ' · 일정 ' + evs.length + '건' : '')
           + (pots.length ? ' · 화분 물주기 ' + pots.length + '종' + (potDays > 0 ? ' (지남)' : (potDays === 0 ? ' (오늘)' : '')) : '')
-          + (todoN ? ' · 할 일 ' + todoN + '개' : ''),
+          + (todoN ? ' · 할 일 ' + todoN + '개' : '')
+          + (fb.length ? ' · ' + fb.map(function (t) {
+              return t === 'liverpool' ? '리버풀 경기' : '인천 경기';
+            }).join(', ') : ''),
         onclick: function () { selectCalDay(iso); }
       }, el('span', { class: 'd' }, String(d)), dots,
         todoN ? el('i', { class: 'cal-todo-dot', 'aria-hidden': 'true' }) : null));
