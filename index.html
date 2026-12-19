@@ -648,7 +648,13 @@
   .mk-chart{position:absolute;right:12px;top:36px;width:42%;max-width:175px;pointer-events:none}
   .mk-chart svg{display:block;width:100%;height:46px}
   .mk-chart-lab{font-size:9px;color:var(--dim);text-align:right;margin-top:1px}
-  @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:900px){
+    .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    /* 좁은 카드에서는 차트가 숫자 위에 겹치지 않게 카드 아래쪽에 둡니다. */
+    .mk{padding-bottom:56px}
+    .mk-chart{top:auto;bottom:6px;width:52%;max-width:150px}
+    .mk-chart svg{height:36px}
+  }
   .mk-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
   .mk-top4{position:relative;z-index:1;margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px}
   .mk-top4-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
