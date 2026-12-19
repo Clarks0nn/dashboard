@@ -1,8 +1,8 @@
-const CACHE = 'sanguk-dashboard-v2';
+const CACHE = 'sanguk-dashboard-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   // API와 HTML은 네트워크 우선 (업데이트가 바로 반영되도록)
   if (url.pathname.startsWith('/api/') || e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: 'no-store' })
         .then((res) => {
           if (e.request.mode === 'navigate' || url.pathname === '/') {
             const copy = res.clone();

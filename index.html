@@ -96,13 +96,16 @@
   .notice-text{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
     mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-  .notice-marquee{display:inline-block;white-space:nowrap;padding-left:100%;
+  .notice-marquee{display:inline-flex;white-space:nowrap;
     animation:notice-scroll 14s linear infinite;will-change:transform}
+  .notice-marquee>span{padding-right:64px}
   .notice-banner:hover .notice-marquee{animation-play-state:paused}
-  @keyframes notice-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  @keyframes notice-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){
     .notice-text{white-space:normal;-webkit-mask-image:none;mask-image:none}
-    .notice-marquee{padding-left:0;white-space:normal;animation:none}
+    .notice-marquee{white-space:normal;animation:none}
+    .notice-marquee>span{padding-right:0}
+    .notice-marquee>span+span{display:none}
   }
   .notice-text a{color:#c9d4ff;font-weight:750}
   .notice-close{
@@ -2662,20 +2665,26 @@
     let dismissed = '';
     try { dismissed = localStorage.getItem(NOTICE_DISMISSED_KEY) || ''; } catch (e) { /* noop */ }
     if (dismissed === notice.key) { noticeBannerEl.hidden = true; noticeKey = notice.key; return; }
+    if (noticeKey === notice.key && !noticeBannerEl.hidden) return;
     noticeKey = notice.key;
     noticeTextEl.textContent = '';
     const track = document.createElement('span');
     track.className = 'notice-marquee';
     track.style.animationDuration = Math.max(10, Math.round(notice.text.length * 0.45)) + 's';
-    if (notice.href) {
-      const a = document.createElement('a');
-      a.href = notice.href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = notice.text;
-      track.appendChild(a);
-    } else {
-      track.textContent = notice.text;
+    for (let i = 0; i < 2; i++) {
+      const item = document.createElement('span');
+      if (i === 1) item.setAttribute('aria-hidden', 'true');
+      if (notice.href) {
+        const a = document.createElement('a');
+        a.href = notice.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = notice.text;
+        item.appendChild(a);
+      } else {
+        item.textContent = notice.text;
+      }
+      track.appendChild(item);
     }
     noticeTextEl.appendChild(track);
     noticeBannerEl.hidden = false;
@@ -6059,8 +6068,16 @@
 </script>
 <script>
   if ('serviceWorker' in navigator) {
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        .then(function (reg) { return reg.update(); })
+        .catch(function () {});
     });
   }
 </script>
