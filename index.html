@@ -928,6 +928,31 @@
     #glance{order:2}
   }
   .home-cols .glance{margin:0}
+
+  /* home: football (리버풀·인천) */
+  .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,16px);margin-top:14px;position:relative;z-index:1}
+  @media (max-width:980px){ .fb-grid{grid-template-columns:1fr} }
+  .fb-club{border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.025)}
+  .fb-club-head{display:flex;align-items:center;gap:9px}
+  .fb-crest{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-content:center;font-size:11px;font-weight:850;letter-spacing:.02em;color:#fff}
+  .fb-crest.liverpool{background:linear-gradient(160deg,#d11317,#8f0d11)}
+  .fb-crest.incheon{background:linear-gradient(160deg,#1b4fa0,#0a1f45)}
+  .fb-club-name{font-size:15px;font-weight:820;letter-spacing:-.015em}
+  .fb-src{margin-left:auto;font-size:10px;color:var(--dim)}
+  .fb-next{margin-top:12px}
+  .fb-next-k{font-size:10px;font-weight:750;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+  .fb-vs{margin-top:4px;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.35}
+  .fb-vs .fb-score{color:var(--accent,#63b3ff);font-variant-numeric:tabular-nums}
+  .fb-meta{margin-top:3px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fb-live{display:inline-block;padding:1px 7px;border-radius:999px;background:rgba(255,92,92,.16);border:1px solid rgba(255,92,92,.4);color:#ffb3b3;font-size:10.5px;font-weight:800}
+  .fb-recent{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.08)}
+  .fb-recent-k{font-size:10px;font-weight:750;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+  .fb-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px;padding:3px 0;font-variant-numeric:tabular-nums}
+  .fb-row .fb-date{flex:0 0 auto;color:var(--dim);font-size:11.5px}
+  .fb-row .fb-teams{flex:1 1 auto;min-width:0}
+  .fb-row .fb-res{flex:0 0 auto;font-weight:800}
+  .fb-res.w{color:#7ee2a8}.fb-res.d{color:var(--muted)}.fb-res.l{color:#ff9aa5}
+  .fb-empty{margin-top:10px;font-size:12.5px;color:var(--muted)}
   .home-cols .glance-grid{grid-template-columns:1fr}
   .home-cols .grid{grid-template-columns:1fr}
   .home-cols .grid[data-count="1"] > .card{display:block;padding:20px 20px 18px}
@@ -1821,6 +1846,13 @@
         <path d="M7.5 9.7h6.3M7.5 12.8h9M7.5 15.9h5" vector-effect="non-scaling-stroke"/>
       </g>
     </symbol>
+    <symbol id="ico-ball" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" vector-effect="non-scaling-stroke"/>
+        <path d="M12 7.5 16 10.4l-1.5 4.6h-5L8 10.4z" vector-effect="non-scaling-stroke"/>
+        <path d="M12 3v4.5M20.6 9.2 16 10.4M17.5 19.3l-3-4.3M6.5 19.3l3-4.3M3.4 9.2 8 10.4" vector-effect="non-scaling-stroke"/>
+      </g>
+    </symbol>
     <symbol id="ico-tent" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 4.4 2.9 20.1h18.2z" vector-effect="non-scaling-stroke"/>
@@ -1974,6 +2006,17 @@
 
       </div>
     </div>
+
+    <section class="panel" id="footballPanel" aria-label="축구 경기 일정" style="--accent:#ff8f9b">
+      <div class="panel-head">
+        <div style="min-width:0">
+          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg> 축구 경기</h2>
+          <p class="panel-sub">리버풀FC · 인천유나이티드 다음 경기와 최근 결과</p>
+        </div>
+        <div class="badge-wrap"><span class="pill-snap" id="fbStamp">불러오는 중</span></div>
+      </div>
+      <div class="fb-grid" id="fbGrid"></div>
+    </section>
 
   </div>
 
@@ -3482,6 +3525,8 @@
     updateAutoBanner();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
+    loadFootball();
+    setInterval(function () { if (!document.hidden) loadFootball(); }, 600000);
     document.getElementById('shTabRefresh').addEventListener('click', loadSmartHome);
     setInterval(function () { if (!document.hidden) loadSmartHome(); }, 300000);
     refreshLive(false, true);
@@ -4593,6 +4638,98 @@
       setTimeout(loadSmartHome, 1500);
     } finally {
       chip.classList.remove('busy');
+    }
+  }
+
+
+  /* ---------- home: football (리버풀·인천) ---------- */
+
+  function fbDateText(iso, withTime) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short',
+      hour: withTime ? '2-digit' : undefined, minute: withTime ? '2-digit' : undefined,
+      hour12: false
+    }).format(d);
+    return parts;
+  }
+
+  function fbResultMark(team, m) {
+    if (m.homeScore == null || m.awayScore == null) return null;
+    const mine = m.isHome ? m.homeScore : m.awayScore;
+    const theirs = m.isHome ? m.awayScore : m.homeScore;
+    if (mine > theirs) return { t: '승', c: 'w' };
+    if (mine < theirs) return { t: '패', c: 'l' };
+    return { t: '무', c: 'd' };
+  }
+
+  function renderFootball(data) {
+    const grid = document.getElementById('fbGrid');
+    const stamp = document.getElementById('fbStamp');
+    if (!grid) return;
+    grid.textContent = '';
+    const teams = data && Array.isArray(data.teams) ? data.teams : [];
+    if (!teams.length) {
+      grid.appendChild(el('p', { class: 'fb-empty' }, '경기 정보를 불러오지 못했어요.'));
+      if (stamp) stamp.textContent = '불러오기 실패';
+      return;
+    }
+    if (stamp) stamp.textContent = '실시간';
+    for (const team of teams) {
+      const card = el('div', { class: 'fb-club' });
+      card.appendChild(el('div', { class: 'fb-club-head' },
+        el('span', { class: 'fb-crest ' + team.id }, team.id === 'liverpool' ? 'LIV' : 'INC'),
+        el('span', { class: 'fb-club-name' }, team.name),
+        el('span', { class: 'fb-src' }, team.source || '')
+      ));
+      const nextBox = el('div', { class: 'fb-next' });
+      if (team.next) {
+        const m = team.next;
+        nextBox.appendChild(el('div', { class: 'fb-next-k' },
+          m.status === 'in' ? '경기 중' : '다음 경기'));
+        const vs = el('div', { class: 'fb-vs' },
+          m.home + ' vs ' + m.away + (m.isHome ? ' (홈)' : ' (원정)'));
+        if (m.status === 'in' && m.homeScore != null) {
+          vs.appendChild(el('span', { class: 'fb-score' },
+            ' ' + m.homeScore + ' : ' + m.awayScore));
+        }
+        nextBox.appendChild(vs);
+        nextBox.appendChild(el('div', { class: 'fb-meta' },
+          fbDateText(m.date, true) + ' · ' + m.competition +
+          (m.venue ? ' · ' + m.venue : '')));
+      } else {
+        nextBox.appendChild(el('div', { class: 'fb-next-k' }, '다음 경기'));
+        nextBox.appendChild(el('div', { class: 'fb-empty' },
+          '예정된 경기가 없어요. 다음 시즌 일정이 나오면 자동으로 표시돼요.'));
+      }
+      card.appendChild(nextBox);
+      if (Array.isArray(team.recent) && team.recent.length) {
+        const rec = el('div', { class: 'fb-recent' },
+          el('div', { class: 'fb-recent-k' }, '최근 결과'));
+        for (const m of team.recent) {
+          const mark = fbResultMark(team, m);
+          rec.appendChild(el('div', { class: 'fb-row' },
+            el('span', { class: 'fb-date' }, fbDateText(m.date, false)),
+            el('span', { class: 'fb-teams' },
+              m.home + ' ' + m.homeScore + ' : ' + m.awayScore + ' ' + m.away +
+              ' · ' + m.competition),
+            mark ? el('span', { class: 'fb-res ' + mark.c }, mark.t) : null
+          ));
+        }
+        card.appendChild(rec);
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  async function loadFootball() {
+    try {
+      const res = await fetch('/api/football', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderFootball(await res.json());
+    } catch (e) {
+      renderFootball(null);
     }
   }
 
