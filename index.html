@@ -1386,9 +1386,73 @@
   @media (max-width:620px){
     .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px}
   }
+
+  /* ================= 날씨 배경 (2026-12-19) =================
+     그날 날씨(현재 위치 Open-Meteo)에 따라 전체 배경 그라데이션이 바뀝니다.
+     .wx-bg 고정 레이어가 기존 배경 위에 은은하게 겹치고, opacity로 부드럽게 전환. */
+  .wx-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    opacity:0;transition:opacity 1.4s ease;
+  }
+  .wx-bg.on{opacity:1}
+  .wx-bg.wx-clear-day{
+    background:
+      radial-gradient(720px 460px at 86% -8%,rgba(255,196,92,.34),transparent 62%),
+      radial-gradient(900px 560px at -12% 8%,rgba(84,160,255,.26),transparent 62%),
+      linear-gradient(168deg,#16294d 0%,#0d1830 48%,#0b1224 100%);
+  }
+  .wx-bg.wx-clear-night{
+    background:
+      radial-gradient(1.6px 1.6px at 12% 18%,rgba(255,255,255,.75),transparent 60%),
+      radial-gradient(1.2px 1.2px at 32% 8%,rgba(255,255,255,.55),transparent 60%),
+      radial-gradient(1.8px 1.8px at 58% 22%,rgba(255,255,255,.65),transparent 60%),
+      radial-gradient(1.2px 1.2px at 74% 10%,rgba(255,255,255,.5),transparent 60%),
+      radial-gradient(1.5px 1.5px at 88% 30%,rgba(255,255,255,.6),transparent 60%),
+      radial-gradient(1.1px 1.1px at 44% 34%,rgba(255,255,255,.45),transparent 60%),
+      radial-gradient(560px 380px at 88% -6%,rgba(214,226,255,.20),transparent 62%),
+      linear-gradient(170deg,#0a1226 0%,#070d1d 52%,#050914 100%);
+  }
+  .wx-bg.wx-cloudy{
+    background:
+      radial-gradient(980px 560px at 78% -12%,rgba(148,168,196,.22),transparent 64%),
+      radial-gradient(860px 520px at -10% 16%,rgba(104,128,158,.18),transparent 62%),
+      linear-gradient(168deg,#182233 0%,#101826 50%,#0c121f 100%);
+  }
+  .wx-bg.wx-cloudy-night{
+    background:
+      radial-gradient(980px 560px at 78% -12%,rgba(110,128,156,.16),transparent 64%),
+      linear-gradient(168deg,#101827 0%,#0b1120 52%,#080d18 100%);
+  }
+  .wx-bg.wx-rain{
+    background:
+      repeating-linear-gradient(105deg,rgba(170,200,235,.045) 0 1px,transparent 1px 26px),
+      radial-gradient(920px 540px at 82% -10%,rgba(86,122,168,.24),transparent 62%),
+      linear-gradient(170deg,#121e30 0%,#0c1524 50%,#090f1c 100%);
+  }
+  .wx-bg.wx-snow{
+    background:
+      radial-gradient(2.2px 2.2px at 16% 24%,rgba(255,255,255,.5),transparent 62%),
+      radial-gradient(1.8px 1.8px at 38% 12%,rgba(255,255,255,.42),transparent 62%),
+      radial-gradient(2.4px 2.4px at 64% 30%,rgba(255,255,255,.48),transparent 62%),
+      radial-gradient(1.7px 1.7px at 84% 16%,rgba(255,255,255,.4),transparent 62%),
+      radial-gradient(960px 560px at 80% -12%,rgba(190,214,240,.26),transparent 64%),
+      linear-gradient(168deg,#1b2a42 0%,#122036 50%,#0d1728 100%);
+  }
+  .wx-bg.wx-thunder{
+    background:
+      radial-gradient(680px 440px at 84% -8%,rgba(150,130,255,.24),transparent 62%),
+      repeating-linear-gradient(105deg,rgba(170,200,235,.04) 0 1px,transparent 1px 26px),
+      linear-gradient(170deg,#141a30 0%,#0d1224 52%,#090d1a 100%);
+  }
+  .wx-bg.wx-fog{
+    background:
+      radial-gradient(1100px 620px at 50% -14%,rgba(168,182,200,.20),transparent 66%),
+      linear-gradient(168deg,#1a2334 0%,#121a29 52%,#0d1420 100%);
+  }
 </style>
 </head>
 <body>
+<div class="wx-bg" id="wxBg" aria-hidden="true"></div>
 <!-- Icon sprite: every UI icon is inline SVG so it looks the same on phones and on
      PCs whose emoji font is older than the character (🪴 U+1FAB4 draws as an empty
      box on many Windows fonts). Nothing here depends on a system emoji font. -->
@@ -2572,6 +2636,8 @@
       observedAt: kstIso(cur.time),
       live: true,
       now: {
+        code: hasNum(cur.weather_code) ? Number(cur.weather_code) : null,
+        isDay: hasNum(cur.is_day) ? Number(cur.is_day) === 1 : null,
         condition: nowInfo[0], icon: nowInfo[1],
         temperature: round0(cur.temperature_2m),
         feelsLike: round0(cur.apparent_temperature),
@@ -2670,6 +2736,38 @@
     try { localStorage.setItem(WX_SPOT_KEY, JSON.stringify(spot)); } catch (e) { /* noop */ }
   }
 
+  /* 날씨 코드·낮밤 → 전체 배경 테마 */
+  function wxThemeOf(code, isDay, condition) {
+    const day = isDay === null || isDay === undefined
+      ? (function () { const h = new Date().getHours(); return h >= 7 && h < 19; })()
+      : !!isDay;
+    const c = hasNum(code) ? Number(code) : null;
+    if (c !== null) {
+      if (c === 0 || c === 1) return day ? 'wx-clear-day' : 'wx-clear-night';
+      if (c === 2 || c === 3) return day ? 'wx-cloudy' : 'wx-cloudy-night';
+      if (c === 45 || c === 48) return 'wx-fog';
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'wx-snow';
+      if (c >= 95) return 'wx-thunder';
+      return 'wx-rain';
+    }
+    const t = String(condition || '');
+    if (/뇌우|천둥/.test(t)) return 'wx-thunder';
+    if (/눈/.test(t)) return 'wx-snow';
+    if (/비|소나기/.test(t)) return 'wx-rain';
+    if (/안개/.test(t)) return 'wx-fog';
+    if (/맑/.test(t)) return day ? 'wx-clear-day' : 'wx-clear-night';
+    if (/흐|구름/.test(t)) return day ? 'wx-cloudy' : 'wx-cloudy-night';
+    return '';
+  }
+  function applyWxBackground(wx) {
+    const layer = document.getElementById('wxBg');
+    if (!layer || !wx || !wx.now) return;
+    const theme = wxThemeOf(wx.now.code, wx.now.isDay, wx.now.condition);
+    if (!theme) return;
+    layer.className = 'wx-bg ' + theme;
+    requestAnimationFrame(function () { layer.classList.add('on'); });
+  }
+
   async function refreshWeather() {
     if (WX.pending) return;
     WX.pending = true;
@@ -2691,6 +2789,7 @@
       if (wx) {
         wx.air = got[0];
         state.data.weather = wx;
+        applyWxBackground(wx);
         WX.live = true;
         WX.at = new Date();
       }
