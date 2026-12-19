@@ -492,7 +492,7 @@
    {
     "no": 1,
     "name": "아라비쿰 DHA",
-    "img": "plants/01-arabicum-dha.jpg",
+    "img": "plants/01-arabicum-dha.png",
     "src": "iNaturalist @ronyristow (CC BY 4.0)",
     "water": {
      "months": [
@@ -516,7 +516,7 @@
    {
     "no": 2,
     "name": "미니오베사",
-    "img": "plants/02-euphorbia-obesa-mini.jpg",
+    "img": "plants/02-euphorbia-obesa-mini.png",
     "src": "iNaturalist @sardinemachine (CC0)",
     "water": {
      "months": [
@@ -539,8 +539,8 @@
    },
    {
     "no": 3,
-    "name": "미니아라비쿰",
-    "img": "plants/03-arabicum-mini.jpg",
+    "name": "아데니움 아라비쿰",
+    "img": "plants/03-arabicum-mini.png",
     "src": "iNaturalist @conboy (CC BY 4.0)",
     "water": {
      "months": [
@@ -564,7 +564,7 @@
    {
     "no": 4,
     "name": "알부카 스피랄리스",
-    "img": "plants/04-albuca-spiralis.jpg",
+    "img": "plants/04-albuca-spiralis.png",
     "src": "iNaturalist photo 44500748",
     "water": {
      "months": [
@@ -588,7 +588,7 @@
    {
     "no": 5,
     "name": "페라고늄 아펜디쿨라텀",
-    "img": "plants/05-pelargonium-appendiculatum.jpg",
+    "img": "plants/05-pelargonium-appendiculatum.png",
     "src": "Wikimedia Commons (HelenaH, CC BY-SA 3.0)",
     "water": {
      "months": [
@@ -612,7 +612,7 @@
    {
     "no": 6,
     "name": "틸레코돈 부흐홀지아누스",
-    "img": "plants/06-tylecodon-buchholzianus.jpg",
+    "img": "plants/06-tylecodon-buchholzianus.png",
     "src": "Wikimedia Commons (Michael Wolf, CC BY-SA 3.0)",
     "water": {
      "months": [
@@ -635,8 +635,8 @@
    },
    {
     "no": 7,
-    "name": "바이네시",
-    "img": "plants/07-cyphostemma-bainesii.jpg",
+    "name": "코랄로카르푸스 바이네시",
+    "img": "plants/07-cyphostemma-bainesii.png",
     "src": "iNaturalist @anibotani (CC BY-SA 4.0)",
     "water": {
      "months": [
@@ -660,7 +660,7 @@
    {
     "no": 8,
     "name": "세로페기아 시모네+기키이",
-    "img": "plants/08-ceropegia-simoneae-gikyi.jpg",
+    "img": "plants/08-ceropegia-simoneae-gikyi.png",
     "src": "iNaturalist @stilbaai_herbarium (Ceropegia simoneae, CC BY 4.0)",
     "water": {
      "months": [
@@ -684,7 +684,7 @@
    {
     "no": 9,
     "name": "하월시아 옵투샤",
-    "img": "plants/09-haworthia-obtusa.jpg",
+    "img": "plants/09-haworthia-obtusa.png",
     "src": "Wikimedia Commons (Tariskal, CC0)",
     "water": {
      "months": [
@@ -708,7 +708,7 @@
    {
     "no": 10,
     "name": "미니부르게리",
-    "img": "plants/10-conophytum-burgeri.jpg",
+    "img": "plants/10-conophytum-burgeri.png",
     "src": "Wikimedia Commons (Fauzhaid, CC0)",
     "water": {
      "months": [
@@ -732,7 +732,7 @@
    {
     "no": 11,
     "name": "불바인 하월소이데스",
-    "img": "plants/11-bulbine-haworthioides.jpg",
+    "img": "plants/11-bulbine-haworthioides.png",
     "src": "iNaturalist photo 16010330",
     "water": {
      "months": [
@@ -756,7 +756,7 @@
    {
     "no": 12,
     "name": "구갑룡",
-    "img": "plants/12-dioscorea-elephantipes.jpg",
+    "img": "plants/12-dioscorea-elephantipes.png",
     "src": "iNaturalist @omar_cervantes (CC BY 4.0)",
     "water": {
      "months": [
@@ -780,7 +780,7 @@
    {
     "no": 13,
     "name": "흑룡각",
-    "img": "plants/13-orbea-melanantha.jpg",
+    "img": "plants/13-orbea-melanantha.png",
     "src": "iNaturalist @mrpopp (CC BY 4.0)",
     "water": {
      "months": [
@@ -804,7 +804,7 @@
    {
     "no": 14,
     "name": "화이트라코비",
-    "img": "plants/14-mammillaria-white-racovi.jpg",
+    "img": "plants/14-mammillaria-white-racovi.png",
     "src": "Wikimedia Commons (Ermell, CC BY-SA 4.0 · Mammillaria albilanata)",
     "water": {
      "months": [

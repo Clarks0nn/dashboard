@@ -761,6 +761,7 @@
   .plant-dorm{margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#ffd2a0;background:rgba(230,150,70,.22);border-radius:999px;padding:1px 6px}
   .plant-due{margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#2a0409;background:linear-gradient(180deg,#ffa3ad,#ff5a6e);border-radius:999px;padding:1px 6px;white-space:nowrap;box-shadow:0 0 10px -4px rgba(255,90,110,.9)}
   .plant img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#1b1b1d}
+  .plant img.cutout{object-fit:contain;padding:8px;box-sizing:border-box}
   .plant-meta{padding:7px 9px 9px}
   .plant-name{font-size:11.8px;font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;min-height:2.6em}
   .plant-type{margin-top:4px;font-size:9.5px;font-weight:750;letter-spacing:-.01em;display:inline-block;padding:1px 6px;border-radius:999px}
@@ -783,6 +784,7 @@
   @keyframes sheet-up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
   .sheet-photo{position:relative}
   .sheet-photo img{display:block;width:100%;max-height:44vh;object-fit:cover;background:#151517}
+  .sheet-photo img.cutout{object-fit:contain;padding:14px;box-sizing:border-box}
   .sheet-close{
     position:absolute;top:10px;right:10px;appearance:none;border:1px solid rgba(255,255,255,.2);
     background:rgba(10,12,18,.72);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;
@@ -5731,59 +5733,59 @@
   /* ---------- plants ---------- */
 
   const PLANTS = [
-    { no: 1, name: '아라비쿰 DHA', sci: "Adenium arabicum 'DHA'", type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/01-arabicum-dha.jpg',
+    { no: 1, name: '아라비쿰 DHA', sci: "Adenium arabicum 'DHA'", type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/01-arabicum-dha.png',
       feat: '굵은 괴근에서 짧은 가지가 뻗는 드워프 아데니움. 잎이 안으로 말리는 ‘사자엽’과 극짧은 마디가 특징(실생 발현 3~5%).',
       light: '직사광 5~6시간+', grow: '속까지 바짝 마르면 흠뻑 (장마 단수)', dorm: '11~2월 단수 또는 월 1회 극소량', temp: '10°C+ (안전 15°C)',
       tips: '마사토·펄라이트 50%+ 배합, 낮고 넓은 분에 밑동 노출 식재.', caution: '수액 독성(협죽도과). 만진 뒤 손 씻기.' },
-    { no: 2, name: '미니오베사', sci: 'Euphorbia obesa', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/02-euphorbia-obesa-mini.jpg',
+    { no: 2, name: '미니오베사', sci: 'Euphorbia obesa', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/02-euphorbia-obesa-mini.png',
       feat: '야구공 구형에 8개 능선, 회록색 청어뼈 무늬. 미니오베사는 작은 개체가 여러 두 붙은 군생 형태 유통명.',
       light: '밝은 빛 4~6시간 (한여름 오후 30~40% 차광)', grow: '완전히 마른 뒤 흠뻑 (10~14일)', dorm: '겨울 거의 단수 (월 1회 미스트/소량)', temp: '5°C+ (안전 10°C)',
       tips: '마사토 60%+ 배수 최우선. 오래 말린 뒤 첫 물은 소량부터.', caution: '유백색 수액 독성 주의.' },
-    { no: 3, name: '미니아라비쿰', sci: 'Adenium arabicum (소형 선발)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/03-arabicum-mini.jpg',
+    { no: 3, name: '아데니움 아라비쿰', sci: 'Adenium arabicum (소형 선발)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/03-arabicum-mini.png',
       feat: '아라비쿰 소형 선발. 밑동이 낮고 넓게 퍼지며 가지가 짧고 조밀해 분재 수형에 적합. 잎은 DHA보다 평평.',
       light: '직사광 5~6시간+', grow: '속까지 마르면 흠뻑 (주 1회 내외)', dorm: '겨울 단수 또는 월 1회 소량', temp: '10°C+ (안전 15°C)',
       tips: 'DHA와 관리 동일. 분갈이 때마다 밑동을 조금씩 올려 심기.', caution: '수액 독성. 서리 금지.' },
-    { no: 4, name: '알부카 스피랄리스', sci: 'Albuca spiralis', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/04-albuca-spiralis.jpg',
+    { no: 4, name: '알부카 스피랄리스', sci: 'Albuca spiralis', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/04-albuca-spiralis.png',
       feat: '구근에서 나온 잎이 끝으로 갈수록 나선으로 말림. 봄에 바닐라 향 노란 꽃이 피고, 여름엔 잎이 마르고 휴면.',
       light: '직사광 4~6시간+ (빛 부족 시 덜 말림)', grow: '흙이 마르면 흠뻑 (주 1회, 화분 가장자리로)', dorm: '여름 완전 단수, 서늘·통풍 그늘 보관', temp: '5°C+ (안전 10°C)',
       tips: '마사토·펄라이트 50%+. 구근 목에 물 고임 금지.', caution: '여름에 잎이 마르는 건 정상 휴면.' },
-    { no: 5, name: '페라고늄 아펜디쿨라텀', sci: 'Pelargonium appendiculatum', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/05-pelargonium-appendiculatum.jpg',
+    { no: 5, name: '페라고늄 아펜디쿨라텀', sci: 'Pelargonium appendiculatum', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/05-pelargonium-appendiculatum.png',
       feat: '괴근에서 은빛 가는 잎이 나고, 크림색 꽃잎에 붉은 점이 찍힌 꽃이 핌. 여름에는 잎이 모두 지고 괴근만 남음.',
       light: '성장기 직사광 충분, 여름 밝은 그늘', grow: '완전히 마르면 흠뻑 (10~14일, 4~5월 감량)', dorm: '여름 단수 또는 월 1회 극소량', temp: '5°C+ (서리 금지)',
       tips: '괴근 윗면을 흙 표면 가까이 얕게 식재. 통풍이 핵심.', caution: '여름 고온다습이 가장 흔한 실패 원인.' },
-    { no: 6, name: '틸레코돈 부흐홀지아누스', sci: 'Tylecodon buchholzianus', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/06-tylecodon-buchholzianus.jpg',
+    { no: 6, name: '틸레코돈 부흐홀지아누스', sci: 'Tylecodon buchholzianus', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/06-tylecodon-buchholzianus.png',
       feat: '작은 괴근에서 회백색 가는 가지가 분재처럼 뻗음. 잎 없이 줄기로 광합성하며 봄에 분홍 꽃이 핌.',
       light: '성장기 밝은 빛 4~5시간, 여름 30~50% 차광', grow: '흙이 거의 마르면 관수', dorm: '여름 완전 단수 (가지·잎 없이 휴식)', temp: '5°C+ (안전 8°C)',
       tips: '얕은 화분 + 경석 위주 배합. 여름 습기에 매우 약함.', caution: '여름 급수는 밑동 썩음 직행.' },
-    { no: 7, name: '바이네시', sci: 'Cyphostemma bainesii', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/07-cyphostemma-bainesii.jpg',
+    { no: 7, name: '코랄로카르푸스 바이네시', sci: 'Cyphostemma bainesii', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/07-cyphostemma-bainesii.png',
       feat: '굵은 병 모양 괴근에 종이처럼 벗겨지는 황백색 껍질, 붉은 테두리 은백색 잎. 유타에보다 작고 둥글게 자람.',
       light: '직사광 4~8시간 (차광 불필요)', grow: '5~9월 흙 마르면 흠뻑 (5~7일)', dorm: '잎 지면 완전 단수, 괴근만 월동', temp: '10°C+ (건조 휴면 시 5~8°C)',
       tips: '경석 50~70% 배수토, 무거운 화분 추천.', caution: '수액·열매 섭취 금지(옥살산칼슘).' },
-    { no: 8, name: '세로페기아 시모네+기키이', sci: 'Ceropegia simoneae + C. gikyi (합식)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/08-ceropegia-simoneae-gikyi.jpg', mix: '두 종 합식 (관리 동일)',
+    { no: 8, name: '세로페기아 시모네+기키이', sci: 'Ceropegia simoneae + C. gikyi (합식)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/08-ceropegia-simoneae-gikyi.png', mix: '두 종 합식 (관리 동일)',
       feat: '시모네(청룡, 청록색 줄기)와 기키이(용꼬리, 적갈색 줄기) 두 종을 한 화분에 합식. 사마귀 진 네모 줄기가 구불구불 자라며 가을에 낙하산 꽃이 핌.',
       light: '반양지~직사광 (한여름 강광 차광)', grow: '흙 마르면 흠뻑 (주 1회)', dorm: '겨울 월 1회 미스트 수준 절제', temp: '10°C+ (안전 12~15°C)',
       tips: '두 종 모두 하형·관리 동일해 합식에 잘 맞음. 통풍 필수, 줄기 말랑하면 물 부족 신호.', caution: '꽃 냄새로 파리를 유인하는 게 정상.' },
-    { no: 9, name: '하월시아 옵투샤', sci: 'Haworthia cooperi var. truncata', type: 'spring', typeLabel: '춘추형 · 겨울 완만', img: 'plants/09-haworthia-obtusa.jpg',
+    { no: 9, name: '하월시아 옵투샤', sci: 'Haworthia cooperi var. truncata', type: 'spring', typeLabel: '춘추형 · 겨울 완만', img: 'plants/09-haworthia-obtusa.png',
       feat: "물방울처럼 통통한 잎 끝에 투명한 '창(window)'이 있어 빛을 받으면 영롱하게 비침. 자구를 내며 군생.",
       light: '밝은 간접광·반양지 2~3시간 (직사광 시 창 탁해짐)', grow: '완전히 마른 뒤 흠뻑 (2~3주, 저면관수 추천)', dorm: '여름·한겨울 월 1~2회 소량', temp: '5°C+ (안전 10°C)',
       tips: '잎 사이 물 고임 피하고 통풍 확보, 마사토 위주 배합.', caution: '과습 시 뿌리·줄기 무름.' },
-    { no: 10, name: '미니부르게리', sci: 'Conophytum burgeri', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/10-conophytum-burgeri.jpg',
+    { no: 10, name: '미니부르게리', sci: 'Conophytum burgeri', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/10-conophytum-burgeri.png',
       feat: '반투명 녹색~자주빛 달걀형 몸통이 하나로 자라고 겨울엔 흰 껍질에 싸임. 지름 3~4cm, 가을에 분홍 꽃.',
       light: '밝은 빛 30~50% 차광, 여름엔 그늘', grow: '소량씩 흙 마르면 저녁 관수 (2~3주, 겨울 미스트)', dorm: '여름 완전 단수', temp: '5°C+ (건조 시 0~-2°C)',
       tips: '6~8cm 작은 분 + 광물질 위주 배합, 환기 필수.', caution: '갑작스러운 과수 시 몸통 갈라짐.' },
-    { no: 11, name: '불바인 하월소이데스', sci: 'Bulbine haworthioides', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/11-bulbine-haworthioides.jpg',
+    { no: 11, name: '불바인 하월소이데스', sci: 'Bulbine haworthioides', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/11-bulbine-haworthioides.png',
       feat: '작은 덩이뿌리에서 하월시아 닮은 회록색 줄무늬 로제트와 흰 털이 남. 늦봄~초여름 노란 별꽃.',
       light: '밝은 빛~약한 직사광 (한낮 강광 피함)', grow: '잎 있는 동안 흙 마르면 저녁 관수', dorm: '잎 마르면 단수, 여름 완전 건조', temp: '0~5°C (서리 금지)',
       tips: '덩이뿌리 얕게 식재, 여름 건조·통풍 유지.', caution: '휴면 중 물주면 덩이뿌리 썩음.' },
-    { no: 12, name: '구갑룡', sci: 'Dioscorea elephantipes', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/12-dioscorea-elephantipes.jpg',
+    { no: 12, name: '구갑룡', sci: 'Dioscorea elephantipes', type: 'winter', typeLabel: '동형 · 지금 성장기', img: 'plants/12-dioscorea-elephantipes.png',
       feat: '거북 등딱지처럼 육각판으로 갈라지는 반구형 괴근에서 가는 덩굴과 하트 잎이 나옴.',
       light: '성장기 직사광, 여름 밝은 그늘', grow: '마르면 흠뻑 (12~1월 2주 1회, 2~3월 주 1회)', dorm: '여름 완전 단수 (덩굴 마름 정상)', temp: '5°C+ (안전 10°C)',
       tips: '괴근 절반 이상 노출 식재, 덩굴 지지대 설치.', caution: '여름 직사광은 괴근 화상 유발.' },
-    { no: 13, name: '흑룡각', sci: 'Orbea melanantha', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/13-orbea-melanantha.jpg',
+    { no: 13, name: '흑룡각', sci: 'Orbea melanantha', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/13-orbea-melanantha.png',
       feat: '네모난 줄기에 톱니 돌기가 촘촘하고 회록색에 자주빛 얼룩. 용 뿔처럼 비틀리며 가을에 자주색 별꽃.',
       light: '양지~반양지 (한여름 강광 차광)', grow: '흙 마르면 충분히 (약 2주 1회)', dorm: '여름·겨울 모두 월 1~2회 절제', temp: '5~10°C (안전 10°C)',
       tips: '저온 다습 극취약. 통풍·배수 최우선, 줄기 삽목 번식.', caution: '꽃 특유 냄새로 파리 유인.' },
-    { no: 14, name: '화이트라코비', sci: 'Mammillaria sp. (라벨 미확인)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/14-mammillaria-white-racovi.jpg',
+    { no: 14, name: '화이트라코비', sci: 'Mammillaria sp. (라벨 미확인)', type: 'summer', typeLabel: '하형 · 겨울 휴면', img: 'plants/14-mammillaria-white-racovi.png',
       feat: '흰 별가시가 눈송이처럼 몸통을 덮고 부드러워 거의 찌르지 않음. 군생하며 봄에 분홍 꽃이 둘레에 핌.',
       light: '직사광 4시간+', grow: '완전히 마른 뒤 흠뻑 (2주~월 1회)', dorm: '겨울 거의 단수 (5~10°C 서늘하게 두면 꽃 잘 옴)', temp: '5°C+ (건조 시 -5°C)',
       tips: '가시 사이 물 닿지 않게 흙에만 관수, 마사토 50%+.', caution: "유통명 '눈꽃/라코비 선인장'으로 정확한 종은 꽃·가시로 재확인 권장." }
@@ -5977,7 +5979,7 @@
           onclick: function () { openSheet(p); },
           'aria-label': p.no + '. ' + p.name + ' 관리법 보기' + (dormant ? ' · 지금 휴면기' : '')
         },
-          el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async' }),
+          el('img', { src: thumbOf(p.img), alt: p.name, decoding: 'async', class: p.img.endsWith('.png') ? 'cutout' : null }),
           el('div', { class: 'plant-meta' },
             el('div', { class: 'plant-name' }, p.no + '. ' + p.name),
             el('span', { class: 'plant-type ' + p.type }, p.typeLabel),
@@ -5994,6 +5996,7 @@
 
   function openSheet(p) {
     sheetImgEl.src = p.img;
+    sheetImgEl.className = p.img.endsWith('.png') ? 'cutout' : '';
     sheetImgEl.alt = p.name;
     sheetNameEl.replaceChildren(document.createTextNode(p.no + '. ' + p.name), el('span', { class: 'plant-type ' + p.type }, p.typeLabel));
     sheetSciEl.textContent = p.sci;
