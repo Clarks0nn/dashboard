@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sanguk">
-<meta name="description" content="피클(조조)의 작업 상태, 평택 날씨, 캠핑장 예약내역, 달력·할 일 메모, 증시·뉴스, 화분관리(식물 14종) 표를 한눈에 보는 대시보드">
+<meta name="description" content="피클(조조)의 작업 상태, 평택 날씨, 캠핑장 예약내역, 달력·할 일 메모, 증시, 식물(14종) 표를 한눈에 보는 대시보드">
 <title>Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -892,7 +892,7 @@
   .tab .tab-ico{width:15px;height:15px;flex:0 0 auto;opacity:.95;display:block}
   .tab .tab-n{font-size:10.5px;font-weight:750;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:0 5px;border-radius:999px;line-height:16px}
   .tab.on .tab-n{color:#fff;background:rgba(255,255,255,.2)}
-  /* 탭 알림 도트: 화분관리는 물주는 날, 스포츠는 오늘 경기가 있을 때만 보입니다 */
+  /* 탭 알림 도트: 식물는 물주는 날, 스포츠는 오늘 경기가 있을 때만 보입니다 */
   .tab .tab-dot{
     display:none;flex:0 0 auto;width:7px;height:7px;border-radius:50%;
     background:#ff5a6e;box-shadow:0 0 0 2px rgba(255,90,110,.18),0 0 9px 1px rgba(255,90,110,.85);
@@ -1984,9 +1984,9 @@
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
     <button class="tab" type="button" role="tab" data-tab="smarthome" aria-selected="false" aria-controls="pane-smarthome"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg>스마트홈</button>
-    <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시·뉴스</button>
+    <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시</button>
     <button class="tab" type="button" role="tab" data-tab="sports" aria-selected="false" aria-controls="pane-sports"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>스포츠<span class="tab-dot" aria-hidden="true"></span></button>
-    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-dot" aria-hidden="true"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>식물<span class="tab-dot" aria-hidden="true"></span></button>
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
@@ -2076,7 +2076,7 @@
   </section>
   </div>
 
-  <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시·뉴스" hidden>
+  <div class="tabpane" id="pane-market" role="tabpanel" aria-label="증시" hidden>
   <section class="panel" id="market" aria-label="증시·환율·가상자산 시세" style="--accent:#63b3ff">
     <div class="panel-head">
       <div>
@@ -2129,11 +2129,11 @@
   </div>
   </div>
 
-  <div class="tabpane" id="pane-plants" role="tabpanel" aria-label="화분관리" hidden>
-  <section class="panel" id="plants" aria-label="화분관리" style="--accent:#3ddc97">
+  <div class="tabpane" id="pane-plants" role="tabpanel" aria-label="식물" hidden>
+  <section class="panel" id="plants" aria-label="식물" style="--accent:#3ddc97">
     <div class="panel-head">
       <div>
-        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg> 화분관리 · 14종</h2>
+        <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg> 식물 · 14종</h2>
         <p class="panel-sub">12월 겨울 기준 · 물 준 날을 체크하면 계절에 맞는 다음 물주는 날을 계산합니다 · 앰버 테두리 = 지금 휴면기</p>
       </div>
       <div class="badge-wrap"><span class="pill-snap">사진 누르면 관리법 · 물주기 체크</span></div>
@@ -2336,7 +2336,7 @@
         try { history.replaceState(null, '', want); } catch (e) { location.hash = tab; }
       }
     }
-    /* 증시·뉴스 탭을 열 때 값이 1분 넘게 지난 상태면 그 자리에서 다시 읽습니다. */
+    /* 증시 탭을 열 때 값이 1분 넘게 지난 상태면 그 자리에서 다시 읽습니다. */
     if (tab === 'market' && state.data && state.data.market && Date.now() - (LIVE.marketTried || 0) > 60000) {
       refreshLive(true, true);
     }
@@ -6132,7 +6132,7 @@
   }
 
   /* 화분 물주기 → 달력 날짜 표시.
-     화분관리 탭과 같은 기록(waterLog)·같은 계산(waterPlan)을 그대로 써서
+     식물 탭과 같은 기록(waterLog)·같은 계산(waterPlan)을 그대로 써서
      어느 한쪽에서 물 준 날을 바꾸면 두 화면이 같이 움직입니다.
      단수·휴면기(rest)는 날짜가 정해지지 않으므로 표시하지 않습니다. */
   function plantWaterMarks() {
@@ -6450,7 +6450,7 @@
     kids.push(document.createTextNode(bits.length ? ' · ' + bits.join(' · ') : ' · 등록된 일정이 없어요'));
     const dueNow = computeWaterDue().size;
     if (dueNow) {
-      kids.push(el('span', { class: 'cal-due' }, '물주기 지난 화분 ' + dueNow + '종 · 화분관리 탭에서 물 준 날 기록'));
+      kids.push(el('span', { class: 'cal-due' }, '물주기 지난 화분 ' + dueNow + '종 · 식물 탭에서 물 준 날 기록'));
     }
     kids.push(el('span', { class: 'cal-hint' }, '날짜를 누르면 그날 일정·할 일·경기와 물줄 화분이 표시됩니다.'));
     calNoteEl.replaceChildren.apply(calNoteEl, kids);
@@ -6751,7 +6751,7 @@
 
   let waterDue = new Set();
 
-  /* 화분관리 탭 도트와 식물 카드 하이라이트를 지금 기록에 맞춰 다시 그립니다.
+  /* 식물 탭 도트와 식물 카드 하이라이트를 지금 기록에 맞춰 다시 그립니다.
      카드 한 장만 갱신할 때(refreshWater)도 반드시 같이 불러 도트가 어긋나지 않게 합니다. */
   function updateWaterDue() {
     waterDue = computeWaterDue();
@@ -6759,7 +6759,7 @@
     const tab = tabbarEl ? tabbarEl.querySelector('.tab[data-tab="plants"]') : null;
     if (tab) {
       tab.classList.toggle('has-due', n > 0);
-      if (n > 0) tab.setAttribute('aria-label', '화분관리, 물주는 날 ' + n + '종');
+      if (n > 0) tab.setAttribute('aria-label', '식물, 물주는 날 ' + n + '종');
       else tab.removeAttribute('aria-label');
     }
     const cards = document.querySelectorAll('#plantGrid .plant');
