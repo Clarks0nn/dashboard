@@ -1423,6 +1423,59 @@
       radial-gradient(1020px 600px at 78% -12%,rgba(130,152,186,.30),transparent 64%),
       linear-gradient(168deg,#1a2740 0%,#121d31 52%,#0b1322 100%);
   }
+  /* 흐림: 구름 몇 덩이만 드문드문, 실루엣은 확실히 보이게 */
+  .wx-bg.wx-cloudy::before,
+  .wx-bg.wx-cloudy-night::before{
+    content:"";position:absolute;inset:-48px;pointer-events:none;
+    filter:blur(1px);
+    animation:wx-cloud-drift 42s ease-in-out infinite alternate;
+  }
+  .wx-bg.wx-cloudy::before{
+    background:
+      /* 왼쪽 위 구름 */
+      radial-gradient(92px 48px at 15% 15%,rgba(235,242,252,.42) 0 62%,transparent 63%),
+      radial-gradient(128px 58px at 19% 17%,rgba(226,236,250,.38) 0 62%,transparent 63%),
+      radial-gradient(84px 42px at 23% 16%,rgba(235,242,252,.34) 0 62%,transparent 63%),
+      radial-gradient(190px 34px at 19% 20%,rgba(218,231,248,.30) 0 62%,transparent 63%),
+      /* 오른쪽 위 구름 */
+      radial-gradient(76px 40px at 79% 10%,rgba(235,242,252,.38) 0 62%,transparent 63%),
+      radial-gradient(112px 52px at 83% 12%,rgba(226,236,250,.34) 0 62%,transparent 63%),
+      radial-gradient(70px 36px at 87% 11%,rgba(235,242,252,.30) 0 62%,transparent 63%),
+      radial-gradient(164px 30px at 83% 15%,rgba(218,231,248,.26) 0 62%,transparent 63%),
+      /* 왼쪽 아래 작은 구름 */
+      radial-gradient(62px 34px at 8% 68%,rgba(230,239,251,.30) 0 62%,transparent 63%),
+      radial-gradient(92px 42px at 11% 70%,rgba(220,233,249,.27) 0 62%,transparent 63%),
+      radial-gradient(132px 26px at 11% 73%,rgba(212,227,246,.22) 0 62%,transparent 63%),
+      /* 오른쪽 아래 구름 */
+      radial-gradient(82px 42px at 86% 82%,rgba(232,240,252,.32) 0 62%,transparent 63%),
+      radial-gradient(118px 52px at 90% 84%,rgba(222,234,250,.29) 0 62%,transparent 63%),
+      radial-gradient(172px 30px at 90% 87%,rgba(214,229,247,.24) 0 62%,transparent 63%);
+  }
+  .wx-bg.wx-cloudy-night::before{
+    background:
+      radial-gradient(92px 48px at 15% 15%,rgba(190,207,232,.30) 0 62%,transparent 63%),
+      radial-gradient(128px 58px at 19% 17%,rgba(178,197,226,.27) 0 62%,transparent 63%),
+      radial-gradient(84px 42px at 23% 16%,rgba(190,207,232,.24) 0 62%,transparent 63%),
+      radial-gradient(190px 34px at 19% 20%,rgba(168,189,220,.21) 0 62%,transparent 63%),
+      radial-gradient(76px 40px at 79% 10%,rgba(190,207,232,.27) 0 62%,transparent 63%),
+      radial-gradient(112px 52px at 83% 12%,rgba(178,197,226,.24) 0 62%,transparent 63%),
+      radial-gradient(70px 36px at 87% 11%,rgba(190,207,232,.21) 0 62%,transparent 63%),
+      radial-gradient(164px 30px at 83% 15%,rgba(168,189,220,.18) 0 62%,transparent 63%),
+      radial-gradient(62px 34px at 8% 68%,rgba(184,202,229,.22) 0 62%,transparent 63%),
+      radial-gradient(92px 42px at 11% 70%,rgba(172,193,223,.20) 0 62%,transparent 63%),
+      radial-gradient(132px 26px at 11% 73%,rgba(162,184,217,.16) 0 62%,transparent 63%),
+      radial-gradient(82px 42px at 86% 82%,rgba(186,204,230,.24) 0 62%,transparent 63%),
+      radial-gradient(118px 52px at 90% 84%,rgba(174,195,224,.21) 0 62%,transparent 63%),
+      radial-gradient(172px 30px at 90% 87%,rgba(164,186,218,.17) 0 62%,transparent 63%);
+  }
+  @keyframes wx-cloud-drift{
+    from{transform:translateX(-18px)}
+    to{transform:translateX(18px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .wx-bg.wx-cloudy::before,
+    .wx-bg.wx-cloudy-night::before{animation:none}
+  }
   .wx-bg.wx-rain{
     background:
       repeating-linear-gradient(105deg,rgba(180,210,245,.10) 0 1px,transparent 1px 22px),
