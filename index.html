@@ -892,7 +892,7 @@
   .tab .tab-ico{width:15px;height:15px;flex:0 0 auto;opacity:.95;display:block}
   .tab .tab-n{font-size:10.5px;font-weight:750;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:0 5px;border-radius:999px;line-height:16px}
   .tab.on .tab-n{color:#fff;background:rgba(255,255,255,.2)}
-  /* 화분관리 탭: 물주는 날이 된 식물이 있을 때만 보이는 붉은 알림 도트 */
+  /* 탭 알림 도트: 화분관리는 물주는 날, 스포츠는 오늘 경기가 있을 때만 보입니다 */
   .tab .tab-dot{
     display:none;flex:0 0 auto;width:7px;height:7px;border-radius:50%;
     background:#ff5a6e;box-shadow:0 0 0 2px rgba(255,90,110,.18),0 0 9px 1px rgba(255,90,110,.85);
@@ -1984,8 +1984,8 @@
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
     <button class="tab" type="button" role="tab" data-tab="smarthome" aria-selected="false" aria-controls="pane-smarthome"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg>스마트홈</button>
     <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시·뉴스</button>
-    <button class="tab" type="button" role="tab" data-tab="sports" aria-selected="false" aria-controls="pane-sports"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>스포츠</button>
-    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-n">14</span><span class="tab-dot" aria-hidden="true"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="sports" aria-selected="false" aria-controls="pane-sports"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>스포츠<span class="tab-dot" aria-hidden="true"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>화분관리<span class="tab-dot" aria-hidden="true"></span></button>
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
@@ -4860,9 +4860,20 @@
       el('div', { class: 'fb-recent-k' }, st.title), table);
   }
 
+  /* 오늘(KST) 경기가 있으면 스포츠 탭에 빨간 도트 표시 */
+  function updateSportsTabDot() {
+    const tab = tabbarEl ? tabbarEl.querySelector('.tab[data-tab="sports"]') : null;
+    if (!tab) return;
+    const today = footballOnDay(kstTodayISO());
+    tab.classList.toggle('has-due', today.length > 0);
+    if (today.length > 0) tab.setAttribute('aria-label', '스포츠, 오늘 경기 ' + today.length + '건');
+    else tab.removeAttribute('aria-label');
+  }
+
   function renderFootball(data) {
     const teams = data && Array.isArray(data.teams) ? data.teams : [];
     footballTeams = teams;
+    updateSportsTabDot();
     for (const id of ['liverpool', 'incheon']) {
       const body = document.getElementById('fbBody-' + id);
       const stamp = document.getElementById('fbStamp-' + id);
