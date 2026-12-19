@@ -140,7 +140,7 @@ async function fetchLiverpool(errors) {
     errors.push('liverpool past ' + (results[1].reason && results[1].reason.message));
   }
   if (!next && !recent.length) return null;
-  return { id: 'liverpool', name: '리버풀FC', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png', next: next, recent: recent, schedule: schedule, source: 'ESPN' };
+  return { id: 'liverpool', name: '리버풀FC', logo: 'emblem-liverpool.png', next: next, recent: recent, schedule: schedule, source: 'ESPN' };
 }
 
 /* ---------- 인천유나이티드 (K리그 공식 일정) ---------- */
@@ -262,7 +262,7 @@ async function fetchIncheon(errors) {
   const next = matches.find(function (m) { return m.status !== 'post'; }) || null;
   const recent = matches.filter(function (m) { return m.status === 'post'; }).slice(-2).reverse();
   return {
-    id: 'incheon', name: '인천유나이티드', logo: 'https://www.kleague.com/assets/images/emblem/emblem_K18.png', next: next, recent: recent,
+    id: 'incheon', name: '인천유나이티드', logo: 'emblem-incheon.png', next: next, recent: recent,
     schedule: matches, source: 'K리그·ESPN'
   };
 }
