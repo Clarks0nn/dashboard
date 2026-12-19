@@ -241,19 +241,36 @@ async function fetchFearGreed(errors) {
 }
 
 async function fetchDominance(errors) {
+  /* CoinGecko는 엣지 IP를 자주 429로 막아 CoinPaprika를 먼저 씁니다. */
   try {
-    const json = await getJSON('https://api.coingecko.com/api/v3/global');
-    const pct = json && json.data && json.data.market_cap_percentage;
-    const value = num(pct && pct.btc);
-    if (value == null) throw new Error('no btc dominance');
+    const json = await getJSON('https://api.coinpaprika.com/v1/global');
+    const value = num(json && json.bitcoin_dominance_percentage);
+    if (value == null) throw new Error('no dominance');
     return {
       id: 'btcd', label: '비트코인 도미넌스', value: round(value, 2), unit: '%',
       changeAbs: null, changePct: null,
       sub: '전체 크립토 시총 중 비중',
-      asOf: json.data.updated_at ? new Date(Number(json.data.updated_at) * 1000).toISOString() : null,
-      source: 'CoinGecko'
+      asOf: json.last_updated ? new Date(Number(json.last_updated) * 1000).toISOString() : null,
+      source: 'CoinPaprika'
     };
-  } catch (err) { errors.push('btcd ' + (err && err.message)); return null; }
+  } catch (err) {
+    try {
+      const json = await getJSON('https://api.coingecko.com/api/v3/global');
+      const pct = json && json.data && json.data.market_cap_percentage;
+      const value = num(pct && pct.btc);
+      if (value == null) throw new Error('no btc dominance');
+      return {
+        id: 'btcd', label: '비트코인 도미넌스', value: round(value, 2), unit: '%',
+        changeAbs: null, changePct: null,
+        sub: '전체 크립토 시총 중 비중',
+        asOf: json.data.updated_at ? new Date(Number(json.data.updated_at) * 1000).toISOString() : null,
+        source: 'CoinGecko'
+      };
+    } catch (err2) {
+      errors.push('btcd ' + (err && err.message) + ' / ' + (err2 && err2.message));
+      return null;
+    }
+  }
 }
 
 export async function onRequestGet() {
