@@ -4474,6 +4474,20 @@
         el('div', { class: 'mk-src' }, ['바이낸스 USDT', c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
       ));
     }
+    for (const x of (m.extras || [])) {
+      tiles.push(el('div', { class: 'mk' },
+        el('div', { class: 'mk-top' },
+          el('span', { class: 'mk-k' }, x.label),
+          el('span', { class: 'mk-tag live' }, 'LIVE')
+        ),
+        el('div', { class: 'mk-v' }, fmtNum(x.value, x.id === 'fng' ? 0 : 2),
+          x.unit ? el('small', null, x.unit) : null),
+        el('div', { class: 'mk-d', 'data-dir': hasNum(x.changePct) ? dirOf(x.changePct)
+            : (hasNum(x.changeAbs) ? dirOf(x.changeAbs) : 'flat') },
+          [x.sub, hasNum(x.changePct) ? chgText(x.changePct) : ''].filter(Boolean).join(' · ')),
+        el('div', { class: 'mk-src' }, [x.source, x.asOf ? kstClock(x.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
+      ));
+    }
     marketGridEl.replaceChildren.apply(marketGridEl, tiles);
 
     marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
@@ -4562,6 +4576,11 @@
       LIVE.fxOk = true;
       LIVE.fxAt = new Date();
       changed = true;
+    }
+
+    if (Array.isArray(json.extras) && json.extras.length) {
+      m.extras = json.extras.filter(function (x) { return x && hasNum(x.value); });
+      if (m.extras.length) changed = true;
     }
 
     return changed;

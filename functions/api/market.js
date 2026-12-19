@@ -177,10 +177,89 @@ async function fetchFx(errors) {
   }
 }
 
+
+/* 추가 지표: 미국채 10년물, 엔화(100엔), 크립토 탐욕지수, 비트코인 도미넌스 */
+async function fetchBond(errors) {
+  const url = 'https://m.stock.naver.com/front-api/marketIndex/prices?category=bond&reutersCode=US10YT=RR';
+  try {
+    const json = await getJSON(url);
+    const row = json && Array.isArray(json.result) ? json.result[0] : null;
+    const value = num(row && row.closePrice);
+    if (value == null) throw new Error('no closePrice');
+    const changeAbs = num(row.fluctuations);
+    return {
+      id: 'us10y', label: '미국채 10년물', value: value, unit: '%',
+      changeAbs: changeAbs, changePct: num(row.fluctuationsRatio),
+      sub: changeAbs == null ? null : '전일 대비 ' + (changeAbs > 0 ? '+' : '') + changeAbs.toFixed(3) + '%p',
+      asOf: typeof row.localTradedAt === 'string' ? row.localTradedAt : null,
+      source: '네이버 금융'
+    };
+  } catch (err) { errors.push('us10y ' + (err && err.message)); return null; }
+}
+
+async function fetchJpy(errors) {
+  const url = 'https://m.stock.naver.com/front-api/marketIndex/prices?category=exchange&reutersCode=FX_JPYKRW';
+  try {
+    const json = await getJSON(url);
+    const rows = json && Array.isArray(json.result) ? json.result : [];
+    const value = num(rows[0] && rows[0].closePrice);
+    if (value == null) throw new Error('no closePrice');
+    const prev = num(rows[1] && rows[1].closePrice);
+    return {
+      id: 'jpykrw', label: '엔화 (100엔)', value: value, unit: '원',
+      changeAbs: prev == null ? null : round(value - prev, 2),
+      changePct: prev ? round(((value - prev) / prev) * 100, 2) : null,
+      sub: prev == null ? null : '전일 ' + prev.toLocaleString('ko-KR', { minimumFractionDigits: 2 }),
+      asOf: rows[0] && typeof rows[0].localTradedAt === 'string' ? rows[0].localTradedAt : null,
+      source: '네이버 금융 매매기준율'
+    };
+  } catch (err) { errors.push('jpy ' + (err && err.message)); return null; }
+}
+
+const FNG_KO = {
+  'Extreme Fear': '극단적 공포', Fear: '공포', Neutral: '중립',
+  Greed: '탐욕', 'Extreme Greed': '극단적 탐욕'
+};
+
+async function fetchFearGreed(errors) {
+  try {
+    const json = await getJSON('https://api.alternative.me/fng/?limit=2');
+    const rows = json && Array.isArray(json.data) ? json.data : [];
+    const value = num(rows[0] && rows[0].value);
+    if (value == null) throw new Error('no value');
+    const prev = num(rows[1] && rows[1].value);
+    const label = FNG_KO[rows[0].value_classification] || rows[0].value_classification || '';
+    return {
+      id: 'fng', label: '크립토 탐욕지수', value: value, unit: '',
+      changeAbs: prev == null ? null : value - prev,
+      changePct: null,
+      sub: label + (prev == null ? '' : ' · 어제 ' + prev),
+      asOf: rows[0].timestamp ? new Date(Number(rows[0].timestamp) * 1000).toISOString() : null,
+      source: 'alternative.me'
+    };
+  } catch (err) { errors.push('fng ' + (err && err.message)); return null; }
+}
+
+async function fetchDominance(errors) {
+  try {
+    const json = await getJSON('https://api.coingecko.com/api/v3/global');
+    const pct = json && json.data && json.data.market_cap_percentage;
+    const value = num(pct && pct.btc);
+    if (value == null) throw new Error('no btc dominance');
+    return {
+      id: 'btcd', label: '비트코인 도미넌스', value: round(value, 2), unit: '%',
+      changeAbs: null, changePct: null,
+      sub: '전체 크립토 시총 중 비중',
+      asOf: json.data.updated_at ? new Date(Number(json.data.updated_at) * 1000).toISOString() : null,
+      source: 'CoinGecko'
+    };
+  } catch (err) { errors.push('btcd ' + (err && err.message)); return null; }
+}
+
 export async function onRequestGet() {
   const errors = [];
 
-  const [usRows, krRows, fx] = await Promise.all([
+  const [usRows, krRows, fx, us10y, jpy, fng, btcd] = await Promise.all([
     fetchGroup(
       INDEXES.filter(function (d) { return d.market === 'US'; }),
       'https://polling.finance.naver.com/api/realtime/worldstock/index/.DJI,.INX,.IXIC',
@@ -193,13 +272,19 @@ export async function onRequestGet() {
       function (code) { return 'https://m.stock.naver.com/api/index/' + code + '/basic'; },
       errors
     ),
-    fetchFx(errors)
+    fetchFx(errors),
+    fetchBond(errors),
+    fetchJpy(errors),
+    fetchFearGreed(errors),
+    fetchDominance(errors)
   ]);
 
   const merged = Object.assign({}, usRows, krRows);
   const indexes = INDEXES.map(function (d) { return merged[d.id]; }).filter(Boolean);
 
-  if (!indexes.length && !fx) {
+  const extras = [us10y, jpy, fng, btcd].filter(Boolean);
+
+  if (!indexes.length && !fx && !extras.length) {
     return reply({ ok: false, error: 'all_sources_failed', errors: errors.slice(0, 8) }, 502);
   }
 
@@ -209,6 +294,7 @@ export async function onRequestGet() {
     source: '네이버 금융',
     indexes: indexes,
     fx: fx,
+    extras: extras,
     errors: errors.slice(0, 8)
   });
 }
