@@ -735,7 +735,7 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:12px;
   }
   .plant{
-    border:1px solid var(--line-soft);background:rgba(0,0,0,.22);padding:0;
+    border:1px solid var(--line-soft);background:rgba(18,18,20,.55);padding:0;
     border-radius:13px;overflow:hidden;text-align:left;color:inherit;font:inherit;min-width:0;
     display:flex;flex-direction:column;
     transition:transform .14s ease,border-color .14s ease,background .14s ease;
@@ -1130,6 +1130,9 @@
   .cal-mark.m-res{color:#3ddc97}
   .cal-mark.m-liv{color:#ff5566}
   .cal-mark.m-inc{color:#4f9cff}
+  .cal-emblem{display:block;flex:0 0 auto;width:13px;height:13px;object-fit:contain;background:transparent}
+  .cal-legend .cal-emblem{width:14px;height:14px}
+  .cal-detail-emblem{flex:0 0 auto;width:16px;height:16px;object-fit:contain;align-self:center;background:transparent}
   /* 화분 물주기: 예정은 초록 화분, 물줄 날이 지난 날은 붉은 화분 + 종수 */
   .cal-plant{display:inline-flex;align-items:center;flex:0 0 auto;color:#f6b96b;line-height:0}
   .cal-plant.due{color:#f87171}
@@ -1358,7 +1361,7 @@
       radial-gradient(38% 52% at 80% 100%,rgba(110,110,118,.10),transparent 72%);
   }
   .panel,.card{
-    background:linear-gradient(165deg,rgba(255,255,255,.105),rgba(255,255,255,.055) 55%,rgba(255,255,255,.04));
+    background:linear-gradient(165deg,rgba(42,42,46,.78),rgba(30,30,33,.72) 55%,rgba(26,26,29,.68));
     border:1px solid var(--line);
     border-radius:var(--radius);
     box-shadow:var(--shadow);
@@ -1367,7 +1370,7 @@
   }
   .panel::before,.card::before{opacity:.35}
   .sh-card,.sh-pur,.mk{
-    background:rgba(24,24,27,.46);
+    background:rgba(24,24,27,.60);
     border:1px solid var(--line-soft);
     border-radius:18px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
@@ -1391,7 +1394,7 @@
   /* 스위치 칩 -> 토글 스위치 모양 */
   .sh-sw{
     border-radius:18px;padding:10px 14px 10px 16px;gap:10px;
-    background:rgba(24,24,27,.46);border:1px solid var(--line-soft);
+    background:rgba(24,24,27,.60);border:1px solid var(--line-soft);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
     transition:background .18s ease,border-color .18s ease;
   }
@@ -1452,7 +1455,7 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px;
   }
   .sh-dev{
-    background:rgba(24,24,27,.46);border:1px solid var(--line-soft);border-radius:18px;
+    background:rgba(24,24,27,.60);border:1px solid var(--line-soft);border-radius:18px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
     padding:14px 16px;min-width:0;
   }
@@ -1562,7 +1565,7 @@
      실패하면 아래 그라데이션 배경이 그대로 보입니다. */
   .wx-bg.has-photo.has-photo{
     background-image:
-      linear-gradient(180deg,rgba(16,16,18,.68),rgba(16,16,18,.80)),
+      linear-gradient(180deg,rgba(14,14,16,.75),rgba(14,14,16,.86)),
       var(--wx-photo);
     background-size:cover;
     background-position:center;
@@ -2017,8 +2020,8 @@
           <span><svg class="cal-mark pot" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot"/></svg>물주기 예정</span>
           <span><svg class="cal-mark pot pot-due" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-pot-due"/></svg>물줄 날</span>
           <span><i class="cal-dot d-todo" aria-hidden="true"></i>할 일</span>
-          <span><svg class="cal-mark m-liv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>리버풀 경기</span>
-          <span><svg class="cal-mark m-inc" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>인천 경기</span>
+          <span><img class="cal-emblem" src="emblem-liverpool.png" alt="" loading="lazy">리버풀 경기</span>
+          <span><img class="cal-emblem" src="emblem-incheon.png" alt="" loading="lazy">인천 경기</span>
           <span><b class="hol-sample">25</b>공휴일</span>
         </div>
         <div class="cal-note" id="calNote"></div>
@@ -4751,7 +4754,7 @@
   let footballTeams = [];
   let fbLastLoad = 0;
 
-  /* 경기 있는 날 → 달력 축구공 표시 (리버풀 빨강, 인천 파랑) */
+  /* 경기 있는 날 → 달력 구단 앰블럼 표시 (리버풀/인천) */
   function footballMarks() {
     const map = new Map(); /* 'YYYY-MM-DD'(KST) → ['liverpool'|'incheon', …] */
     for (const team of footballTeams) {
@@ -6312,7 +6315,7 @@
       });
       if (pots.length) dotKids.push(plantMark(pots.length, potDays >= 0));
       for (const teamId of fb) {
-        dotKids.push(icon('ball', 11, 'cal-mark ' + (teamId === 'liverpool' ? 'm-liv' : 'm-inc')));
+        dotKids.push(el('img', { class: 'cal-emblem', src: teamId === 'liverpool' ? 'emblem-liverpool.png' : 'emblem-incheon.png', alt: '', loading: 'lazy' }));
       }
       const dots = el('span', { class: 'cal-dots', 'aria-hidden': 'true' }, dotKids);
       cells.push(el('button', {
@@ -6395,6 +6398,7 @@
           const score = (m.homeScore != null && m.awayScore != null)
             ? ' ' + m.homeScore + ':' + m.awayScore + ' ' : ' vs ';
           rows.push(el('div', { class: 'cal-row' },
+            el('img', { class: 'cal-detail-emblem', src: x.team.id === 'liverpool' ? 'emblem-liverpool.png' : 'emblem-incheon.png', alt: '', loading: 'lazy' }),
             el('span', { class: 't ' + (x.team.id === 'liverpool' ? 'b-liv' : 'b-inc') },
               x.team.id === 'liverpool' ? '리버풀' : '인천'),
             el('span', { class: 'cal-row-txt' },
