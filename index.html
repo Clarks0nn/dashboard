@@ -3916,8 +3916,12 @@
 
   function shChart(hist) {
     if (!hist || (hist.temp.length < 2 && hist.humidity.length < 2)) return null;
-    const end = Date.now();
-    const start = end - shHours * 3600000;
+    /* x축은 실제 데이터 시간 범위에 맞춥니다. 센서 보고가 드물어
+       24시간 창 고정 시 선이 오른쪽에 몰리는 문제 방지. */
+    const allTs = hist.temp.concat(hist.humidity).map(function (p) { return p[0]; });
+    let start = Math.min.apply(null, allTs);
+    let end = Math.max.apply(null, allTs);
+    if (end - start < 3600000) { start -= 1800000; end += 1800000; }
     const w = 320, h = 64, pad = 4;
     function range(points) {
       const vs = points.map(function (p) { return p[1]; });
@@ -3934,13 +3938,15 @@
       + '</svg>';
     const wrap = el('div', { class: 'sh-chart' });
     wrap.innerHTML = svg;
-    const startLabel = shHours > 24
-      ? new Date(start).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' })
-      : kstClock(start);
+    const fmtLabel = function (ts) {
+      return shHours > 24
+        ? new Date(ts).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }) + ' ' + kstClock(ts)
+        : kstClock(ts);
+    };
     wrap.append(
       el('div', { class: 'sh-chart-meta' },
-        el('span', null, startLabel),
-        el('span', null, '지금')),
+        el('span', null, fmtLabel(start)),
+        el('span', null, fmtLabel(end))),
       el('div', { class: 'sh-legend' },
         hist.temp.length ? el('span', null, el('i', { style: 'background:#ffc862' }), '온도 ' + fmtT(tr[0]) + '~' + fmtT(tr[1]) + '℃') : null,
         hist.humidity.length ? el('span', null, el('i', { style: 'background:#63b3ff' }), '습도 ' + Math.round(hr[0]) + '~' + Math.round(hr[1]) + '%') : null)
