@@ -1397,9 +1397,9 @@
   .wx-bg.on{opacity:1}
   .wx-bg.wx-clear-day{
     background:
-      radial-gradient(720px 460px at 86% -8%,rgba(255,196,92,.34),transparent 62%),
-      radial-gradient(900px 560px at -12% 8%,rgba(84,160,255,.26),transparent 62%),
-      linear-gradient(168deg,#16294d 0%,#0d1830 48%,#0b1224 100%);
+      radial-gradient(760px 500px at 86% -8%,rgba(255,196,92,.55),transparent 62%),
+      radial-gradient(960px 600px at -12% 8%,rgba(84,160,255,.45),transparent 62%),
+      linear-gradient(168deg,#1d3a6e 0%,#12264a 48%,#0c1830 100%);
   }
   .wx-bg.wx-clear-night{
     background:
@@ -1414,20 +1414,20 @@
   }
   .wx-bg.wx-cloudy{
     background:
-      radial-gradient(980px 560px at 78% -12%,rgba(148,168,196,.22),transparent 64%),
-      radial-gradient(860px 520px at -10% 16%,rgba(104,128,158,.18),transparent 62%),
-      linear-gradient(168deg,#182233 0%,#101826 50%,#0c121f 100%);
+      radial-gradient(1020px 600px at 78% -12%,rgba(168,190,218,.42),transparent 64%),
+      radial-gradient(900px 560px at -10% 16%,rgba(120,148,182,.34),transparent 62%),
+      linear-gradient(168deg,#2c3c56 0%,#1c2a42 50%,#131f33 100%);
   }
   .wx-bg.wx-cloudy-night{
     background:
-      radial-gradient(980px 560px at 78% -12%,rgba(110,128,156,.16),transparent 64%),
-      linear-gradient(168deg,#101827 0%,#0b1120 52%,#080d18 100%);
+      radial-gradient(1020px 600px at 78% -12%,rgba(130,152,186,.30),transparent 64%),
+      linear-gradient(168deg,#1a2740 0%,#121d31 52%,#0b1322 100%);
   }
   .wx-bg.wx-rain{
     background:
-      repeating-linear-gradient(105deg,rgba(170,200,235,.045) 0 1px,transparent 1px 26px),
-      radial-gradient(920px 540px at 82% -10%,rgba(86,122,168,.24),transparent 62%),
-      linear-gradient(170deg,#121e30 0%,#0c1524 50%,#090f1c 100%);
+      repeating-linear-gradient(105deg,rgba(180,210,245,.10) 0 1px,transparent 1px 22px),
+      radial-gradient(960px 580px at 82% -10%,rgba(96,140,196,.42),transparent 62%),
+      linear-gradient(170deg,#1a2c48 0%,#122036 50%,#0c1626 100%);
   }
   .wx-bg.wx-snow{
     background:
@@ -1435,19 +1435,19 @@
       radial-gradient(1.8px 1.8px at 38% 12%,rgba(255,255,255,.42),transparent 62%),
       radial-gradient(2.4px 2.4px at 64% 30%,rgba(255,255,255,.48),transparent 62%),
       radial-gradient(1.7px 1.7px at 84% 16%,rgba(255,255,255,.4),transparent 62%),
-      radial-gradient(960px 560px at 80% -12%,rgba(190,214,240,.26),transparent 64%),
-      linear-gradient(168deg,#1b2a42 0%,#122036 50%,#0d1728 100%);
+      radial-gradient(1000px 600px at 80% -12%,rgba(210,230,252,.45),transparent 64%),
+      linear-gradient(168deg,#2a4066 0%,#1c2f4e 50%,#132238 100%);
   }
   .wx-bg.wx-thunder{
     background:
-      radial-gradient(680px 440px at 84% -8%,rgba(150,130,255,.24),transparent 62%),
-      repeating-linear-gradient(105deg,rgba(170,200,235,.04) 0 1px,transparent 1px 26px),
-      linear-gradient(170deg,#141a30 0%,#0d1224 52%,#090d1a 100%);
+      radial-gradient(720px 480px at 84% -8%,rgba(165,145,255,.45),transparent 62%),
+      repeating-linear-gradient(105deg,rgba(180,210,245,.09) 0 1px,transparent 1px 22px),
+      linear-gradient(170deg,#20264a 0%,#151a38 52%,#0d1126 100%);
   }
   .wx-bg.wx-fog{
     background:
-      radial-gradient(1100px 620px at 50% -14%,rgba(168,182,200,.20),transparent 66%),
-      linear-gradient(168deg,#1a2334 0%,#121a29 52%,#0d1420 100%);
+      radial-gradient(1140px 660px at 50% -14%,rgba(190,204,222,.40),transparent 66%),
+      linear-gradient(168deg,#2e3c54 0%,#202e46 52%,#16223a 100%);
   }
 </style>
 </head>
@@ -3006,6 +3006,7 @@
 
   function renderHome() {
     const w = state.data.weather;
+    if (w) applyWxBackground(w);
     const c = state.data.camping;
 
     if (!w) {
