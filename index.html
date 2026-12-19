@@ -1423,58 +1423,208 @@
       radial-gradient(1020px 600px at 78% -12%,rgba(130,152,186,.30),transparent 64%),
       linear-gradient(168deg,#1a2740 0%,#121d31 52%,#0b1322 100%);
   }
-  /* 흐림: 구름 몇 덩이만 드문드문, 실루엣은 확실히 보이게 */
+  /* 흐림: 구름 4덩이 드문드문. ::before=아래 음영층, ::after=밝은 윗면층을 겹쳐 입체감 */
+  .wx-bg.wx-cloudy::before,
+  .wx-bg.wx-cloudy-night::before,
+  .wx-bg.wx-cloudy::after,
+  .wx-bg.wx-cloudy-night::after{
+    content:"";position:absolute;inset:-64px;pointer-events:none;
+  }
   .wx-bg.wx-cloudy::before,
   .wx-bg.wx-cloudy-night::before{
-    content:"";position:absolute;inset:-48px;pointer-events:none;
-    filter:blur(1px);
-    animation:wx-cloud-drift 42s ease-in-out infinite alternate;
+    filter:blur(8px);
+    animation:wx-cloud-drift 46s ease-in-out infinite alternate;
+  }
+  .wx-bg.wx-cloudy::after,
+  .wx-bg.wx-cloudy-night::after{
+    filter:blur(3px);
+    animation:wx-cloud-drift-top 46s ease-in-out infinite alternate;
   }
   .wx-bg.wx-cloudy::before{
     background:
-      /* 왼쪽 위 구름 */
-      radial-gradient(92px 48px at 15% 15%,rgba(235,242,252,.42) 0 62%,transparent 63%),
-      radial-gradient(128px 58px at 19% 17%,rgba(226,236,250,.38) 0 62%,transparent 63%),
-      radial-gradient(84px 42px at 23% 16%,rgba(235,242,252,.34) 0 62%,transparent 63%),
-      radial-gradient(190px 34px at 19% 20%,rgba(218,231,248,.30) 0 62%,transparent 63%),
-      /* 오른쪽 위 구름 */
-      radial-gradient(76px 40px at 79% 10%,rgba(235,242,252,.38) 0 62%,transparent 63%),
-      radial-gradient(112px 52px at 83% 12%,rgba(226,236,250,.34) 0 62%,transparent 63%),
-      radial-gradient(70px 36px at 87% 11%,rgba(235,242,252,.30) 0 62%,transparent 63%),
-      radial-gradient(164px 30px at 83% 15%,rgba(218,231,248,.26) 0 62%,transparent 63%),
-      /* 왼쪽 아래 작은 구름 */
-      radial-gradient(62px 34px at 8% 68%,rgba(230,239,251,.30) 0 62%,transparent 63%),
-      radial-gradient(92px 42px at 11% 70%,rgba(220,233,249,.27) 0 62%,transparent 63%),
-      radial-gradient(132px 26px at 11% 73%,rgba(212,227,246,.22) 0 62%,transparent 63%),
-      /* 오른쪽 아래 구름 */
-      radial-gradient(82px 42px at 86% 82%,rgba(232,240,252,.32) 0 62%,transparent 63%),
-      radial-gradient(118px 52px at 90% 84%,rgba(222,234,250,.29) 0 62%,transparent 63%),
-      radial-gradient(172px 30px at 90% 87%,rgba(214,229,247,.24) 0 62%,transparent 63%);
+      radial-gradient(381px 190px at 17.0% 17.5%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(275px 137px at 12.8% 18.9%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(296px 148px at 21.2% 18.5%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(243px 137px at 15.2% 14.7%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(212px 121px at 19.6% 15.3%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(201px 90px at 9.0% 20.3%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(212px 95px at 25.0% 19.9%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(424px 79px at 17.0% 21.3%,rgba(140,162,196,0.19) 0%,rgba(140,162,196,0.13) 38%,rgba(140,162,196,0.07) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(159px 90px at 13.0% 16.3%,rgba(140,162,196,0.32) 0%,rgba(140,162,196,0.23) 38%,rgba(140,162,196,0.12) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(137px 79px at 19.5% 16.9%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(324px 162px at 82.0% 12.3%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(234px 117px at 78.4% 13.5%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(252px 126px at 85.6% 13.1%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(207px 117px at 80.5% 9.9%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(180px 103px at 84.2% 10.4%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(171px 76px at 75.2% 14.7%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(180px 81px at 88.8% 14.3%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(360px 67px at 82.0% 15.5%,rgba(140,162,196,0.19) 0%,rgba(140,162,196,0.13) 38%,rgba(140,162,196,0.07) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(135px 76px at 78.6% 11.3%,rgba(140,162,196,0.32) 0%,rgba(140,162,196,0.23) 38%,rgba(140,162,196,0.12) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(117px 67px at 84.1% 11.8%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(267px 133px at 10.0% 71.0%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(192px 96px at 7.1% 72.0%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(207px 103px at 12.9% 71.8%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(170px 96px at 8.7% 69.1%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(148px 85px at 11.8% 69.5%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(140px 63px at 4.4% 73.0%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(148px 66px at 15.6% 72.7%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(296px 55px at 10.0% 73.7%,rgba(140,162,196,0.19) 0%,rgba(140,162,196,0.13) 38%,rgba(140,162,196,0.07) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(111px 63px at 7.2% 70.2%,rgba(140,162,196,0.32) 0%,rgba(140,162,196,0.23) 38%,rgba(140,162,196,0.12) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(96px 55px at 11.8% 70.6%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(343px 171px at 89.0% 85.3%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(248px 124px at 85.2% 86.6%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(267px 133px at 92.8% 86.2%,rgba(140,162,196,0.27) 0%,rgba(140,162,196,0.20) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(219px 124px at 87.4% 82.8%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(190px 109px at 91.3% 83.4%,rgba(140,162,196,0.29) 0%,rgba(140,162,196,0.21) 38%,rgba(140,162,196,0.10) 62%,rgba(140,162,196,0.03) 82%,transparent 100%),
+      radial-gradient(181px 81px at 81.8% 87.9%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(190px 85px at 96.2% 87.5%,rgba(140,162,196,0.17) 0%,rgba(140,162,196,0.12) 38%,rgba(140,162,196,0.06) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(381px 71px at 89.0% 88.8%,rgba(140,162,196,0.19) 0%,rgba(140,162,196,0.13) 38%,rgba(140,162,196,0.07) 62%,rgba(140,162,196,0.02) 82%,transparent 100%),
+      radial-gradient(143px 81px at 85.4% 84.3%,rgba(140,162,196,0.32) 0%,rgba(140,162,196,0.23) 38%,rgba(140,162,196,0.12) 62%,rgba(140,162,196,0.04) 82%,transparent 100%),
+      radial-gradient(124px 71px at 91.2% 84.8%,rgba(140,162,196,0.31) 0%,rgba(140,162,196,0.22) 38%,rgba(140,162,196,0.11) 62%,rgba(140,162,196,0.04) 82%,transparent 100%);
+  }
+  .wx-bg.wx-cloudy::after{
+    background:
+      radial-gradient(338px 169px at 17.0% 15.2%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(244px 122px at 12.8% 16.6%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(263px 131px at 21.2% 16.2%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(216px 122px at 15.2% 12.4%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(188px 108px at 19.6% 13.0%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(178px 79px at 9.0% 18.0%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(188px 84px at 25.0% 17.6%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(376px 70px at 17.0% 19.0%,rgba(248,251,255,0.22) 0%,rgba(248,251,255,0.16) 38%,rgba(248,251,255,0.08) 62%,rgba(248,251,255,0.03) 82%,transparent 100%),
+      radial-gradient(141px 79px at 13.0% 14.0%,rgba(248,251,255,0.38) 0%,rgba(248,251,255,0.27) 38%,rgba(248,251,255,0.14) 62%,rgba(248,251,255,0.05) 82%,transparent 100%),
+      radial-gradient(122px 70px at 19.5% 14.6%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(287px 143px at 82.0% 10.3%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(207px 103px at 78.4% 11.5%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(223px 111px at 85.6% 11.2%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(183px 103px at 80.5% 7.9%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(159px 91px at 84.2% 8.4%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(151px 67px at 75.2% 12.7%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(159px 71px at 88.8% 12.4%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(319px 59px at 82.0% 13.6%,rgba(248,251,255,0.22) 0%,rgba(248,251,255,0.16) 38%,rgba(248,251,255,0.08) 62%,rgba(248,251,255,0.03) 82%,transparent 100%),
+      radial-gradient(119px 67px at 78.6% 9.3%,rgba(248,251,255,0.38) 0%,rgba(248,251,255,0.27) 38%,rgba(248,251,255,0.14) 62%,rgba(248,251,255,0.05) 82%,transparent 100%),
+      radial-gradient(103px 59px at 84.1% 9.8%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(236px 118px at 10.0% 69.4%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(171px 85px at 7.1% 70.4%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(184px 92px at 12.9% 70.1%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(151px 85px at 8.7% 67.5%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(131px 75px at 11.8% 67.9%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(125px 55px at 4.4% 71.4%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(131px 59px at 15.6% 71.1%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(263px 49px at 10.0% 72.1%,rgba(248,251,255,0.22) 0%,rgba(248,251,255,0.16) 38%,rgba(248,251,255,0.08) 62%,rgba(248,251,255,0.03) 82%,transparent 100%),
+      radial-gradient(98px 55px at 7.2% 68.6%,rgba(248,251,255,0.38) 0%,rgba(248,251,255,0.27) 38%,rgba(248,251,255,0.14) 62%,rgba(248,251,255,0.05) 82%,transparent 100%),
+      radial-gradient(85px 49px at 11.8% 69.0%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(304px 152px at 89.0% 83.3%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(219px 109px at 85.2% 84.5%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(236px 118px at 92.8% 84.2%,rgba(248,251,255,0.32) 0%,rgba(248,251,255,0.23) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(194px 109px at 87.4% 80.8%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(169px 97px at 91.3% 81.3%,rgba(248,251,255,0.34) 0%,rgba(248,251,255,0.24) 38%,rgba(248,251,255,0.12) 62%,rgba(248,251,255,0.04) 82%,transparent 100%),
+      radial-gradient(160px 71px at 81.8% 85.8%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(169px 76px at 96.2% 85.4%,rgba(248,251,255,0.20) 0%,rgba(248,251,255,0.14) 38%,rgba(248,251,255,0.07) 62%,rgba(248,251,255,0.02) 82%,transparent 100%),
+      radial-gradient(338px 63px at 89.0% 86.7%,rgba(248,251,255,0.22) 0%,rgba(248,251,255,0.16) 38%,rgba(248,251,255,0.08) 62%,rgba(248,251,255,0.03) 82%,transparent 100%),
+      radial-gradient(126px 71px at 85.4% 82.2%,rgba(248,251,255,0.38) 0%,rgba(248,251,255,0.27) 38%,rgba(248,251,255,0.14) 62%,rgba(248,251,255,0.05) 82%,transparent 100%),
+      radial-gradient(109px 63px at 91.2% 82.7%,rgba(248,251,255,0.36) 0%,rgba(248,251,255,0.26) 38%,rgba(248,251,255,0.13) 62%,rgba(248,251,255,0.04) 82%,transparent 100%);
   }
   .wx-bg.wx-cloudy-night::before{
     background:
-      radial-gradient(92px 48px at 15% 15%,rgba(190,207,232,.30) 0 62%,transparent 63%),
-      radial-gradient(128px 58px at 19% 17%,rgba(178,197,226,.27) 0 62%,transparent 63%),
-      radial-gradient(84px 42px at 23% 16%,rgba(190,207,232,.24) 0 62%,transparent 63%),
-      radial-gradient(190px 34px at 19% 20%,rgba(168,189,220,.21) 0 62%,transparent 63%),
-      radial-gradient(76px 40px at 79% 10%,rgba(190,207,232,.27) 0 62%,transparent 63%),
-      radial-gradient(112px 52px at 83% 12%,rgba(178,197,226,.24) 0 62%,transparent 63%),
-      radial-gradient(70px 36px at 87% 11%,rgba(190,207,232,.21) 0 62%,transparent 63%),
-      radial-gradient(164px 30px at 83% 15%,rgba(168,189,220,.18) 0 62%,transparent 63%),
-      radial-gradient(62px 34px at 8% 68%,rgba(184,202,229,.22) 0 62%,transparent 63%),
-      radial-gradient(92px 42px at 11% 70%,rgba(172,193,223,.20) 0 62%,transparent 63%),
-      radial-gradient(132px 26px at 11% 73%,rgba(162,184,217,.16) 0 62%,transparent 63%),
-      radial-gradient(82px 42px at 86% 82%,rgba(186,204,230,.24) 0 62%,transparent 63%),
-      radial-gradient(118px 52px at 90% 84%,rgba(174,195,224,.21) 0 62%,transparent 63%),
-      radial-gradient(172px 30px at 90% 87%,rgba(164,186,218,.17) 0 62%,transparent 63%);
+      radial-gradient(381px 190px at 17.0% 17.5%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(275px 137px at 12.8% 18.9%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(296px 148px at 21.2% 18.5%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(243px 137px at 15.2% 14.7%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(212px 121px at 19.6% 15.3%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(201px 90px at 9.0% 20.3%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(212px 95px at 25.0% 19.9%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(424px 79px at 17.0% 21.3%,rgba(96,116,152,0.17) 0%,rgba(96,116,152,0.12) 38%,rgba(96,116,152,0.06) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(159px 90px at 13.0% 16.3%,rgba(96,116,152,0.28) 0%,rgba(96,116,152,0.21) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(137px 79px at 19.5% 16.9%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(324px 162px at 82.0% 12.3%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(234px 117px at 78.4% 13.5%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(252px 126px at 85.6% 13.1%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(207px 117px at 80.5% 9.9%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(180px 103px at 84.2% 10.4%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(171px 76px at 75.2% 14.7%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(180px 81px at 88.8% 14.3%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(360px 67px at 82.0% 15.5%,rgba(96,116,152,0.17) 0%,rgba(96,116,152,0.12) 38%,rgba(96,116,152,0.06) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(135px 76px at 78.6% 11.3%,rgba(96,116,152,0.28) 0%,rgba(96,116,152,0.21) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(117px 67px at 84.1% 11.8%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(267px 133px at 10.0% 71.0%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(192px 96px at 7.1% 72.0%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(207px 103px at 12.9% 71.8%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(170px 96px at 8.7% 69.1%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(148px 85px at 11.8% 69.5%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(140px 63px at 4.4% 73.0%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(148px 66px at 15.6% 72.7%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(296px 55px at 10.0% 73.7%,rgba(96,116,152,0.17) 0%,rgba(96,116,152,0.12) 38%,rgba(96,116,152,0.06) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(111px 63px at 7.2% 70.2%,rgba(96,116,152,0.28) 0%,rgba(96,116,152,0.21) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(96px 55px at 11.8% 70.6%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(343px 171px at 89.0% 85.3%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(248px 124px at 85.2% 86.6%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(267px 133px at 92.8% 86.2%,rgba(96,116,152,0.24) 0%,rgba(96,116,152,0.17) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(219px 124px at 87.4% 82.8%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(190px 109px at 91.3% 83.4%,rgba(96,116,152,0.26) 0%,rgba(96,116,152,0.18) 38%,rgba(96,116,152,0.09) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(181px 81px at 81.8% 87.9%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(190px 85px at 96.2% 87.5%,rgba(96,116,152,0.15) 0%,rgba(96,116,152,0.11) 38%,rgba(96,116,152,0.05) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(381px 71px at 89.0% 88.8%,rgba(96,116,152,0.17) 0%,rgba(96,116,152,0.12) 38%,rgba(96,116,152,0.06) 62%,rgba(96,116,152,0.02) 82%,transparent 100%),
+      radial-gradient(143px 81px at 85.4% 84.3%,rgba(96,116,152,0.28) 0%,rgba(96,116,152,0.21) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%),
+      radial-gradient(124px 71px at 91.2% 84.8%,rgba(96,116,152,0.27) 0%,rgba(96,116,152,0.19) 38%,rgba(96,116,152,0.10) 62%,rgba(96,116,152,0.03) 82%,transparent 100%);
+  }
+  .wx-bg.wx-cloudy-night::after{
+    background:
+      radial-gradient(338px 169px at 17.0% 15.2%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(244px 122px at 12.8% 16.6%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(263px 131px at 21.2% 16.2%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(216px 122px at 15.2% 12.4%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(188px 108px at 19.6% 13.0%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(178px 79px at 9.0% 18.0%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(188px 84px at 25.0% 17.6%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(376px 70px at 17.0% 19.0%,rgba(196,212,238,0.15) 0%,rgba(196,212,238,0.11) 38%,rgba(196,212,238,0.06) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(141px 79px at 13.0% 14.0%,rgba(196,212,238,0.27) 0%,rgba(196,212,238,0.19) 38%,rgba(196,212,238,0.10) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(122px 70px at 19.5% 14.6%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(287px 143px at 82.0% 10.3%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(207px 103px at 78.4% 11.5%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(223px 111px at 85.6% 11.2%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(183px 103px at 80.5% 7.9%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(159px 91px at 84.2% 8.4%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(151px 67px at 75.2% 12.7%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(159px 71px at 88.8% 12.4%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(319px 59px at 82.0% 13.6%,rgba(196,212,238,0.15) 0%,rgba(196,212,238,0.11) 38%,rgba(196,212,238,0.06) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(119px 67px at 78.6% 9.3%,rgba(196,212,238,0.27) 0%,rgba(196,212,238,0.19) 38%,rgba(196,212,238,0.10) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(103px 59px at 84.1% 9.8%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(236px 118px at 10.0% 69.4%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(171px 85px at 7.1% 70.4%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(184px 92px at 12.9% 70.1%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(151px 85px at 8.7% 67.5%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(131px 75px at 11.8% 67.9%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(125px 55px at 4.4% 71.4%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(131px 59px at 15.6% 71.1%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(263px 49px at 10.0% 72.1%,rgba(196,212,238,0.15) 0%,rgba(196,212,238,0.11) 38%,rgba(196,212,238,0.06) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(98px 55px at 7.2% 68.6%,rgba(196,212,238,0.27) 0%,rgba(196,212,238,0.19) 38%,rgba(196,212,238,0.10) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(85px 49px at 11.8% 69.0%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(304px 152px at 89.0% 83.3%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(219px 109px at 85.2% 84.5%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(236px 118px at 92.8% 84.2%,rgba(196,212,238,0.22) 0%,rgba(196,212,238,0.16) 38%,rgba(196,212,238,0.08) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(194px 109px at 87.4% 80.8%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(169px 97px at 91.3% 81.3%,rgba(196,212,238,0.24) 0%,rgba(196,212,238,0.17) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(160px 71px at 81.8% 85.8%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(169px 76px at 96.2% 85.4%,rgba(196,212,238,0.14) 0%,rgba(196,212,238,0.10) 38%,rgba(196,212,238,0.05) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(338px 63px at 89.0% 86.7%,rgba(196,212,238,0.15) 0%,rgba(196,212,238,0.11) 38%,rgba(196,212,238,0.06) 62%,rgba(196,212,238,0.02) 82%,transparent 100%),
+      radial-gradient(126px 71px at 85.4% 82.2%,rgba(196,212,238,0.27) 0%,rgba(196,212,238,0.19) 38%,rgba(196,212,238,0.10) 62%,rgba(196,212,238,0.03) 82%,transparent 100%),
+      radial-gradient(109px 63px at 91.2% 82.7%,rgba(196,212,238,0.25) 0%,rgba(196,212,238,0.18) 38%,rgba(196,212,238,0.09) 62%,rgba(196,212,238,0.03) 82%,transparent 100%);
   }
   @keyframes wx-cloud-drift{
-    from{transform:translateX(-18px)}
-    to{transform:translateX(18px)}
+    from{transform:translateX(-16px)}
+    to{transform:translateX(16px)}
+  }
+  @keyframes wx-cloud-drift-top{
+    from{transform:translateX(-22px)}
+    to{transform:translateX(22px)}
   }
   @media (prefers-reduced-motion:reduce){
     .wx-bg.wx-cloudy::before,
-    .wx-bg.wx-cloudy-night::before{animation:none}
+    .wx-bg.wx-cloudy-night::before,
+    .wx-bg.wx-cloudy::after,
+    .wx-bg.wx-cloudy-night::after{animation:none}
   }
   .wx-bg.wx-rain{
     background:
