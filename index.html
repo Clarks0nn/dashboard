@@ -1529,27 +1529,6 @@
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
-    <section class="panel" id="smartHome" aria-label="스마트홈" style="--accent:#ffc862">
-      <div class="panel-head">
-        <div style="min-width:0">
-          <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg> Smart Home</h2>
-          <p class="panel-sub">작은방·거실 온습도와 스위치 켜짐/꺼짐</p>
-        </div>
-        <div class="badge-wrap">
-          <span class="pill-snap" id="shStamp">불러오는 중</span>
-          <span class="sh-range" role="group" aria-label="온습도 그래프 기간">
-            <button type="button" data-sh-hours="24" class="on">24시간</button>
-            <button type="button" data-sh-hours="168">7일</button>
-          </span>
-          <button class="sh-refresh" id="shRefresh" type="button">새로고침</button>
-        </div>
-      </div>
-      <div class="sh-grid" id="shSensors"></div>
-      <div class="sh-switches" id="shSwitches"></div>
-      <div class="sh-purifiers" id="shPurifiers"></div>
-      <p class="sh-note" id="shNote"></p>
-    </section>
-
     <section class="panel" id="homeHero" aria-label="평택 날씨" style="--accent:#63b3ff"></section>
 
     <div class="home-cols">
@@ -2771,17 +2750,7 @@
     initMemo();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
-    document.getElementById('shRefresh').addEventListener('click', loadSmartHome);
     document.getElementById('shTabRefresh').addEventListener('click', loadSmartHome);
-    document.querySelectorAll('[data-sh-hours]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        shHours = Number(btn.dataset.shHours) || 24;
-        document.querySelectorAll('[data-sh-hours]').forEach(function (b) {
-          b.classList.toggle('on', b === btn);
-        });
-        loadSmartHomeHistory();
-      });
-    });
     setInterval(function () { if (!document.hidden) loadSmartHome(); }, 300000);
     refreshLive(false, true);
     refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
@@ -3578,7 +3547,6 @@
   /* ---------- smart home ---------- */
 
   let shLoaded = false;
-  let shSensors = [];
   let shDevices = [];
   let shLastLoad = 0;
   let shHistory = null;
@@ -3628,55 +3596,15 @@
     return wrap;
   }
 
-  function renderSmartHomeSensors() {
-    const box = document.getElementById('shSensors');
-    if (!box) return;
-    box.replaceChildren(
-      ...shSensors.map(function (s) {
-        const card = shSensorCard(s);
-        const hist = shHistory && shHistory.find(function (x) { return x.name === s.name; });
-        const chart = hist ? shChart(hist) : null;
-        if (chart) card.append(chart);
-        return card;
-      }));
-  }
-
   async function loadSmartHomeHistory() {
     try {
       const res = await fetch('/api/smart-home?history=' + shHours, { cache: 'no-store' });
       const json = await res.json().catch(function () { return null; });
       if (res.ok && json && json.ok === true) {
         shHistory = json.history || [];
-        renderSmartHomeSensors();
         renderSmartHomeTab();
       }
     } catch (e) { /* 그래프만 조용히 생략 */ }
-  }
-
-  function shSensorCard(s) {
-    const vals = [];
-    if (typeof s.temp === 'number') {
-      vals.push(el('div', { class: 'sh-val' },
-        el('span', { class: 'sh-k' }, '온도'),
-        (Math.round(s.temp * 10) / 10).toFixed(1), el('small', null, '℃')));
-    }
-    if (typeof s.humidity === 'number') {
-      vals.push(el('div', { class: 'sh-val' },
-        el('span', { class: 'sh-k' }, '습도'),
-        String(Math.round(s.humidity)), el('small', null, '%')));
-    }
-    return el('div', { class: 'sh-card' },
-      el('div', { class: 'sh-main' },
-        el('div', { class: 'sh-top' },
-          el('span', { class: 'sh-name' }, s.name),
-          s.online ? null : el('span', { class: 'sh-off' }, '오프라인')
-        ),
-        el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')),
-        typeof s.battery === 'number'
-          ? el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(s.battery) + '%')
-          : null
-      )
-    );
   }
 
   /* 식물등 예약은 Smart Life 앱 타이머라 API로 읽을 수 없어 고정 문구로 표시합니다.
@@ -3695,62 +3623,9 @@
     return '예약 06:30~16:30 · ' + nextLabel + '까지 ' + remain;
   }
 
-  function shSwitchChips(sw) {
-    const channels = Array.isArray(sw.channels) && sw.channels.length ? sw.channels : [{ label: '', on: sw.on }];
-    return channels.map(function (ch) {
-      const label = channels.length > 1
-        ? (/^\d+번$/.test(ch.label) ? sw.name + ' ' + ch.label : ch.label)
-        : sw.name;
-      const chip = el('button', {
-        type: 'button',
-        class: 'sh-sw' + (ch.on ? ' on' : '') + (sw.online ? '' : ' offline'),
-        disabled: sw.online && ch.code ? null : true,
-        'aria-pressed': ch.on ? 'true' : 'false',
-        title: sw.online && ch.code ? label + (ch.on ? ' 끄기' : ' 켜기') : null,
-        onclick: function () { toggleSwitch(sw.name, ch, chip); }
-      },
-        el('span', { class: 'dot', 'aria-hidden': 'true' }),
-        label,
-        el('span', { class: 'st' }, sw.online ? (ch.on ? '켜짐' : '꺼짐') : '오프라인')
-      );
-      if (sw.name === '식물등') {
-        return el('span', { class: 'sh-chip-wrap' }, chip,
-          el('span', { class: 'sh-chip-sched' }, plantLightScheduleText()));
-      }
-      return chip;
-    });
-  }
-
   const SH_AIR_KO = { good: '좋음', mild: '양호', medium: '보통', severe: '나쁨' };
   const SH_FAN_KO = { low: '약', mid: '중', high: '강', turbo: '터보', auto: '자동' };
   const SH_MODE_KO = { Air_Purifier: '공기청정', Humidifier: '가습' };
-
-  function shPurifierRow(p) {
-    const chip = el('button', {
-      type: 'button',
-      class: 'sh-sw' + (p.on ? ' on' : '') + (p.online ? '' : ' offline'),
-      disabled: p.online ? null : true,
-      'aria-pressed': p.on ? 'true' : 'false',
-      title: p.online ? p.name + (p.on ? ' 끄기' : ' 켜기') : null,
-      onclick: function () { toggleSwitch(p.name, { code: p.code || 'switch', on: p.on }, chip); }
-    },
-      el('span', { class: 'dot', 'aria-hidden': 'true' }),
-      p.name,
-      el('span', { class: 'st' }, p.online ? (p.on ? '켜짐' : '꺼짐') : '오프라인')
-    );
-    const info = [];
-    if (typeof p.pm25 === 'number') info.push(el('span', null, 'PM2.5 ', el('b', null, String(Math.round(p.pm25)))));
-    if (p.airQuality) info.push(el('span', null, '공기질 ', el('b', null, SH_AIR_KO[p.airQuality] || p.airQuality)));
-    if (typeof p.humidity === 'number') info.push(el('span', null, '습도 ', el('b', null, Math.round(p.humidity) + '%')));
-    if (typeof p.temp === 'number') info.push(el('span', null, '온도 ', el('b', null, (Math.round(p.temp * 10) / 10).toFixed(1) + '℃')));
-    if (p.fanSpeed) info.push(el('span', null, '팬 ', el('b', null, SH_FAN_KO[p.fanSpeed] || p.fanSpeed)));
-    const modeSeg = p.mode
-      ? shSeg({ name: p.name, online: p.online }, 'mode',
-          [['Air_Purifier', '공기청정'], ['Humidifier', '가습']], p.mode)
-      : null;
-    return el('div', { class: 'sh-pur' }, chip, modeSeg,
-      info.length ? el('div', { class: 'sh-pur-info' }, info) : null);
-  }
 
   async function toggleSwitch(device, ch, chip) {
     if (!ch.code || chip.classList.contains('busy')) return;
@@ -3779,8 +3654,8 @@
   }
 
   async function loadSmartHome() {
-    const stampEl = document.getElementById('shStamp');
-    const noteEl = document.getElementById('shNote');
+    const stampEl = document.getElementById('shTabStamp');
+    const noteEl = document.getElementById('shTabNote');
     if (!stampEl) return;
     try {
       const res = await fetch('/api/smart-home', { cache: 'no-store' });
@@ -3788,33 +3663,21 @@
       if (!res.ok || !json || json.ok !== true) {
         if (json && json.error === 'not_configured') {
           stampEl.textContent = '설정 대기 중';
-          noteEl.textContent = 'Tuya 연동 키가 아직 등록되지 않았어요. Cloudflare 환경변수에 키를 넣으면 여기에 온습도와 스위치 상태가 표시됩니다.';
-          document.getElementById('shTabStamp').textContent = '설정 대기 중';
-          document.getElementById('shTabNote').textContent = noteEl.textContent;
+          noteEl.textContent = 'Tuya 연동 키가 아직 등록되지 않았어요. Cloudflare 환경변수에 키를 넣으면 여기에 기기 상태가 표시됩니다.';
         } else if (!shLoaded) {
           stampEl.textContent = '불러오기 실패';
           noteEl.textContent = '스마트홈 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
-          document.getElementById('shTabStamp').textContent = '불러오기 실패';
-          document.getElementById('shTabNote').textContent = noteEl.textContent;
         }
         return;
       }
       shLoaded = true;
       shLastLoad = Date.now();
-      shSensors = json.sensors || [];
       shDevices = json.devices || [];
       renderSmartHomeTab();
-      document.getElementById('shTabStamp').textContent = kstClock(json.updatedAt) + ' 기준';
-      document.getElementById('shTabNote').textContent =
-        '기기 카드를 눌러 바로 제어할 수 있어요. 오프라인 기기는 전원이 켜져 Wi-Fi에 다시 연결되면 제어됩니다.';
-      renderSmartHomeSensors();
-      loadSmartHomeHistory();
-      document.getElementById('shSwitches').replaceChildren(
-        ...(json.switches || []).flatMap(shSwitchChips));
-      document.getElementById('shPurifiers').replaceChildren(
-        ...(json.purifiers || []).map(shPurifierRow));
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
-      noteEl.textContent = '온습도는 센서가 마지막으로 보고한 값이라 실제와 조금 차이 날 수 있어요. 스위치는 눌러서 켜고 끌 수 있어요.';
+      noteEl.textContent =
+        '기기 카드를 눌러 바로 제어할 수 있어요. 오프라인 기기는 전원이 켜져 Wi-Fi에 다시 연결되면 제어됩니다.';
+      loadSmartHomeHistory();
     } catch (e) {
       if (!shLoaded) {
         stampEl.textContent = '불러오기 실패';
