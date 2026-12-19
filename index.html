@@ -934,7 +934,7 @@
   @media (max-width:620px){ .home-cols .grid[data-count="1"] > .card{padding:17px 15px 15px} }
 
   /* merged weather + location hero */
-  .hero-split{position:relative;z-index:1;margin-top:12px}
+  .hero-split{position:relative;z-index:1;margin-top:8px}
   .wx-col{min-width:0}
   .wx-now{display:flex;align-items:center;gap:12px;margin:0}
   .wx-now .wx-icon{width:34px;height:34px}
@@ -943,23 +943,26 @@
   .hero-clock{margin-left:auto;text-align:right;padding-left:18px;flex:0 0 auto;align-self:center;display:flex;flex-direction:column;justify-content:center}
   .hero-clock-time{font-size:68px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
   .hero-clock-sec{font-size:34px;font-weight:700;color:var(--muted)}
-  .hero-clock-date{margin-top:8px;font-size:14px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hero-clock-date{margin-top:5px;font-size:14px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
   @media (max-width:620px){
     .hero-clock{padding-left:10px}
     .hero-clock-time{font-size:36px}
     .hero-clock-sec{font-size:19px}
     .hero-clock-date{font-size:11px;margin-top:5px}
   }
-  .wx-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px}
-  .wx-metric{padding:8px 9px}
+  .wx-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+  .wx-metric{padding:6px 9px}
   .wx-v{font-size:12px}
-  .wx-today{margin-top:8px;padding:8px 10px;font-size:11.5px}
-  .wx-days{margin-top:8px}
-  .wx-day{padding:6px 4px}
-  .wx-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .wx-today{margin-top:6px;padding:6px 10px;font-size:11.5px}
+  .wx-hours{margin-top:7px;padding-bottom:2px}
+  .wx-hour{padding:5px 4px}
+  .wx-hour .ic{margin:2px 0 0}
+  .wx-days{margin-top:6px}
+  .wx-day{padding:4px 4px}
+  .wx-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
   .wx-foot .air{margin-top:0}
   .hero-attrib{
-    position:relative;z-index:1;margin-top:10px;padding-top:7px;
+    position:relative;z-index:1;margin-top:7px;padding-top:5px;
     border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap;
     font-size:10.5px;color:var(--dim);
   }
