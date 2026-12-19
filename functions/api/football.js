@@ -172,6 +172,42 @@ function formPrediction(homeName, awayName, homeForm, awayForm) {
   };
 }
 
+/* ESPN 경기 요약의 keyEvents에서 득점자·득점 시간·도움을 뽑습니다. */
+function espnGoals(summary) {
+  const events = (summary && Array.isArray(summary.keyEvents)) ? summary.keyEvents : [];
+  return events
+    .filter(function (e) { return e && e.scoringPlay && !e.shootout; })
+    .map(function (e) {
+      const parts = Array.isArray(e.participants) ? e.participants : [];
+      const nameOf = function (p) {
+        return p && p.athlete ? p.athlete.displayName : null;
+      };
+      const typeText = (e.type && e.type.text) || '';
+      const ownGoal = /own goal/i.test(typeText) || /own goal/i.test(e.text || '');
+      const penalty = /penalty/i.test(typeText);
+      return {
+        minute: (e.clock && e.clock.displayValue) || '',
+        team: teamKo(e.team && e.team.displayName),
+        scorer: nameOf(parts[0]) || '',
+        assist: (!ownGoal && !penalty && parts[1]) ? nameOf(parts[1]) : null,
+        ownGoal: ownGoal,
+        penalty: penalty
+      };
+    })
+    .filter(function (g) { return g.scorer; });
+}
+
+async function attachEspnGoals(match, errors, label) {
+  if (!match || !match.eventId) return;
+  try {
+    const summary = await getJSON(
+      'https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=' + match.eventId);
+    match.goals = espnGoals(summary);
+  } catch (err) {
+    errors.push(label + ' goals ' + (err && err.message));
+  }
+}
+
 function espnForm(summary) {
   const out = [];
   for (const t of (summary && summary.lastFiveGames) || []) {
@@ -291,6 +327,12 @@ async function fetchLiverpool(errors) {
   } else if (next) {
     errors.push('liverpool summary ' + (extra[1].reason && extra[1].reason.message));
   }
+  /* 최근 경기(과 진행 중인 경기) 득점자 */
+  const goalTargets = recent.slice();
+  if (next && next.status === 'in') goalTargets.push(next);
+  await Promise.all(goalTargets.map(function (m) {
+    return attachEspnGoals(m, errors, 'liverpool');
+  }));
   return team;
 }
 
@@ -343,8 +385,63 @@ function kleagueMatch(g, leagueId) {
     venue: g.fieldNameFull || g.fieldName || null,
     broadcast: g.broadcastName ? String(g.broadcastName).replace(/\/\//g, ' · ') : null,
     status: finished ? 'post' : live ? 'in' : 'pre',
-    isHome: /인천|INCHEON/i.test(g.homeTeamName || '')
+    isHome: /인천|INCHEON/i.test(g.homeTeamName || ''),
+    kleague: { year: g.year, meetSeq: g.meetSeq || leagueId, gameId: g.gameId }
   };
+}
+
+/* K리그 매치센터 데이터(matchInfo.do)에서 득점자·득점 시간을 가져옵니다. */
+async function attachKleagueGoals(match, errors) {
+  const k = match && match.kleague;
+  if (!k || !k.gameId) return;
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  try {
+    const res = await fetch('https://www.kleague.com/api/ddf/match/matchInfo.do', {
+      method: 'POST',
+      headers: {
+        'User-Agent': UA,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json, text/plain, */*',
+        'Accept-Language': 'ko-KR,ko;q=0.9',
+        Referer: 'https://www.kleague.com/match.do'
+      },
+      body: 'year=' + encodeURIComponent(k.year) +
+        '&meetSeq=' + encodeURIComponent(k.meetSeq) +
+        '&gameId=' + encodeURIComponent(k.gameId),
+      signal: controller.signal,
+      cf: { cacheTtl: 0, cacheEverything: false }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const data = (json && json.data) || {};
+    const minuteText = function (t) {
+      const n = Number(t);
+      if (!isFinite(n)) return '';
+      return (n > 90 ? '90+' + (n - 90) : String(n)) + "'";
+    };
+    const goals = [];
+    const collect = function (list, teamName) {
+      (Array.isArray(list) ? list : []).forEach(function (s) {
+        if (s && s.name) {
+          goals.push({
+            minute: minuteText(s.time), time: Number(s.time) || 0,
+            team: teamName, scorer: s.name, assist: null,
+            ownGoal: !!s.isOwnGoal, penalty: false
+          });
+        }
+      });
+    };
+    collect(data.homeScorer, match.home);
+    collect(data.awayScorer, match.away);
+    goals.sort(function (a, b) { return a.time - b.time; });
+    goals.forEach(function (g) { delete g.time; });
+    match.goals = goals;
+  } catch (err) {
+    errors.push('incheon goals ' + (err && err.message));
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function fetchIncheonLeague(leagueId, months, errors) {
@@ -453,6 +550,13 @@ async function fetchIncheon(errors) {
     id: 'incheon', name: '인천유나이티드', logo: 'emblem-incheon.png', next: next, recent: recent,
     schedule: matches, source: 'K리그·ESPN'
   };
+  /* 최근 경기(과 진행 중인 경기) 득점자: K리그는 매치센터, ACL·코리아컵은 ESPN */
+  const goalTargets = recent.slice();
+  if (next && next.status === 'in') goalTargets.push(next);
+  await Promise.all(goalTargets.map(function (m) {
+    return m.kleague ? attachKleagueGoals(m, errors)
+      : attachEspnGoals(m, errors, 'incheon');
+  }));
   /* K리그 순위표: 올해 K리그1에 인천이 있으면 1, 없으면 2, 그래도 없으면 작년 */
   try {
     const year = now.getUTCFullYear();

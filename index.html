@@ -966,6 +966,9 @@
   .fb-row .fb-teams{flex:1 1 auto;min-width:0}
   .fb-row .fb-res{flex:0 0 auto;font-weight:800}
   .fb-res.w{color:#7ee2a8}.fb-res.d{color:var(--muted)}.fb-res.l{color:#ff9aa5}
+  .fb-goals{margin:1px 0 5px;padding-left:2px;font-size:11.5px;line-height:1.55;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fb-goals .fb-goals-k{color:var(--dim);font-weight:750;margin-right:5px}
+  .fb-goals .fb-goal-team{color:var(--dim)}
   .fb-empty{margin-top:10px;font-size:12.5px;color:var(--muted)}
 
   /* football: 다음 경기 상세 + 순위표 */
@@ -3041,6 +3044,7 @@
 
   function applyServerState(remote) {
     if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+    markLive();
     const outbound = {};
     /* 서버에 한 번이라도 저장된 상태인지 (updatedAt이 있으면 이미 시작된 상태) */
     const seeded = typeof remote.updatedAt === 'string';
@@ -3550,6 +3554,7 @@
         applyWxBackground(wx);
         WX.live = true;
         WX.at = new Date();
+        markLive();
       }
     } catch (e) {
       /* Open-Meteo 요청 실패 → data.json에 적힌 날씨를 그대로 유지 */
@@ -3662,14 +3667,28 @@
     );
   }
 
+  /* 실시간 데이터(날씨·스마트홈·증시·축구·서버 상태)를 마지막으로 불러온 시각 */
+  let lastLiveAt = 0;
+  function markLive() {
+    lastLiveAt = Date.now();
+    renderUpdated();
+  }
+
   function renderUpdated() {
-    const iso = state.savedAt || state.data.updatedAt;
-    updatedTextEl.textContent = fmtDate(iso);
-    editedBadgeEl.hidden = !state.savedAt;
-    updatedEl.classList.toggle('muted', !state.savedAt);
-    updatedEl.title = state.savedAt
-      ? '이 브라우저에서 수정한 시각입니다. data.json에는 아직 반영되지 않았습니다.'
-      : 'data.json의 updatedAt 기준입니다.';
+    const saved = state.savedAt ? new Date(state.savedAt).getTime() : 0;
+    const live = Math.max(lastLiveAt, isNaN(saved) ? 0 : saved);
+    if (live) {
+      updatedTextEl.textContent = fmtDate(new Date(live).toISOString());
+      editedBadgeEl.hidden = !(saved && saved >= lastLiveAt);
+      updatedEl.classList.remove('muted');
+      updatedEl.title = '실시간 데이터를 마지막으로 불러온 시각입니다.';
+      return;
+    }
+    /* 아직 실시간 데이터를 못 불러왔으면 data.json 기준 날짜를 그대로 보여 줍니다 */
+    updatedTextEl.textContent = fmtDate(state.data.updatedAt);
+    editedBadgeEl.hidden = true;
+    updatedEl.classList.add('muted');
+    updatedEl.title = 'data.json의 updatedAt 기준입니다.';
   }
 
   function renderSource() {
@@ -4751,6 +4770,26 @@
     return { t: '무', c: 'd' };
   }
 
+  /* 득점자 줄: 골 36' 선수 (팀) · 도움 선수 … */
+  function fbGoalsLine(m) {
+    if (!Array.isArray(m.goals)) return null;
+    if (!m.goals.length) {
+      return (m.homeScore === 0 && m.awayScore === 0)
+        ? el('div', { class: 'fb-goals' },
+            el('span', { class: 'fb-goals-k' }, '골'), '득점 없음')
+        : null;
+    }
+    const kids = [el('span', { class: 'fb-goals-k' }, '골')];
+    m.goals.forEach(function (g, i) {
+      if (i) kids.push(' · ');
+      kids.push((g.minute ? g.minute + ' ' : '') + g.scorer +
+        (g.ownGoal ? ' (자책골)' : '') + (g.penalty ? ' (PK)' : '') +
+        (g.assist ? ' · 도움 ' + g.assist : ''));
+      if (g.team) kids.push(el('span', { class: 'fb-goal-team' }, ' (' + g.team + ')'));
+    });
+    return el('div', { class: 'fb-goals' }, kids);
+  }
+
   let footballTeams = [];
   let fbLastLoad = 0;
 
@@ -4932,6 +4971,10 @@
         nextBox.appendChild(el('div', { class: 'fb-meta' },
           fbDateText(m.date, true) + ' · ' + m.competition +
           (m.venue ? ' · ' + m.venue : '')));
+        if (m.status === 'in') {
+          const liveGoals = fbGoalsLine(m);
+          if (liveGoals) nextBox.appendChild(liveGoals);
+        }
       } else {
         nextBox.appendChild(el('div', { class: 'fb-next-k' }, fbEmblem, '다음 경기'));
         nextBox.appendChild(el('div', { class: 'fb-empty' },
@@ -4969,6 +5012,8 @@
               ' · ' + m.competition),
             mark ? el('span', { class: 'fb-res ' + mark.c }, mark.t) : null
           ));
+          const goalsLine = fbGoalsLine(m);
+          if (goalsLine) rec.appendChild(goalsLine);
         }
         card.appendChild(rec);
       }
@@ -4987,6 +5032,7 @@
         throw new Error('empty football data');
       }
       fbLastLoad = Date.now();
+      markLive();
       renderFootball(json);
     } catch (e) {
       /* 배포 직후·캐시·일시적 네트워크 오류면 몇 번 더 시도합니다 */
@@ -5018,6 +5064,7 @@
       }
       shLoaded = true;
       shLastLoad = Date.now();
+      markLive();
       shDevices = json.devices || [];
       renderSmartHomeTab();
       updateAutoBanner();
@@ -5729,6 +5776,7 @@
 
     LIVE.triedAt = new Date();
     LIVE.pending = false;
+    if (changed) markLive();
     if (changed || !silent) { renderMarket(); renderNews(); }
     updateAutoBanner();
   }
@@ -6397,6 +6445,10 @@
           }).format(new Date(m.date));
           const score = (m.homeScore != null && m.awayScore != null)
             ? ' ' + m.homeScore + ':' + m.awayScore + ' ' : ' vs ';
+          const mark = m.status === 'post' ? fbResultMark(x.team, m) : null;
+          const resultText = m.status === 'post'
+            ? ' · 종료' + (mark ? ' · ' + mark.t : '')
+            : m.status === 'in' ? ' · 경기 중' : '';
           rows.push(el('div', { class: 'cal-row' },
             el('img', { class: 'cal-detail-emblem', src: x.team.id === 'liverpool' ? 'emblem-liverpool.png' : 'emblem-incheon.png', alt: '', loading: 'lazy' }),
             el('span', { class: 't ' + (x.team.id === 'liverpool' ? 'b-liv' : 'b-inc') },
@@ -6404,6 +6456,7 @@
             el('span', { class: 'cal-row-txt' },
               time + ' ' + m.home + score + m.away
               + (m.isHome ? ' (홈)' : ' (원정)')
+              + resultText
               + (m.competition ? ' · ' + m.competition : '')
               + (m.venue ? ' · ' + m.venue : ''))));
         });
