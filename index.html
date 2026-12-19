@@ -1395,6 +1395,17 @@
     opacity:0;transition:opacity 1.4s ease;
   }
   .wx-bg.on{opacity:1}
+  /* 실제 사진 배경 (Unsplash). 사진 로드 성공 시에만 has-photo가 붙고,
+     실패하면 아래 그라데이션 배경이 그대로 보입니다. */
+  .wx-bg.has-photo{
+    background-image:
+      linear-gradient(180deg,rgba(7,11,20,.62),rgba(7,11,20,.78)),
+      var(--wx-photo);
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+  }
+  .wx-bg.has-photo::before,.wx-bg.has-photo::after{display:none}
   .wx-bg.wx-clear-day{
     background:
       radial-gradient(760px 500px at 86% -8%,rgba(255,196,92,.55),transparent 62%),
@@ -2962,6 +2973,17 @@
     if (/흐|구름/.test(t)) return day ? 'wx-cloudy' : 'wx-cloudy-night';
     return '';
   }
+  /* 날씨별 배경 사진 (Unsplash 무료 사진, images.unsplash.com 직접 링크) */
+  const WX_PHOTOS = {
+    'wx-clear-day': 'https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=1920&q=80',
+    'wx-clear-night': 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80',
+    'wx-cloudy': 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=80',
+    'wx-cloudy-night': 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=80',
+    'wx-rain': 'https://images.unsplash.com/photo-1428592953211-077101b2021b?auto=format&fit=crop&w=1920&q=80',
+    'wx-snow': 'https://images.unsplash.com/photo-1418985991508-e47386d96a71?auto=format&fit=crop&w=1920&q=80',
+    'wx-thunder': 'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=1920&q=80',
+    'wx-fog': 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80'
+  };
   function applyWxBackground(wx) {
     const layer = document.getElementById('wxBg');
     if (!layer || !wx || !wx.now) return;
@@ -2969,6 +2991,16 @@
     if (!theme) return;
     layer.className = 'wx-bg ' + theme;
     requestAnimationFrame(function () { layer.classList.add('on'); });
+    const url = WX_PHOTOS[theme];
+    if (!url) return;
+    const img = new Image();
+    img.onload = function () {
+      if (!layer.classList.contains(theme)) return;
+      layer.style.setProperty('--wx-photo', 'url("' + url + '")');
+      layer.classList.add('has-photo');
+    };
+    img.onerror = function () { /* 사진 실패 시 그라데이션 배경 유지 */ };
+    img.src = url;
   }
 
   async function refreshWeather() {
