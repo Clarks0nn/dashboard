@@ -178,7 +178,7 @@ async function fetchFx(errors) {
 }
 
 
-/* 추가 지표: 미국채 10년물, 엔화(100엔), 크립토 탐욕지수, 비트코인 도미넌스 */
+/* 추가 지표: 미국채 10년물, 유가(WTI), 크립토 탐욕지수, 비트코인 도미넌스 */
 async function fetchBond(errors) {
   const url = 'https://m.stock.naver.com/front-api/marketIndex/prices?category=bond&reutersCode=US10YT=RR';
   try {
@@ -197,23 +197,26 @@ async function fetchBond(errors) {
   } catch (err) { errors.push('us10y ' + (err && err.message)); return null; }
 }
 
-async function fetchJpy(errors) {
-  const url = 'https://m.stock.naver.com/front-api/marketIndex/prices?category=exchange&reutersCode=FX_JPYKRW';
+async function fetchOil(errors) {
+  /* WTI 원유 선물(CL=F). 네이버 에너지 코드가 확인되지 않아 Yahoo Finance 사용. */
+  const url = 'https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=5d&interval=1d';
   try {
     const json = await getJSON(url);
-    const rows = json && Array.isArray(json.result) ? json.result : [];
-    const value = num(rows[0] && rows[0].closePrice);
-    if (value == null) throw new Error('no closePrice');
-    const prev = num(rows[1] && rows[1].closePrice);
+    const meta = json && json.chart && Array.isArray(json.chart.result) &&
+      json.chart.result[0] && json.chart.result[0].meta;
+    const value = num(meta && meta.regularMarketPrice);
+    if (value == null) throw new Error('no regularMarketPrice');
+    const changeAbs = num(meta.fulldayChange);
+    const changePct = num(meta.fulldayChangePercent);
     return {
-      id: 'jpykrw', label: '엔화 (100엔)', value: value, unit: '원',
-      changeAbs: prev == null ? null : round(value - prev, 2),
-      changePct: prev ? round(((value - prev) / prev) * 100, 2) : null,
-      sub: prev == null ? null : '전일 ' + prev.toLocaleString('ko-KR', { minimumFractionDigits: 2 }),
-      asOf: rows[0] && typeof rows[0].localTradedAt === 'string' ? rows[0].localTradedAt : null,
-      source: '네이버 금융 매매기준율'
+      id: 'wti', label: '유가 (WTI)', value: value, unit: '달러',
+      changeAbs: changeAbs == null ? null : round(changeAbs, 2),
+      changePct: changePct == null ? null : round(changePct, 2),
+      sub: '배럴당',
+      asOf: meta.regularMarketTime ? new Date(Number(meta.regularMarketTime) * 1000).toISOString() : null,
+      source: 'Yahoo Finance'
     };
-  } catch (err) { errors.push('jpy ' + (err && err.message)); return null; }
+  } catch (err) { errors.push('wti ' + (err && err.message)); return null; }
 }
 
 const FNG_KO = {
@@ -276,7 +279,7 @@ async function fetchDominance(errors) {
 export async function onRequestGet() {
   const errors = [];
 
-  const [usRows, krRows, fx, us10y, jpy, fng, btcd] = await Promise.all([
+  const [usRows, krRows, fx, us10y, wti, fng, btcd] = await Promise.all([
     fetchGroup(
       INDEXES.filter(function (d) { return d.market === 'US'; }),
       'https://polling.finance.naver.com/api/realtime/worldstock/index/.DJI,.INX,.IXIC',
@@ -291,7 +294,7 @@ export async function onRequestGet() {
     ),
     fetchFx(errors),
     fetchBond(errors),
-    fetchJpy(errors),
+    fetchOil(errors),
     fetchFearGreed(errors),
     fetchDominance(errors)
   ]);
@@ -299,7 +302,7 @@ export async function onRequestGet() {
   const merged = Object.assign({}, usRows, krRows);
   const indexes = INDEXES.map(function (d) { return merged[d.id]; }).filter(Boolean);
 
-  const extras = [us10y, jpy, fng, btcd].filter(Boolean);
+  const extras = [us10y, wti, fng, btcd].filter(Boolean);
 
   if (!indexes.length && !fx && !extras.length) {
     return reply({ ok: false, error: 'all_sources_failed', errors: errors.slice(0, 8) }, 502);
