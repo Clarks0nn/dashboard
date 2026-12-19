@@ -6035,6 +6035,7 @@
     calendar.waterSig = plantWaterSig(marks);
     const todoDays = todoMarks();
     calendar.todoSig = todoSig();
+    const fbDays = footballMarks();
     const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
     const total = monthDays(y, m);
     const cells = [];
