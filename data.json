@@ -122,6 +122,7 @@
   "reservations": [
    {
     "id": "r-1226",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "12/26(토)",
     "endLabel": "12/27(일)",
     "nights": 1,
@@ -164,6 +165,7 @@
    },
    {
     "id": "r-0108",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "1/8(금)",
     "endLabel": "1/10(일)",
     "nights": 2,
@@ -185,6 +187,7 @@
    },
    {
     "id": "r-0115",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "1/15(금)",
     "endLabel": "1/17(일)",
     "nights": 2,
@@ -206,6 +209,7 @@
    },
    {
     "id": "r-0122",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "1/22(금)",
     "endLabel": "1/24(일)",
     "nights": 2,
@@ -227,6 +231,7 @@
    },
    {
     "id": "r-0129",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "1/29(금)",
     "endLabel": "1/31(일)",
     "nights": 2,
@@ -250,6 +255,7 @@
   "watching": [
    {
     "id": "w-1225",
+    "campName": "진위천유원지 캠핑장",
     "dateLabel": "12/25(금)",
     "endLabel": "12/26(토)",
     "nights": 1,

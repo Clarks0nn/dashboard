@@ -3,7 +3,7 @@
  * GET       /api/state  → 저장된 상태 JSON (없으면 {})
  * PUT·POST  /api/state  → 전달한 필드만 병합 저장한 뒤 최신 상태 반환
  *
- * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved, notice
+ * 병합 대상 필드: waterLog, campingMemos, manualCamping, todos, memo, aisSaved, notice
  * 응답 모양과 값 검증 규칙은 Netlify 판(netlify/functions/state.mjs)과 같습니다.
  *
  * KV는 값이 전 세계 엣지에 최대 60초 늦게 퍼질 수 있어, 상태를 통짜 한 덩어리로
@@ -20,6 +20,7 @@ const KV_KEY_PREFIX = 'state:';
 const FIELD_KEYS = {
   waterLog: KV_KEY_PREFIX + 'waterLog',
   campingMemos: KV_KEY_PREFIX + 'campingMemos',
+  manualCamping: KV_KEY_PREFIX + 'manualCamping',
   todos: KV_KEY_PREFIX + 'todos',
   memo: KV_KEY_PREFIX + 'memo',
   aisSaved: KV_KEY_PREFIX + 'aisSaved',
@@ -34,6 +35,7 @@ const MAX_AIS_BYTES = 400 * 1024;
 const MAX_CAMP_MEMOS = 100;
 const MAX_CAMP_MEMO_CHARS = 200;
 const MAX_NOTICE_CHARS = 500;
+const MAX_MANUAL_CAMPING = 100;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -82,6 +84,30 @@ function cleanCampingMemos(value) {
     const text = typeof value[key] === 'string' ? value[key].slice(0, MAX_CAMP_MEMO_CHARS) : '';
     if (!text.trim()) continue;
     out[key] = text;
+  }
+  return out;
+}
+
+/* 직접 입력 캠핑 예약: [{ id, campName, startDate, endDate, site, memo }] */
+function cleanManualCamping(value) {
+  if (!Array.isArray(value)) return null;
+  const out = [];
+  const list = value.slice(0, MAX_MANUAL_CAMPING);
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i];
+    if (!item || typeof item !== 'object') continue;
+    const campName = typeof item.campName === 'string' ? item.campName.trim().slice(0, 80) : '';
+    if (!campName) continue;
+    if (!isISODate(item.startDate) || !isISODate(item.endDate)) continue;
+    if (item.endDate <= item.startDate) continue;
+    out.push({
+      id: typeof item.id === 'string' && item.id ? item.id.slice(0, 60) : 'm' + out.length,
+      campName: campName,
+      startDate: item.startDate,
+      endDate: item.endDate,
+      site: typeof item.site === 'string' ? item.site.trim().slice(0, 40) : '',
+      memo: typeof item.memo === 'string' ? item.memo.trim().slice(0, 200) : ''
+    });
   }
   return out;
 }
@@ -159,7 +185,7 @@ async function readState(kv) {
       if (typeof value !== 'string') continue;
     } else if (name === 'notice') {
       if (typeof value !== 'string' && (!value || typeof value !== 'object' || Array.isArray(value))) continue;
-    } else if (name === 'todos') {
+    } else if (name === 'todos' || name === 'manualCamping') {
       if (!Array.isArray(value)) continue;
     } else if (!value || typeof value !== 'object' || Array.isArray(value)) {
       continue;
@@ -270,6 +296,13 @@ async function handleWrite(context) {
       writes.push([FIELD_KEYS.campingMemos, campingMemos]);
       changed.campingMemos = campingMemos;
     }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'manualCamping')) {
+    const manualCamping = cleanManualCamping(body.manualCamping);
+    if (!manualCamping) return fail('invalid_manualCamping', 400);
+    writes.push([FIELD_KEYS.manualCamping, manualCamping]);
+    changed.manualCamping = manualCamping;
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'todos')) {

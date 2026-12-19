@@ -518,6 +518,24 @@
   .res-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}
   .res-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--dim);flex:0 0 auto}
   .res-cancel{margin-top:5px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .res-camp{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;font-weight:800;color:#8ee9c0;letter-spacing:-.01em}
+  .res-camp svg{width:13px;height:13px;flex:0 0 auto}
+  .res-manual-tag{font-size:9.5px;font-weight:800;color:#a9c9ff;background:rgba(106,166,255,.13);border:1px solid rgba(106,166,255,.28);border-radius:999px;padding:1px 7px}
+  .res-del{margin-left:auto;appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;cursor:pointer}
+  .res-del:hover{color:#ffb3ba;border-color:rgba(255,90,110,.4)}
+  .camp-add-btn{appearance:none;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.08);color:#8ee9c0;font:inherit;font-size:11.5px;font-weight:750;padding:5px 12px;border-radius:999px;cursor:pointer;position:relative;z-index:1}
+  .camp-add-btn:hover{background:rgba(61,220,151,.15)}
+  .camp-form{margin-top:10px;padding:12px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+  .camp-form-row{display:flex;gap:8px;flex-wrap:wrap}
+  .camp-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:750;color:var(--dim);flex:1 1 130px;min-width:0}
+  .camp-form label.wide{flex:1 1 100%}
+  .camp-form input{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#eef1f8;font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;outline:none;color-scheme:dark;min-width:0;width:100%}
+  .camp-form input:focus{border-color:rgba(61,220,151,.5)}
+  .camp-form input::placeholder{color:var(--dim);font-weight:500}
+  .camp-form-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+  .camp-form-err{margin-right:auto;font-size:11px;font-weight:700;color:#ffb3ba}
+  .camp-form-save{appearance:none;border:0;background:linear-gradient(160deg,#3ddc97,#25b87a);color:#06251a;font:inherit;font-size:12.5px;font-weight:850;padding:8px 18px;border-radius:999px;cursor:pointer}
+  .camp-form-cancel{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer}
   /* 예약 한 칸 메모 — 날짜+사이트 키로 저장해 순서·문구가 조금 바뀌어도 이어집니다 */
   .res-memo{
     display:flex;align-items:center;gap:9px;margin-top:8px;padding:5px 10px;min-height:34px;
@@ -2414,6 +2432,7 @@
       reservations: pick(raw.reservations).map(function (r) {
         return {
           id: str(r.id),
+          campName: str(r.campName) || '진위천유원지 캠핑장',
           startDate: str(r.startDate),
           endDate: str(r.endDate),
           dateLabel: str(r.dateLabel),
@@ -2430,6 +2449,7 @@
       watching: pick(raw.watching).map(function (r) {
         return {
           id: str(r.id),
+          campName: str(r.campName) || '진위천유원지 캠핑장',
           startDate: str(r.startDate),
           endDate: str(r.endDate),
           dateLabel: str(r.dateLabel),
@@ -2547,6 +2567,7 @@
   function currentSyncValue(field) {
     if (field === 'waterLog') return waterLog;
     if (field === 'campingMemos') return campMemos;
+    if (field === 'manualCamping') return manualCamping;
     if (field === 'todos') return todos;
     if (field === 'memo') return memoEl ? memoEl.value : '';
     if (field === 'aisSaved') return { savedAt: state.savedAt || new Date().toISOString(), ais: state.data.ais };
@@ -2727,7 +2748,7 @@
         if (s <= 0 && (e === null || e >= 0)) when = '오늘';
         else if (s === 1) when = '내일';
         else return;
-        if (ev.type === 'res') items.push(when + ' 캠핑' + (ev.site ? ' ' + ev.site : ''));
+        if (ev.type === 'res') items.push(when + ' 캠핑' + (ev.campName ? ' ' + ev.campName : '') + (ev.site ? ' ' + ev.site : ''));
         else if (ev.type === 'watch') items.push(when + ' 빈자리 감시' + (ev.site ? ' ' + ev.site : ''));
         else if (ev.type === 'closed') items.push(when + ' 캠핑장 휴장' + (ev.label ? ' (' + ev.label + ')' : ''));
       });
@@ -2746,16 +2767,16 @@
     try {
       const c = state.data.camping;
       if (c) {
-        const upcoming = (c.reservations || [])
+        const upcoming = allCampReservations(c)
           .map(function (r) { return { r: r, d: bannerDayDiff(r.startDate) }; })
           .filter(function (x) { return x.d !== null && x.d >= 0; })
           .sort(function (a, b) { return a.d - b.d; });
         if (upcoming.length && upcoming[0].d >= 2 && upcoming[0].d <= 7) {
           const r = upcoming[0].r;
           items.push('다음 캠핑 ' + fmtMonthDay(r.startDate) + '(' + dowOf(r.startDate) + ')'
-            + (r.site ? ' ' + r.site : '') + ' · D-' + upcoming[0].d);
+            + (r.campName ? ' ' + r.campName : '') + (r.site ? ' ' + r.site : '') + ' · D-' + upcoming[0].d);
         }
-        (c.reservations || []).forEach(function (r) {
+        allCampReservations(c).forEach(function (r) {
           const fc = String(r.freeCancel || '');
           if (/경과/.test(fc)) return;
           const m = /무료취소\s*~?\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(\d{1,2}:\d{2})?/.exec(fc);
@@ -2938,6 +2959,24 @@
       }
     } else if (Object.keys(campMemos).length) {
       outbound.campingMemos = campMemos;
+    }
+
+    /* 직접 입력한 캠핑 예약 (야놀자 외) */
+    if (Array.isArray(remote.manualCamping)) {
+      const serverHas = remote.manualCamping.length > 0;
+      const localHas = manualCamping.length > 0;
+      if (!sync.localChanged.manualCamping) {
+        if (seeded || serverHas || !localHas) {
+          manualCamping = cleanManualCamping(remote.manualCamping);
+          saveManualCamping(true);
+          renderHome();
+          renderCalendar();
+        } else {
+          outbound.manualCamping = manualCamping;
+        }
+      }
+    } else if (manualCamping.length) {
+      outbound.manualCamping = manualCamping;
     }
 
     /* 할 일 목록 */
@@ -3617,8 +3656,7 @@
       glanceEl.hidden = false;
       /* 메모를 입력하는 중에는 카드를 다시 그리지 않아 커서와 글자가 유지되게 합니다. */
       const active = document.activeElement;
-      const typingMemo = !!(active && active.classList && active.classList.contains('res-memo-input')
-        && glanceEl.contains(active));
+      const typingMemo = !!(active && active.tagName === 'INPUT' && glanceEl.contains(active));
       if (!typingMemo) glanceEl.replaceChildren(renderCampingCard(c));
     }
   }
@@ -3828,6 +3866,148 @@
     );
   }
 
+  /* ---------- 직접 입력 캠핑 예약 (야놀자 외, 기기 간 공용 저장) ----------
+     사용자가 폼으로 넣은 예약입니다. localStorage에 먼저 쓰고 /api/state의
+     manualCamping 필드로 병합 저장합니다. 야놀자 예약과 날짜순으로 섞어 보여 줍니다. */
+
+  const MANUAL_CAMP_KEY = 'dashboard.manualCamping.v1';
+  let manualCamping = loadManualCamping();
+  let campFormOpen = false;
+
+  function cleanManualCamping(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (r) {
+      return r && typeof r === 'object'
+        && typeof r.campName === 'string' && r.campName.trim()
+        && /^\d{4}-\d{2}-\d{2}$/.test(String(r.startDate || ''))
+        && /^\d{4}-\d{2}-\d{2}$/.test(String(r.endDate || ''))
+        && String(r.endDate) > String(r.startDate);
+    }).slice(0, 100).map(function (r) {
+      return {
+        id: String(r.id || ('m-' + uid())),
+        campName: r.campName.trim().slice(0, 80),
+        startDate: String(r.startDate),
+        endDate: String(r.endDate),
+        site: typeof r.site === 'string' ? r.site.trim().slice(0, 40) : '',
+        memo: typeof r.memo === 'string' ? r.memo.trim().slice(0, 200) : ''
+      };
+    });
+  }
+
+  function loadManualCamping() {
+    try {
+      return cleanManualCamping(JSON.parse(localStorage.getItem(MANUAL_CAMP_KEY) || 'null'));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveManualCamping(skipSync) {
+    try { localStorage.setItem(MANUAL_CAMP_KEY, JSON.stringify(manualCamping)); } catch (e) { /* noop */ }
+    if (!skipSync) queueSync('manualCamping');
+  }
+
+  function campNights(start, end) {
+    const s = isoToUTC(start), e = isoToUTC(end);
+    if (s === null || e === null) return null;
+    const n = Math.round((e - s) / 86400000);
+    return n > 0 ? n : null;
+  }
+
+  function campDateLabel(iso) {
+    return iso ? fmtMonthDay(iso) + '(' + dowOf(iso) + ')' : '';
+  }
+
+  /* 야놀자 예약 + 직접 입력 예약을 날짜순으로 합친 목록 (표시용 복사본) */
+  function allCampReservations(c) {
+    const base = ((c && c.reservations) || []).map(function (r) {
+      return Object.assign({}, r, { manual: false });
+    });
+    const manual = manualCamping.map(function (r) {
+      return {
+        id: r.id, campName: r.campName, startDate: r.startDate, endDate: r.endDate,
+        dateLabel: campDateLabel(r.startDate), endLabel: campDateLabel(r.endDate),
+        nights: campNights(r.startDate, r.endDate), site: r.site,
+        zone: '', size: '', parking: '', freeCancel: '', memo: r.memo,
+        weather: null, manual: true
+      };
+    });
+    return base.concat(manual).sort(function (a, b) {
+      return String(a.startDate || '').localeCompare(String(b.startDate || ''));
+    });
+  }
+
+  function refreshCampingViews() {
+    renderHome();
+    renderCalendar();
+    updateAutoBanner();
+  }
+
+  function deleteManualCamping(id) {
+    const target = manualCamping.find(function (r) { return r.id === id; });
+    if (!target) return;
+    if (!window.confirm(target.campName + ' ' + campDateLabel(target.startDate) + ' 예약을 삭제할까요?')) return;
+    manualCamping = manualCamping.filter(function (r) { return r.id !== id; });
+    saveManualCamping();
+    refreshCampingViews();
+    showToast('예약을 삭제했어요');
+  }
+
+  /* 직접 입력 폼: 캠핑장 이름·체크인·체크아웃·사이트·메모 */
+  function campAddForm() {
+    const today = kstTodayISO();
+    const tomorrow = new Date(isoToUTC(today) + 86400000).toISOString().slice(0, 10);
+    const nameIn = el('input', { type: 'text', maxlength: '80', placeholder: '예: 자라섬캠핑장', 'aria-label': '캠핑장 이름' });
+    const startIn = el('input', { type: 'date', value: today, 'aria-label': '체크인 날짜' });
+    const endIn = el('input', { type: 'date', value: tomorrow, 'aria-label': '체크아웃 날짜' });
+    const siteIn = el('input', { type: 'text', maxlength: '40', placeholder: '예: A-12 (선택)', 'aria-label': '사이트' });
+    const memoIn = el('input', { type: 'text', maxlength: '200', placeholder: '메모 (선택)', 'aria-label': '메모' });
+    const err = el('span', { class: 'camp-form-err', role: 'alert' }, '');
+    startIn.addEventListener('change', function () {
+      if (startIn.value && (!endIn.value || endIn.value <= startIn.value)) {
+        endIn.value = new Date(isoToUTC(startIn.value) + 86400000).toISOString().slice(0, 10);
+      }
+    });
+    const save = function () {
+      const campName = nameIn.value.trim();
+      if (!campName) { err.textContent = '캠핑장 이름을 입력해 주세요.'; nameIn.focus(); return; }
+      if (!startIn.value || !endIn.value) { err.textContent = '체크인·체크아웃 날짜를 골라 주세요.'; return; }
+      if (endIn.value <= startIn.value) { err.textContent = '체크아웃은 체크인 다음 날부터예요.'; endIn.focus(); return; }
+      manualCamping.push({
+        id: 'm-' + uid(), campName: campName.slice(0, 80),
+        startDate: startIn.value, endDate: endIn.value,
+        site: siteIn.value.trim().slice(0, 40), memo: memoIn.value.trim().slice(0, 200)
+      });
+      saveManualCamping();
+      campFormOpen = false;
+      campMonth = startIn.value.slice(0, 7);
+      refreshCampingViews();
+      showToast(campName + ' 예약을 추가했어요');
+    };
+    const form = el('form', {
+      class: 'camp-form', 'aria-label': '캠핑 예약 직접 입력',
+      onsubmit: function (e) { e.preventDefault(); save(); }
+    },
+      el('div', { class: 'camp-form-row' },
+        el('label', { class: 'wide' }, '캠핑장 이름', nameIn)),
+      el('div', { class: 'camp-form-row' },
+        el('label', null, '체크인', startIn),
+        el('label', null, '체크아웃', endIn),
+        el('label', null, '사이트', siteIn)),
+      el('div', { class: 'camp-form-row' },
+        el('label', { class: 'wide' }, '메모', memoIn)),
+      el('div', { class: 'camp-form-actions' },
+        err,
+        el('button', {
+          type: 'button', class: 'camp-form-cancel',
+          onclick: function () { campFormOpen = false; renderHome(); }
+        }, '취소'),
+        el('button', { type: 'submit', class: 'camp-form-save' }, '예약 추가'))
+    );
+    requestAnimationFrame(function () { nameIn.focus(); });
+    return form;
+  }
+
   /* Reservation-day weather slot: renders the day chips as soon as
      camping.reservations[].weather.days is filled; until the date is inside the
      16-day forecast window it says when the forecast becomes available. */
@@ -3868,17 +4048,24 @@
     const checked = fmtShort(c.checkedAt);
     const sub = [c.source, checked ? checked + ' 확인' : ''].filter(Boolean).join(' · ');
 
+    const allRes = allCampReservations(c);
+    const todayISO = kstTodayISO();
+    const upcomingRes = allRes.filter(function (r) { return String(r.endDate || r.startDate || '') >= todayISO; });
+    const summary = upcomingRes.length
+      ? '확정 ' + upcomingRes.length + '건 · '
+        + upcomingRes.reduce(function (sum, r) { return sum + (hasNum(r.nights) ? r.nights : 0); }, 0) + '박'
+      : c.summary;
     const head = el('div', { class: 'info-head' },
       el('div', { style: 'min-width:0' },
-        el('h2', { class: 'info-title' }, icon('tent', 16, 'p-ico'), c.name, c.place ? el('span', { class: 'ko' }, c.place) : null),
+        el('h2', { class: 'info-title' }, icon('tent', 16, 'p-ico'), c.name),
         el('p', { class: 'info-sub' }, sub || '예약 현황')
       ),
-      c.summary ? el('span', { class: 'info-badge' }, c.summary) : null
+      summary ? el('span', { class: 'info-badge' }, summary) : null
     );
 
     /* 월별로 나눠 보여줍니다. 달력처럼 ‹ ›로 달을 넘깁니다. */
     const months = Array.from(new Set(
-      c.reservations.concat(c.watching)
+      allRes.concat(c.watching)
         .map(function (r) { return String(r.startDate || '').slice(0, 7); })
         .filter(function (m) { return /^\d{4}-\d{2}$/.test(m); })
     )).sort();
@@ -3887,33 +4074,38 @@
       campMonth = months.find(function (m) { return m >= nowKey; }) || months[months.length - 1] || nowKey;
     }
     const monthIdx = months.indexOf(campMonth);
-    const monthRes = c.reservations.filter(function (r) {
+    const monthRes = allRes.filter(function (r) {
       return String(r.startDate || '').slice(0, 7) === campMonth;
     });
     const monthWatch = c.watching.filter(function (r) {
       return String(r.startDate || '').slice(0, 7) === campMonth;
     });
-    const nav = months.length > 1 ? el('div', { class: 'camp-nav' },
+    const nav = el('div', { class: 'camp-nav' },
       el('span', { class: 'camp-count' },
         monthRes.length ? '이 달 ' + monthRes.length + '건' : ''),
       el('button', {
+        class: 'camp-add-btn', type: 'button', 'aria-expanded': campFormOpen ? 'true' : 'false',
+        onclick: function () { campFormOpen = !campFormOpen; renderHome(); }
+      }, campFormOpen ? '입력 닫기' : '＋ 직접 입력'),
+      months.length > 1 ? el('button', {
         class: 'cal-btn', type: 'button', 'aria-label': '이전 달',
         disabled: monthIdx <= 0 ? true : null,
         onclick: function () { campMonth = months[monthIdx - 1]; renderHome(); }
-      }, '‹'),
-      el('span', { class: 'camp-month' },
-        campMonth.slice(0, 4) + '년 ' + Number(campMonth.slice(5, 7)) + '월'),
-      el('button', {
+      }, '‹') : null,
+      months.length > 1 ? el('span', { class: 'camp-month' },
+        campMonth.slice(0, 4) + '년 ' + Number(campMonth.slice(5, 7)) + '월') : null,
+      months.length > 1 ? el('button', {
         class: 'cal-btn', type: 'button', 'aria-label': '다음 달',
         disabled: monthIdx >= months.length - 1 ? true : null,
         onclick: function () { campMonth = months[monthIdx + 1]; renderHome(); }
-      }, '›')
-    ) : null;
+      }, '›') : null
+    );
+    const addForm = campFormOpen ? campAddForm() : null;
 
     const list = el('ul', { class: 'res-list' });
     if (!monthRes.length) {
       list.append(el('li', { class: 'empty' },
-        c.reservations.length ? '이 달에는 확정된 예약이 없습니다.' : '확정된 예약이 없습니다.'));
+        allRes.length ? '이 달에는 확정된 예약이 없습니다.' : '확정된 예약이 없습니다.'));
     } else {
       monthRes.forEach(function (r) {
         const meta = [];
@@ -3931,9 +4123,20 @@
             ),
             r.site ? el('span', { class: 'res-site' }, r.site) : null
           ),
-          el('div', { class: 'res-meta' }, meta),
+          el('div', { class: 'res-camp' },
+            icon('tent', 13),
+            r.campName || '진위천유원지 캠핑장',
+            r.manual ? el('span', { class: 'res-manual-tag' }, '직접 입력') : null,
+            r.manual ? el('button', {
+              type: 'button', class: 'res-del',
+              'aria-label': (r.campName || '') + ' 예약 삭제',
+              onclick: function () { deleteManualCamping(r.id); }
+            }, '삭제') : null),
+          meta.length ? el('div', { class: 'res-meta' }, meta) : null,
           r.freeCancel ? el('div', { class: 'res-cancel' }, r.freeCancel) : null,
-          campMemoRow(r, r.dateLabel + (r.site ? ' ' + r.site : '')),
+          r.manual
+            ? (r.memo ? el('div', { class: 'res-cancel' }, '메모 · ' + r.memo) : null)
+            : campMemoRow(r, r.dateLabel + (r.site ? ' ' + r.site : '')),
           campWeatherSlot(r.weather)
         ));
       });
@@ -3951,6 +4154,7 @@
           r.site ? el('span', { class: 'res-site' }, r.site) : null,
           r.note ? el('span', { class: 'note' }, '· ' + r.note) : null
         ),
+        el('div', { class: 'res-camp' }, icon('tent', 13), r.campName || '진위천유원지 캠핑장'),
         el('div', { class: 'watch-note' }, [r.cadence, r.status].filter(Boolean).join(' · ')),
         campMemoRow(r, r.dateLabel + (r.site ? ' ' + r.site : '')),
         campWeatherSlot(r.weather)
@@ -3963,7 +4167,7 @@
         '예약일 날씨 · Open-Meteo ECMWF · ' + (kstStamp(c.liveWeatherAt) || '방금') + ' 기준')
       : null;
 
-    card.append.apply(card, [head, nav, list].concat(watches, [notice, wxSrc]).filter(Boolean));
+    card.append.apply(card, [head, nav, addForm, list].concat(watches, [notice, wxSrc]).filter(Boolean));
     return card;
   }
 
@@ -5494,15 +5698,15 @@
       if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
       return isoOf(now.y, mm, dd);
     };
-    (c.reservations || []).forEach(function (r) {
+    allCampReservations(c).forEach(function (r) {
       const s = r.startDate || labelToISO(r.dateLabel);
       const e = r.endDate || labelToISO(r.endLabel) || s;
-      if (s) out.push({ type: 'res', start: s, end: e, site: r.site || '', nights: r.nights });
+      if (s) out.push({ type: 'res', start: s, end: e, site: r.site || '', nights: r.nights, campName: r.campName || '' });
     });
     (c.watching || []).forEach(function (r) {
       const s = r.startDate || labelToISO(r.dateLabel);
       const e = r.endDate || labelToISO(r.endLabel) || s;
-      if (s) out.push({ type: 'watch', start: s, end: e, site: r.site || '', nights: r.nights });
+      if (s) out.push({ type: 'watch', start: s, end: e, site: r.site || '', nights: r.nights, campName: r.campName || '' });
     });
     if (c.closed && c.closed.start) {
       out.push({ type: 'closed', start: c.closed.start, end: c.closed.end || c.closed.start, site: '', label: c.closed.label || '휴장' });
@@ -5678,7 +5882,8 @@
             rows.push(el('div', { class: 'cal-row' },
               el('span', { class: 't b-' + ev.type }, ev.type === 'res' ? '예약' : '감시'),
               el('span', { class: 'cal-row-txt' },
-                (ev.site ? ev.site : '') + (ev.nights ? ' · ' + ev.nights + '박' : ''))));
+                [ev.campName, ev.site].filter(Boolean).join(' ')
+                + (ev.nights ? ' · ' + ev.nights + '박' : ''))));
           }
         });
         if (pots.length) {

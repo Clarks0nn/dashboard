@@ -4,7 +4,7 @@
  * PUT  /.netlify/functions/state  → 전달한 필드만 병합 저장 후 최신 상태 반환
  * POST 위와 동일
  *
- * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved, notice
+ * 병합 대상 필드: waterLog, campingMemos, manualCamping, todos, memo, aisSaved, notice
  */
 
 import { getStore } from '@netlify/blobs';
@@ -19,6 +19,7 @@ const MAX_AIS_BYTES = 400 * 1024;
 const MAX_CAMP_MEMOS = 100;
 const MAX_CAMP_MEMO_CHARS = 200;
 const MAX_NOTICE_CHARS = 500;
+const MAX_MANUAL_CAMPING = 100;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -67,6 +68,30 @@ function cleanCampingMemos(value) {
     const text = typeof value[key] === 'string' ? value[key].slice(0, MAX_CAMP_MEMO_CHARS) : '';
     if (!text.trim()) continue;
     out[key] = text;
+  }
+  return out;
+}
+
+/* 직접 입력 캠핑 예약: [{ id, campName, startDate, endDate, site, memo }] */
+function cleanManualCamping(value) {
+  if (!Array.isArray(value)) return null;
+  const out = [];
+  const list = value.slice(0, MAX_MANUAL_CAMPING);
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i];
+    if (!item || typeof item !== 'object') continue;
+    const campName = typeof item.campName === 'string' ? item.campName.trim().slice(0, 80) : '';
+    if (!campName) continue;
+    if (!isISODate(item.startDate) || !isISODate(item.endDate)) continue;
+    if (item.endDate <= item.startDate) continue;
+    out.push({
+      id: typeof item.id === 'string' && item.id ? item.id.slice(0, 60) : 'm' + out.length,
+      campName: campName,
+      startDate: item.startDate,
+      endDate: item.endDate,
+      site: typeof item.site === 'string' ? item.site.trim().slice(0, 40) : '',
+      memo: typeof item.memo === 'string' ? item.memo.trim().slice(0, 200) : ''
+    });
   }
   return out;
 }
@@ -187,6 +212,12 @@ export default async function handler(req) {
       if (!campingMemos) return fail('invalid_campingMemos', 400);
       next.campingMemos = campingMemos;
     }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'manualCamping')) {
+    const manualCamping = cleanManualCamping(body.manualCamping);
+    if (!manualCamping) return fail('invalid_manualCamping', 400);
+    next.manualCamping = manualCamping;
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'todos')) {
