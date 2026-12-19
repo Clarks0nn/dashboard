@@ -276,10 +276,105 @@ async function fetchDominance(errors) {
   }
 }
 
+
+/* 실시간 거래대금 TOP 4: 국내 개장 중이면 국내, 미국 개장 중이면 미국,
+   둘 다 닫혀 있으면 가장 최근에 닫힌 시장 기준. */
+function tzParts(date, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(date);
+  const get = function (t) { const p = parts.find(function (x) { return x.type === t; }); return p ? p.value : ''; };
+  return { weekday: get('weekday'), minutes: Number(get('hour')) * 60 + Number(get('minute')) };
+}
+
+function marketPick(now) {
+  const kr = tzParts(now, 'Asia/Seoul');
+  const us = tzParts(now, 'America/New_York');
+  const krWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(kr.weekday);
+  const usWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(us.weekday);
+  const krOpen = krWeekday && kr.minutes >= 540 && kr.minutes < 930;   /* 09:00~15:30 KST */
+  const usOpen = usWeekday && us.minutes >= 570 && us.minutes < 960;   /* 09:30~16:00 ET */
+  if (krOpen) return { market: 'KR', open: true };
+  if (usOpen) return { market: 'US', open: true };
+  /* 둘 다 마감: 최근 마감 시각 비교 (KR 15:30 KST=06:30 UTC, US 16:00 ET) */
+  const usOffsetH = (() => {
+    const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return Math.round((now - et) / 3600000);
+  })();
+  function lastClose(utcHour, utcMinute) {
+    for (let back = 0; back < 8; back++) {
+      const d = new Date(now);
+      d.setUTCDate(d.getUTCDate() - back);
+      d.setUTCHours(utcHour, utcMinute, 0, 0);
+      const wd = d.getUTCDay();
+      if (d <= now && wd >= 1 && wd <= 5) return d;
+    }
+    return new Date(0);
+  }
+  const krClose = lastClose(6, 30);
+  const usClose = lastClose(16 + usOffsetH, 0);
+  return { market: usClose > krClose ? 'US' : 'KR', open: false };
+}
+
+async function fetchTopKr(errors) {
+  const url = 'https://stock.naver.com/api/domestic/market/stock/ranking' +
+    '?exchangeType=krx&index=0&size=4&listingType=tradingValueDesc';
+  const json = await getJSON(url);
+  const items = (json && Array.isArray(json.items) ? json.items : []).slice(0, 4).map(function (it, i) {
+    const k = it.krx || {};
+    return {
+      rank: i + 1, name: it.itemName, code: it.itemCode, marketType: it.marketType || '',
+      price: num(k.currentPrice), changePct: num(k.changeRate),
+      tradingValue: num(k.tradingValue), currency: 'KRW'
+    };
+  }).filter(function (x) { return x.name && x.price != null; });
+  if (!items.length) throw new Error('empty ranking');
+  return items;
+}
+
+async function fetchTopUs(errors) {
+  /* Yahoo most_actives(거래량 상위 100)에서 가격×거래량으로 거래대금 순 정렬 */
+  const url = 'https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved' +
+    '?formatted=false&scrIds=most_actives&count=100&region=US&lang=en-US';
+  const json = await getJSON(url);
+  const quotes = json && json.finance && json.finance.result && json.finance.result[0]
+    ? json.finance.result[0].quotes || [] : [];
+  const items = quotes
+    .filter(function (q) { return q && num(q.regularMarketPrice) != null && num(q.regularMarketVolume) != null; })
+    .map(function (q) {
+      return {
+        name: q.shortName || q.symbol, code: q.symbol, marketType: q.fullExchangeName || '',
+        price: num(q.regularMarketPrice),
+        changePct: num(q.regularMarketChangePercent) == null ? null : round(num(q.regularMarketChangePercent), 2),
+        tradingValue: num(q.regularMarketPrice) * num(q.regularMarketVolume),
+        currency: 'USD'
+      };
+    })
+    .sort(function (a, b) { return b.tradingValue - a.tradingValue; })
+    .slice(0, 4)
+    .map(function (x, i) { x.rank = i + 1; return x; });
+  if (!items.length) throw new Error('empty screener');
+  return items;
+}
+
+async function fetchTopStocks(errors) {
+  const pick = marketPick(new Date());
+  try {
+    const items = pick.market === 'KR' ? await fetchTopKr(errors) : await fetchTopUs(errors);
+    return {
+      market: pick.market, open: pick.open, items: items,
+      source: pick.market === 'KR' ? '네이버 증권 거래대금 순위' : 'Yahoo Finance (가격×거래량)'
+    };
+  } catch (err) {
+    errors.push('topStocks ' + pick.market + ' ' + (err && err.message));
+    return null;
+  }
+}
+
 export async function onRequestGet() {
   const errors = [];
 
-  const [usRows, krRows, fx, us10y, wti, fng, btcd] = await Promise.all([
+  const [usRows, krRows, fx, us10y, wti, fng, btcd, topStocks] = await Promise.all([
     fetchGroup(
       INDEXES.filter(function (d) { return d.market === 'US'; }),
       'https://polling.finance.naver.com/api/realtime/worldstock/index/.DJI,.INX,.IXIC',
@@ -296,7 +391,8 @@ export async function onRequestGet() {
     fetchBond(errors),
     fetchOil(errors),
     fetchFearGreed(errors),
-    fetchDominance(errors)
+    fetchDominance(errors),
+    fetchTopStocks(errors)
   ]);
 
   const merged = Object.assign({}, usRows, krRows);
@@ -315,6 +411,7 @@ export async function onRequestGet() {
     indexes: indexes,
     fx: fx,
     extras: extras,
+    topStocks: topStocks,
     errors: errors.slice(0, 8)
   });
 }
