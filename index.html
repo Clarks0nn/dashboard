@@ -205,8 +205,8 @@
     padding:20px 20px 18px;
     box-shadow:var(--shadow);
     overflow:hidden;
-    animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
   }
+  body.anim-in .card{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
   .card::before{
     content:"";position:absolute;inset:0 0 auto 0;height:2px;
     background:linear-gradient(90deg,transparent,var(--accent),transparent);
@@ -595,8 +595,8 @@
     padding:20px 20px 18px;
     box-shadow:var(--shadow);
     overflow:hidden;
-    animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
   }
+  body.anim-in .panel{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
   .panel::before{
     content:"";position:absolute;inset:0 0 auto 0;height:2px;
     background:linear-gradient(90deg,transparent,var(--accent,#8b7bff),transparent);opacity:.5;
@@ -1834,7 +1834,7 @@
   }
 </style>
 </head>
-<body>
+<body class="anim-in">
 <div class="wx-bg" id="wxBg" aria-hidden="true"></div>
 <div class="wx-bg" id="wxBg2" aria-hidden="true"></div>
 <!-- Icon sprite: every UI icon is inline SVG so it looks the same on phones and on
@@ -2973,13 +2973,13 @@
         }
         (m.indexes || []).forEach(function (idx) {
           if (hasNum(idx.changePct) && Math.abs(idx.changePct) >= 2.5) {
-            items.push(idx.label + ' ' + chgText(idx.changePct));
+            items.push(idx.label + ' ' + (idx.changePct > 0 ? '▲' : '▼') + Math.abs(idx.changePct).toFixed(1) + '%');
           }
         });
         if (LIVE.cryptoOk) {
           (m.crypto || []).forEach(function (coin) {
             if (hasNum(coin.changePct) && Math.abs(coin.changePct) >= 7) {
-              items.push(coin.label + ' 24h ' + chgText(coin.changePct));
+              items.push(coin.label + ' 24h ' + (coin.changePct > 0 ? '▲' : '▼') + Math.abs(coin.changePct).toFixed(1) + '%');
             }
           });
         }
@@ -3055,9 +3055,10 @@
       const localHas = Object.keys(waterLog).length > 0;
       if (!sync.localChanged.waterLog) {
         if (seeded || serverHas || !localHas) {
+          const changedWater = JSON.stringify(waterLog) !== JSON.stringify(remote.waterLog);
           waterLog = remote.waterLog;
           saveWater(true);
-          refreshAllWater();
+          if (changedWater) refreshAllWater();
         } else {
           outbound.waterLog = waterLog;
         }
@@ -3072,9 +3073,11 @@
       const localHas = Object.keys(campMemos).length > 0;
       if (!sync.localChanged.campingMemos) {
         if (seeded || serverHas || !localHas) {
-          campMemos = cleanCampMemos(remote.campingMemos);
+          const nextMemos = cleanCampMemos(remote.campingMemos);
+          const changedMemos = JSON.stringify(campMemos) !== JSON.stringify(nextMemos);
+          campMemos = nextMemos;
           saveCampMemos(true);
-          renderHome();
+          if (changedMemos) renderHome();
         } else {
           outbound.campingMemos = campMemos;
         }
@@ -3089,10 +3092,11 @@
       const localHas = manualCamping.length > 0;
       if (!sync.localChanged.manualCamping) {
         if (seeded || serverHas || !localHas) {
-          manualCamping = cleanManualCamping(remote.manualCamping);
+          const nextManual = cleanManualCamping(remote.manualCamping);
+          const changedManual = JSON.stringify(manualCamping) !== JSON.stringify(nextManual);
+          manualCamping = nextManual;
           saveManualCamping(true);
-          renderHome();
-          renderCalendar();
+          if (changedManual) { renderHome(); renderCalendar(); }
         } else {
           outbound.manualCamping = manualCamping;
         }
@@ -3107,10 +3111,12 @@
       const localHas = todos.length > 0;
       if (!sync.localChanged.todos) {
         if (seeded || serverHas || !localHas) {
-          todos = remote.todos.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
+          const nextTodos = remote.todos.filter(function (t) { return t && typeof t.text === 'string' && t.text.trim(); })
             .map(function (t) { return { id: String(t.id || uid()), text: t.text, done: !!t.done, due: cleanDue(t.due) }; });
+          const changedTodos = JSON.stringify(todos) !== JSON.stringify(nextTodos);
+          todos = nextTodos;
           saveTodos(true);
-          renderTodos();
+          if (changedTodos) renderTodos();
         } else {
           outbound.todos = todos;
         }
@@ -3135,7 +3141,8 @@
     }
 
     /* AI 현황 편집 상태 */
-    if (remote.aisSaved && Array.isArray(remote.aisSaved.ais) && !sync.localChanged.aisSaved) {
+    if (remote.aisSaved && Array.isArray(remote.aisSaved.ais) && !sync.localChanged.aisSaved
+      && JSON.stringify(state.data.ais) !== JSON.stringify(remote.aisSaved.ais)) {
       applyStored(state.data, { ais: remote.aisSaved.ais });
       if (typeof remote.aisSaved.savedAt === 'string') state.savedAt = remote.aisSaved.savedAt;
       try {
@@ -3607,6 +3614,7 @@
 
     applyTab(tabFromHash(), false);
     renderAll();
+    setTimeout(function () { document.body.classList.remove('anim-in'); }, 1000);
     renderMarket();
     renderNews();
     renderPlantChips();
@@ -3678,14 +3686,16 @@
     const saved = state.savedAt ? new Date(state.savedAt).getTime() : 0;
     const live = Math.max(lastLiveAt, isNaN(saved) ? 0 : saved);
     if (live) {
-      updatedTextEl.textContent = fmtDate(new Date(live).toISOString());
+      const liveText = fmtDate(new Date(live).toISOString());
+      if (updatedTextEl.textContent !== liveText) updatedTextEl.textContent = liveText;
       editedBadgeEl.hidden = !(saved && saved >= lastLiveAt);
       updatedEl.classList.remove('muted');
       updatedEl.title = '실시간 데이터를 마지막으로 불러온 시각입니다.';
       return;
     }
     /* 아직 실시간 데이터를 못 불러왔으면 data.json 기준 날짜를 그대로 보여 줍니다 */
-    updatedTextEl.textContent = fmtDate(state.data.updatedAt);
+    const baseText = fmtDate(state.data.updatedAt);
+    if (updatedTextEl.textContent !== baseText) updatedTextEl.textContent = baseText;
     editedBadgeEl.hidden = true;
     updatedEl.classList.add('muted');
     updatedEl.title = 'data.json의 updatedAt 기준입니다.';
@@ -3784,6 +3794,7 @@
 
   /* home = merged weather + location card, camping card, Pickle card */
   let homeSig = null;
+  let campSig = null;
 
   function renderHome() {
     const w = state.data.weather;
@@ -3804,14 +3815,27 @@
     }
 
     if (!c) {
+      campSig = null;
       glanceEl.replaceChildren();
       glanceEl.hidden = true;
     } else {
       glanceEl.hidden = false;
-      /* 메모를 입력하는 중에는 카드를 다시 그리지 않아 커서와 글자가 유지되게 합니다. */
+      /* 메모를 입력하는 중에는 카드를 다시 그리지 않아 커서와 글자가 유지되게 합니다.
+         내용이 그대로면(2분 상태 동기화 등) DOM을 건드리지 않아 깜빡임이 없습니다.
+         liveWeatherAt(기준 시각 문구)만 바뀐 경우도 다시 그리지 않습니다. */
       const active = document.activeElement;
-      const typingMemo = !!(active && active.tagName === 'INPUT' && glanceEl.contains(active));
-      if (!typingMemo) glanceEl.replaceChildren(renderCampingCard(c));
+      const typingMemo = !!(active && glanceEl.contains(active)
+        && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'));
+      if (!typingMemo) {
+        const sigOf = function () {
+          const cc = Object.assign({}, c); delete cc.liveWeatherAt;
+          return JSON.stringify([cc, campMemos, manualCamping, campMonth, campFormOpen, kstTodayISO()]);
+        };
+        if (sigOf() !== campSig) {
+          glanceEl.replaceChildren(renderCampingCard(c));
+          campSig = sigOf(); /* renderCampingCard가 campMonth를 정한 뒤 기준으로 저장 */
+        }
+      }
     }
   }
 
@@ -3825,11 +3849,14 @@
     if (!timeEl || !dateEl) return;
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
-    timeEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    if (timeEl.textContent !== hm) timeEl.textContent = hm;
     const secEl = document.getElementById('heroClockSec');
-    if (secEl) secEl.textContent = ':' + pad(now.getSeconds());
+    const sec = ':' + pad(now.getSeconds());
+    if (secEl && secEl.textContent !== sec) secEl.textContent = sec;
     const days = ['일', '월', '화', '수', '목', '금', '토'];
-    dateEl.textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+    const dateText = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+    if (dateEl.textContent !== dateText) dateEl.textContent = dateText;
   }
   setInterval(tickHeroClock, 1000);
 
@@ -4930,8 +4957,12 @@
     else tab.removeAttribute('aria-label');
   }
 
+  let footballSig = null;
   function renderFootball(data) {
     const teams = data && Array.isArray(data.teams) ? data.teams : [];
+    const sig = JSON.stringify(teams);
+    if (sig === footballSig) { footballTeams = teams; updateSportsTabDot(); return; }
+    footballSig = sig;
     footballTeams = teams;
     updateSportsTabDot();
     for (const id of ['liverpool', 'incheon']) {
@@ -5411,9 +5442,15 @@
     return el('div', { class: 'sh-dev' + (dev.type === 'fanlight' ? ' sh-fan' : '') + (dev.type === 'sensor' ? ' sh-sensor' : '') + (dev.online ? '' : ' offline') }, head, body);
   }
 
+  let shSig = null;
   function renderSmartHomeTab() {
     const grid = document.getElementById('shDevices');
     if (!grid) return;
+    const active = document.activeElement;
+    if (active && grid.contains(active) && active.tagName === 'INPUT') return;
+    const sig = JSON.stringify([shDevices, shHistory, shHours, plantLightScheduleText()]);
+    if (sig === shSig) return;
+    shSig = sig;
     if (!shDevices.length) {
       grid.replaceChildren(el('p', { class: 'sh-dev-note' }, '등록된 기기가 없어요.'));
       return;
@@ -5475,10 +5512,23 @@
     ));
   }
 
+  let marketSig = null;
   function renderMarket() {
     const m = state.data.market;
     if (!m) { marketEl.hidden = true; return; }
     marketEl.hidden = false;
+    const sig = JSON.stringify([m, LIVE.marketOk, LIVE.fxOk, LIVE.cryptoOk]);
+    if (sig === marketSig) {
+      const sub = '증시 지수 · 환율 · 가상자산(USDT)' + (LIVE.triedAt
+        ? ' · ' + (LIVE.marketOk ? '지수 실시간' : '지수 기준값')
+          + ' · ' + (LIVE.fxOk ? '환율 실시간' : '환율 기준값')
+          + ' · ' + (LIVE.cryptoOk ? '비트코인·이더리움 실시간' : '가상자산 기준값')
+          + ' · 마지막 확인 ' + kstClock(LIVE.triedAt)
+        : ' · 실시간 확인 중');
+      if (marketSubEl.textContent !== sub) marketSubEl.textContent = sub;
+      return;
+    }
+    marketSig = sig;
 
     const tiles = [];
     for (const idx of (m.indexes || [])) {
@@ -5563,9 +5613,13 @@
     marketNoteEl.textContent = m.note || '';
   }
 
+  let newsSig = null;
   function renderNews() {
     const m = state.data.market;
     const list = (m && m.news) || [];
+    const sig = JSON.stringify([list, LIVE.newsOk, LIVE.newsAt ? LIVE.newsAt.getTime() : 0]);
+    if (sig === newsSig) return;
+    newsSig = sig;
     if (!list.length) { document.getElementById('news').hidden = true; return; }
     document.getElementById('news').hidden = false;
     newsListEl.replaceChildren.apply(newsListEl, list.map(function (n) {
@@ -6338,6 +6392,12 @@
     calendar.todoSig = todoSig();
     const fbDays = footballMarks();
     const holidays = holidaysOf(y);
+    const calSig = JSON.stringify([y, m, todayISO, calendar.sel, events,
+      Array.from(marks.entries()), Array.from(todoDays.entries()),
+      Array.from(fbDays.entries()), Array.from(holidays.entries()),
+      footballTeams.map(function (t) { return [t.id, t.schedule]; })]);
+    if (calSig === calendar.sig) return;
+    calendar.sig = calSig;
     const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
     const total = monthDays(y, m);
     const cells = [];
@@ -6581,8 +6641,12 @@
     return el('span', { class: cls.join(' ') }, icon('calendar', 10), label);
   }
 
+  let todosSig = null;
   function renderTodos() {
     if (!todoListEl) return;
+    const sig = JSON.stringify([todos, kstTodayISO()]);
+    if (sig === todosSig) return;
+    todosSig = sig;
     if (!todos.length) {
       todoListEl.replaceChildren(el('li', { class: 'todo-empty' }, '할 일을 적어 두면 어느 기기에서나 같이 저장됩니다.'));
     } else {
