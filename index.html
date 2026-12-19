@@ -1362,6 +1362,9 @@
   .sh-chip-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
   .sh-chip-sched{font-size:10px;font-weight:650;color:var(--dim);padding-left:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sh-dev .sh-vals{margin-top:2px}
+  .sh-dev .sh-chart{margin-top:10px;border-top:1px solid rgba(255,255,255,.05);padding-top:10px}
+  .sh-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .sh-chart-head .sh-chart-t{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
   /* 실링팬 카드: 전체 너비로 길게, 조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
   .sh-dev.sh-fan{
     grid-column:1 / -1;
@@ -3626,7 +3629,9 @@
   }
 
   function renderSmartHomeSensors() {
-    document.getElementById('shSensors').replaceChildren(
+    const box = document.getElementById('shSensors');
+    if (!box) return;
+    box.replaceChildren(
       ...shSensors.map(function (s) {
         const card = shSensorCard(s);
         const hist = shHistory && shHistory.find(function (x) { return x.name === s.name; });
@@ -3643,6 +3648,7 @@
       if (res.ok && json && json.ok === true) {
         shHistory = json.history || [];
         renderSmartHomeSensors();
+        renderSmartHomeTab();
       }
     } catch (e) { /* 그래프만 조용히 생략 */ }
   }
@@ -4075,6 +4081,33 @@
       body.push(el('div', { class: 'sh-vals' }, vals.length ? vals : el('div', { class: 'sh-val' }, '—')));
       if (typeof dev.battery === 'number') {
         body.push(el('div', { class: 'sh-batt' }, '배터리 ' + Math.round(dev.battery) + '%'));
+      }
+      const hist = shHistory && shHistory.find(function (x) { return x.name === dev.name; });
+      const chart = hist ? shChart(hist) : null;
+      if (chart) {
+        const rangeBtn = function (hours, label) {
+          return el('button', {
+            type: 'button',
+            class: shHours === hours ? 'on' : null,
+            'data-sh-hours': String(hours),
+            'aria-pressed': shHours === hours ? 'true' : 'false',
+            onclick: function () {
+              if (shHours === hours) return;
+              shHours = hours;
+              document.querySelectorAll('[data-sh-hours]').forEach(function (b) {
+                const on = Number(b.dataset.shHours) === hours;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+              });
+              loadSmartHomeHistory();
+            }
+          }, label);
+        };
+        chart.prepend(el('div', { class: 'sh-chart-head' },
+          el('span', { class: 'sh-chart-t' }, '온습도 그래프'),
+          el('span', { class: 'sh-range', role: 'group', 'aria-label': dev.name + ' 온습도 그래프 기간' },
+            rangeBtn(24, '24시간'), rangeBtn(168, '7일'))));
+        body.push(chart);
       }
     } else if (dev.type === 'switch') {
       const channels = Array.isArray(dev.channels) ? dev.channels : [];
