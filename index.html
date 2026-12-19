@@ -1101,6 +1101,9 @@
   .cal-day:hover{background:rgba(255,255,255,.075)}
   .cal-day .d{font-size:12px;font-weight:700;line-height:1.15}
   .cal-day.sun .d{color:#ffb0b8}
+  .cal-day.hol .d{color:#ff8f9b;font-weight:850}
+  .cal-hol-name{font-size:8px;font-weight:700;line-height:1;color:#ff8f9b;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+  .cal-legend .hol-sample{color:#ff8f9b;font-weight:850}
   .cal-day.sat .d{color:#a9c9ff}
   .cal-day.today{
     border-color:rgba(139,123,255,.75);
@@ -2013,6 +2016,7 @@
           <span><i class="cal-dot d-todo" aria-hidden="true"></i>할 일</span>
           <span><svg class="cal-mark m-liv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>리버풀 경기</span>
           <span><svg class="cal-mark m-inc" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>인천 경기</span>
+          <span><b class="hol-sample">25</b>공휴일</span>
         </div>
         <div class="cal-note" id="calNote"></div>
         <div class="merged-todo">
@@ -6157,6 +6161,83 @@
     return CAL_DOW[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()];
   }
 
+  /* 한국 공휴일: nager.date 공개 API에서 연도별로 받아옵니다.
+     이 API는 주말과 겹친 공휴일을 대체공휴일 날짜로만 주므로,
+     고정 공휴일은 실제 날짜를 되살리고 대체공휴일로 이름을 바꿉니다.
+     설날·추석 연휴는 빠진 당일(주말)을 채워 넣습니다. */
+  const HOL_FIXED = { '새해': '01-01', '신정': '01-01', '3·1절': '03-01', '노동절': '05-01',
+    '어린이날': '05-05', '현충일': '06-06', '제헌절': '07-17', '광복절': '08-15',
+    '개천절': '10-03', '한글날': '10-09', '크리스마스': '12-25' };
+  const HOL_RENAME = { '새해': '신정', '3·1절': '삼일절', '부처님 오신 날': '부처님오신날' };
+  const holidayCache = {}; /* year → Map(iso → 이름) */
+  const holidayPending = {};
+  function normalizeHolidays(year, list) {
+    const map = new Map();
+    const lunar = {}; /* 설날·추석·부처님오신날 날짜 모음 */
+    (list || []).forEach(function (h) {
+      if (!h || !h.date) return;
+      let name = HOL_RENAME[h.localName] || h.localName || '';
+      const fixed = HOL_FIXED[h.localName];
+      if (fixed && h.date !== year + '-' + fixed) {
+        map.set(year + '-' + fixed, name);
+        map.set(h.date, '대체공휴일');
+        return;
+      }
+      if (name === '설날' || name === '추석' || name === '부처님오신날') {
+        (lunar[name] = lunar[name] || []).push(h.date);
+      }
+      if (!map.has(h.date)) map.set(h.date, name);
+    });
+    Object.keys(lunar).forEach(function (name) {
+      const days = lunar[name].sort();
+      /* 연휴 구간에 빠진 날(주말 당일 등) 채우기 */
+      let t = isoToUTC(days[0]);
+      const end = isoToUTC(days[days.length - 1]);
+      while (t !== null && end !== null && t <= end) {
+        const d = new Date(t);
+        const iso = isoOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+        if (!map.has(iso)) map.set(iso, name);
+        t += 86400000;
+      }
+      /* 연휴가 주말과 겹쳐 대체공휴일이 붙은 경우: 마지막 날이 월요일이고
+         연휴 길이가 4일 이상이면 그날은 대체공휴일로 표시 */
+      if (name === '부처님오신날' && days.length === 1
+          && new Date(isoToUTC(days[0])).getUTCDay() === 1) {
+        /* 일요일과 겹쳐 월요일 대체공휴일만 온 경우 */
+        const prev = new Date(isoToUTC(days[0]) - 86400000);
+        map.set(isoOf(prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate()), name);
+        map.set(days[0], '대체공휴일');
+      }
+      if (name !== '부처님오신날' && days.length >= 3) {
+        const last = days[days.length - 1];
+        const dow = new Date(isoToUTC(last)).getUTCDay();
+        const span = (isoToUTC(last) - isoToUTC(days[0])) / 86400000;
+        if (dow === 1 && span >= 3) map.set(last, '대체공휴일');
+      }
+    });
+    return map;
+  }
+  function holidaysOf(year) {
+    if (holidayCache[year]) return holidayCache[year];
+    if (!holidayPending[year]) {
+      holidayPending[year] = true;
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem('dash-holidays-' + year) || 'null'); } catch (e) {}
+      if (Array.isArray(cached)) holidayCache[year] = normalizeHolidays(year, cached);
+      fetch('https://date.nager.at/api/v3/PublicHolidays/' + year + '/KR')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (list) {
+          if (Array.isArray(list)) {
+            try { localStorage.setItem('dash-holidays-' + year, JSON.stringify(list)); } catch (e) {}
+            holidayCache[year] = normalizeHolidays(year, list);
+            renderCalendar();
+          }
+        })
+        .catch(function () {});
+    }
+    return holidayCache[year] || new Map();
+  }
+
   function renderCalendar() {
     if (!calGridEl) return;
     const now = kstNow();
@@ -6175,6 +6256,7 @@
     const todoDays = todoMarks();
     calendar.todoSig = todoSig();
     const fbDays = footballMarks();
+    const holidays = holidaysOf(y);
     const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
     const total = monthDays(y, m);
     const cells = [];
@@ -6186,6 +6268,7 @@
       const pots = marks.get(iso) || [];
       const todoN = todoDays.get(iso) || 0;
       const fb = fbDays.get(iso) || [];
+      const hol = holidays.get(iso) || '';
       const potDays = pots.length ? daysFromToday(iso) : null; /* +면 이미 지난 물줄 날 */
       const classes = ['cal-day'];
       if (dow === 0) classes.push('sun');
@@ -6193,6 +6276,7 @@
       if (iso === todayISO) classes.push('today');
       if (calendar.sel === iso) classes.push('sel');
       if (pots.length && potDays >= 0) classes.push('pot-late');
+      if (hol) classes.push('hol');
       const dotKids = evs.slice(0, pots.length ? 2 : 3).map(function (ev) {
         return ev.type === 'res' ? tentMark() : el('i', { class: 'cal-dot d-' + ev.type });
       });
@@ -6208,6 +6292,7 @@
         'aria-pressed': calendar.sel === iso ? 'true' : 'false',
         'aria-label': m + '월 ' + d + '일 ' + CAL_DOW[dow] + '요일'
           + (iso === todayISO ? ' · 오늘' : '')
+          + (hol ? ' · ' + hol : '')
           + (evs.length ? ' · 일정 ' + evs.length + '건' : '')
           + (pots.length ? ' · 화분 물주기 ' + pots.length + '종' + (potDays > 0 ? ' (지남)' : (potDays === 0 ? ' (오늘)' : '')) : '')
           + (todoN ? ' · 할 일 ' + todoN + '개' : '')
@@ -6215,7 +6300,8 @@
               return t === 'liverpool' ? '리버풀 경기' : '인천 경기';
             }).join(', ') : ''),
         onclick: function () { selectCalDay(iso); }
-      }, el('span', { class: 'd' }, String(d)), dots,
+      }, el('span', { class: 'd' }, String(d)),
+        hol ? el('span', { class: 'cal-hol-name' }, hol) : null, dots,
         todoN ? el('i', { class: 'cal-todo-dot', 'aria-hidden': 'true' }) : null));
     }
     calGridEl.replaceChildren.apply(calGridEl, cells);
@@ -6240,11 +6326,17 @@
       const pots = marks.get(iso) || [];
       const dayTodos = todos.filter(function (t) { return t && t.due === iso; });
       const dayMatches = footballOnDay(iso);
+      const holName = holidaysOf(Number(iso.slice(0, 4))).get(iso) || '';
       const dateRow = el('div', { class: 'cal-row cal-row-date' }, el('b', null, sm + '/' + sd + '(' + dowOf(iso) + ')'));
       const rows = [dateRow];
-      if (!evs.length && !pots.length && !dayTodos.length && !dayMatches.length) {
+      if (!evs.length && !pots.length && !dayTodos.length && !dayMatches.length && !holName) {
         dateRow.append(el('span', { class: 'cal-row-txt cal-empty' }, ' · 일정 없음'));
       } else {
+        if (holName) {
+          rows.push(el('div', { class: 'cal-row' },
+            el('span', { class: 't b-liv' }, '공휴일'),
+            el('span', { class: 'cal-row-txt' }, holName)));
+        }
         if (!evs.length && (pots.length || dayMatches.length || !dayTodos.length)) {
           rows.push(el('div', { class: 'cal-row' },
             el('span', { class: 'cal-row-txt cal-empty' }, '캠핑 일정 없음')));
