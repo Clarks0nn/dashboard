@@ -1374,23 +1374,31 @@
   .sh-dev .sh-legend{font-size:11px}
   .sh-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
   .sh-chart-head .sh-chart-t{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
-  /* 실링팬 카드: 전체 너비로 길게, 조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
+  /* 실링팬 카드: 작은 카드 3개 길이로 줄여 가습공기청정기(1개)와 한 줄에 배치.
+     조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
   .sh-dev.sh-fan{
-    grid-column:1 / -1;
+    grid-column:span 2;
     display:grid;grid-template-columns:1fr 1fr;
-    column-gap:40px;align-content:start;
+    column-gap:28px;align-content:start;
   }
   .sh-dev.sh-fan .sh-dev-head{grid-column:1 / -1}
   .sh-dev.sh-fan .sh-dev-note{grid-column:1 / -1}
   .sh-dev.sh-fan .sh-row{padding:6px 0}
-  .sh-dev.sh-fan .sh-row-k{flex-basis:64px}
+  .sh-dev.sh-fan .sh-row-k{flex-basis:58px}
+  .sh-dev.sh-fan .sh-seg button{padding:5px 9px}
   .sh-fan-group{min-width:0}
   .sh-fan-group-h{margin:2px 0 4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+  @media (min-width:1180px){
+    .sh-dev-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .sh-dev.sh-fan{grid-column:span 3}
+  }
   @media (max-width:760px){
     .sh-dev.sh-fan{grid-template-columns:1fr}
   }
   @media (max-width:620px){
-    .sh-dev-grid{grid-template-columns:1fr} .sh-row-k{flex-basis:64px}
+    .sh-dev-grid{grid-template-columns:1fr}
+    .sh-dev.sh-fan{grid-column:span 1}
+    .sh-row-k{flex-basis:64px}
   }
 
   /* ================= 날씨 배경 (2026-12-19) =================
@@ -4370,9 +4378,16 @@
     }
     const moodDev = shDevices.find(function (d) { return d.name === '무드등'; });
     const hasLight = shDevices.some(function (d) { return d.name === '전등'; });
-    const list = hasLight && moodDev
+    let list = hasLight && moodDev
       ? shDevices.filter(function (d) { return d.name !== '무드등'; })
-      : shDevices;
+      : shDevices.slice();
+    /* 가습공기청정기(1칸) 옆에 실링팬(3칸)이 오도록 두 카드를 마지막 줄에 붙입니다. */
+    const purifier = list.find(function (d) { return d.type === 'purifier'; });
+    const fanlight = list.find(function (d) { return d.type === 'fanlight'; });
+    if (purifier && fanlight) {
+      list = list.filter(function (d) { return d !== purifier && d !== fanlight; });
+      list.push(purifier, fanlight);
+    }
     grid.replaceChildren(...list.map(function (d) {
       return shDeviceCard(d, d.name === '전등' ? moodDev : null);
     }));
