@@ -58,6 +58,10 @@ const COMP_KO = [
   [/FA Cup/i, 'FA컵'],
   [/Carabao Cup|EFL Cup|League Cup/i, '카라바오컵'],
   [/Community Shield/i, '커뮤니티 실드'],
+  [/AFC Champions League Elite/i, 'ACL 엘리트'],
+  [/AFC Champions League/i, '아시아챔피언스리그'],
+  [/Korea Cup|Korean FA Cup/i, '코리아컵'],
+  [/K League/i, 'K리그'],
   [/Club World Cup/i, '클럽월드컵'],
   [/Friendly/i, '친선경기']
 ];
@@ -71,7 +75,7 @@ function compKo(displayName) {
 }
 
 const TEAM_KO = {
-  'Liverpool': '리버풀', 'Tottenham Hotspur': '토트넘', 'Arsenal': '아스날',
+  'Liverpool': '리버풀', 'Incheon United': '인천유나이티드', 'Tottenham Hotspur': '토트넘', 'Arsenal': '아스날',
   'Chelsea': '첼시', 'Manchester City': '맨시티', 'Manchester United': '맨유',
   'Newcastle United': '뉴캐슬', 'Aston Villa': '아스톤 빌라',
   'Brighton & Hove Albion': '브라이튼', 'West Ham United': '웨스트햄',
@@ -86,7 +90,7 @@ function teamKo(name) {
   return TEAM_KO[name] || name;
 }
 
-function espnMatch(event) {
+function espnMatch(event, teamId) {
   const comp = event && Array.isArray(event.competitions) ? event.competitions[0] : null;
   if (!comp) return null;
   const sides = comp.competitors || [];
@@ -108,7 +112,7 @@ function espnMatch(event) {
     awayScore: score(away),
     venue: comp.venue && comp.venue.fullName ? comp.venue.fullName : null,
     status: state === 'post' ? 'post' : state === 'in' ? 'in' : 'pre',
-    isHome: home.team.id === '364'
+    isHome: home.team.id === String(teamId || '364')
   };
 }
 
@@ -122,14 +126,14 @@ async function fetchLiverpool(errors) {
   let recent = [];
   let schedule = [];
   if (results[0].status === 'fulfilled') {
-    const events = (results[0].value.events || []).map(espnMatch).filter(Boolean);
+    const events = (results[0].value.events || []).map(function (e) { return espnMatch(e, '364'); }).filter(Boolean);
     next = events.find(function (m) { return m.status !== 'post'; }) || null;
     schedule = schedule.concat(events);
   } else {
     errors.push('liverpool fixture ' + (results[0].reason && results[0].reason.message));
   }
   if (results[1].status === 'fulfilled') {
-    const past = (results[1].value.events || []).map(espnMatch).filter(Boolean);
+    const past = (results[1].value.events || []).map(function (e) { return espnMatch(e, '364'); }).filter(Boolean);
     recent = past.filter(function (m) { return m.status === 'post'; }).slice(0, 2);
     schedule = schedule.concat(past);
   } else {
@@ -207,6 +211,27 @@ async function fetchIncheonLeague(leagueId, months, errors) {
   return matches.filter(function (m) { return m.date; });
 }
 
+async function fetchEspnTeam(league, teamId, errors) {
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
+    league + '/teams/' + teamId + '/schedule';
+  const results = await Promise.allSettled([
+    getJSON(base + '?fixture=true'),
+    getJSON(base)
+  ]);
+  const out = [];
+  results.forEach(function (r) {
+    if (r.status === 'fulfilled') {
+      (r.value.events || []).forEach(function (e) {
+        const m = espnMatch(e, teamId);
+        if (m && new Date(m.date).getTime() > Date.now() - 400 * 86400000) out.push(m);
+      });
+    } else {
+      errors.push('espn ' + league + ' ' + (r.reason && r.reason.message));
+    }
+  });
+  return out;
+}
+
 async function fetchIncheon(errors) {
   /* 최근 2개월 + 앞으로 4개월. 시즌 일정이 발표되면 다음 경기가 자동으로 잡힙니다. */
   const now = new Date(Date.now() + 9 * 3600000); /* KST 기준 연/월 */
@@ -215,9 +240,22 @@ async function fetchIncheon(errors) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + off, 1));
     months.push([d.getUTCFullYear(), d.getUTCMonth() + 1]);
   }
-  let matches = await fetchIncheonLeague(1, months, errors);
-  if (!matches.length) {
-    matches = await fetchIncheonLeague(2, months, errors);
+  /* K리그1·2 + ACL 엘리트 + 코리아컵(ESPN) 전 대회 병합 */
+  const parts = await Promise.all([
+    fetchIncheonLeague(1, months, errors),
+    fetchIncheonLeague(2, months, errors),
+    fetchEspnTeam('afc.champions', '21923', errors),
+    fetchEspnTeam('kor.fa', '21923', errors)
+  ]);
+  const seen = new Set();
+  const matches = [];
+  for (const list of parts) {
+    for (const m of list) {
+      const key = m.date + '|' + m.home + '|' + m.away;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      matches.push(m);
+    }
   }
   if (!matches.length) return null;
   matches.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -225,7 +263,7 @@ async function fetchIncheon(errors) {
   const recent = matches.filter(function (m) { return m.status === 'post'; }).slice(-2).reverse();
   return {
     id: 'incheon', name: '인천유나이티드', next: next, recent: recent,
-    schedule: matches, source: 'K리그 공식'
+    schedule: matches, source: 'K리그·ESPN'
   };
 }
 
