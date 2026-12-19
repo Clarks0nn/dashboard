@@ -1362,7 +1362,11 @@
   .sh-chip-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
   .sh-chip-sched{font-size:10px;font-weight:650;color:var(--dim);padding-left:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sh-dev .sh-vals{margin-top:2px}
-  .sh-dev .sh-chart{margin-top:10px;border-top:1px solid rgba(255,255,255,.05);padding-top:10px}
+  .sh-dev.sh-sensor{grid-column:1 / -1}
+  .sh-dev .sh-chart{width:100%;margin-top:10px;border-top:1px solid rgba(255,255,255,.05);padding-top:10px}
+  .sh-dev .sh-chart svg{width:100%;height:120px}
+  .sh-dev .sh-chart-meta{font-size:10.5px;margin-top:5px}
+  .sh-dev .sh-legend{font-size:11px}
   .sh-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
   .sh-chart-head .sh-chart-t{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
   /* 실링팬 카드: 전체 너비로 길게, 조명/팬 두 묶음으로 나눠 각 묶음은 위에서 아래 순서로 읽힘 */
@@ -4014,7 +4018,7 @@
     } else {
       body = shGenericRows(dev);
     }
-    return el('div', { class: 'sh-dev' + (dev.type === 'fanlight' ? ' sh-fan' : '') + (dev.online ? '' : ' offline') }, head, body);
+    return el('div', { class: 'sh-dev' + (dev.type === 'fanlight' ? ' sh-fan' : '') + (dev.type === 'sensor' ? ' sh-sensor' : '') + (dev.online ? '' : ' offline') }, head, body);
   }
 
   function renderSmartHomeTab() {
