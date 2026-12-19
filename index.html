@@ -4774,12 +4774,21 @@
     }
   }
 
-  async function loadFootball() {
+  async function loadFootball(retried) {
     try {
       const res = await fetch('/api/football', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      renderFootball(await res.json());
+      const json = await res.json();
+      if (!json || !Array.isArray(json.teams) || !json.teams.length) {
+        throw new Error('empty football data');
+      }
+      renderFootball(json);
     } catch (e) {
+      /* 배포 직후·일시적 네트워크 오류면 한 번 더 시도합니다 */
+      if (!retried) {
+        setTimeout(function () { loadFootball(true); }, 3000);
+        return;
+      }
       renderFootball(null);
     }
     renderCalendar();
