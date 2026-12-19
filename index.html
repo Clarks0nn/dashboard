@@ -1558,7 +1558,7 @@
   .wx-bg.on{opacity:1}
   /* 실제 사진 배경 (Unsplash). 사진 로드 성공 시에만 has-photo가 붙고,
      실패하면 아래 그라데이션 배경이 그대로 보입니다. */
-  .wx-bg.has-photo{
+  .wx-bg.has-photo.has-photo{
     background-image:
       linear-gradient(180deg,rgba(16,16,18,.60),rgba(16,16,18,.74)),
       var(--wx-photo);
@@ -1566,7 +1566,7 @@
     background-position:center;
     background-repeat:no-repeat;
   }
-  .wx-bg.has-photo::before,.wx-bg.has-photo::after{display:none}
+  .wx-bg.has-photo.has-photo::before,.wx-bg.has-photo.has-photo::after{display:none}
   .wx-bg.wx-clear-day{
     background:
       radial-gradient(760px 500px at 86% -8%,rgba(255,196,92,.55),transparent 62%),
