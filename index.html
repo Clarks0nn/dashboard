@@ -80,6 +80,37 @@
     border-bottom:1px solid var(--line-soft);
   }
   .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* 알림 배너 (Noor 공지, /api/state notice) */
+  .notice-banner{
+    display:flex;align-items:center;gap:10px;
+    margin:0 0 14px;padding:10px 12px 10px 14px;
+    background:linear-gradient(165deg,rgba(124,140,255,.16),rgba(124,140,255,.07));
+    border:1px solid rgba(150,164,255,.38);border-radius:16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 30px -20px rgba(0,0,0,.9);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+    color:var(--text);font-size:13px;line-height:1.45;
+  }
+  .notice-banner[hidden]{display:none}
+  .notice-ico{flex:0 0 auto;width:17px;height:17px;color:#c9d4ff}
+  .notice-text{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+  .notice-marquee{display:inline-block;white-space:nowrap;padding-left:100%;
+    animation:notice-scroll 14s linear infinite;will-change:transform}
+  .notice-banner:hover .notice-marquee{animation-play-state:paused}
+  @keyframes notice-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  @media (prefers-reduced-motion:reduce){
+    .notice-text{white-space:normal;-webkit-mask-image:none;mask-image:none}
+    .notice-marquee{padding-left:0;white-space:normal;animation:none}
+  }
+  .notice-text a{color:#c9d4ff;font-weight:750}
+  .notice-close{
+    flex:0 0 auto;appearance:none;border:0;background:rgba(255,255,255,.07);color:var(--muted);
+    width:26px;height:26px;border-radius:999px;font:inherit;font-size:14px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .notice-close:hover{background:rgba(255,255,255,.14);color:var(--text)}
   .meta{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;width:100%}
   .updated{
     display:flex;align-items:center;gap:6px;flex-wrap:wrap;
@@ -595,6 +626,20 @@
   .mk-src{font-size:10px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all}
   @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .mk-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
+  .mk-top4{position:relative;z-index:1;margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px}
+  .mk-top4-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .mk-top4-title{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .mk-top4-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+  .mk-top4-row:first-of-type{border-top:none}
+  .mk-top4-rank{font-size:13px;font-weight:850;color:var(--dim);text-align:center}
+  .mk-top4-name{font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mk-top4-name small{font-size:10px;font-weight:650;color:var(--dim);margin-left:5px}
+  .mk-top4-price{font-size:13px;font-weight:800;white-space:nowrap}
+  .mk-top4-chg{font-size:12px;font-weight:750;white-space:nowrap;color:var(--dim)}
+  .mk-top4-chg[data-dir="up"]{color:#ff8f9b}
+  .mk-top4-chg[data-dir="down"]{color:#8bbcff}
+  .mk-top4-val{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  @media (max-width:620px){ .mk-top4-row{grid-template-columns:18px minmax(0,1fr) auto auto;gap:7px} .mk-top4-val{display:none} }
 
   /* smart home */
   .sh-grid{
@@ -1810,6 +1855,11 @@
   </defs>
 </svg>
 <div class="wrap">
+  <div class="notice-banner" id="noticeBanner" role="status" hidden>
+    <svg class="notice-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <div class="notice-text" id="noticeText"></div>
+    <button class="notice-close" id="noticeClose" type="button" aria-label="알림 닫기">&times;</button>
+  </div>
   <header class="top bare">
     <h1 class="vh">Dashboard</h1>
     <div class="meta">
@@ -1921,6 +1971,7 @@
       <div class="badge-wrap" id="marketBadges"></div>
     </div>
     <div class="mk-grid" id="marketGrid"></div>
+    <div id="marketTop4"></div>
     <p class="mk-note" id="marketNote"></p>
   </section>
 
@@ -2578,6 +2629,65 @@
     }).catch(function () { /* 서버가 없으면 로컬만 초기화 */ });
   }
 
+  /* ---------- 알림 배너 (Noor 공지) ----------
+   * /api/state 의 notice 필드를 읽어 맨 위에 표시합니다.
+   * notice 는 문자열이거나 { id, text, href } 객체입니다. 비어 있으면 숨기고,
+   * 닫기 버튼을 누르면 그 내용(id 또는 본문)을 localStorage에 기록해
+   * 같은 내용은 다시 뜨지 않습니다. 새 내용이 오면 다시 표시됩니다. */
+  const NOTICE_DISMISSED_KEY = 'dash-notice-dismissed';
+  const noticeBannerEl = document.getElementById('noticeBanner');
+  const noticeTextEl = document.getElementById('noticeText');
+  const noticeCloseEl = document.getElementById('noticeClose');
+  let noticeKey = '';
+
+  function normalizeNotice(value) {
+    if (typeof value === 'string') {
+      const text = value.trim();
+      return text ? { key: text, text: text, href: '' } : null;
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const text = typeof value.text === 'string' ? value.text.trim() : '';
+      if (!text) return null;
+      const href = (typeof value.href === 'string' && /^https:\/\//.test(value.href)) ? value.href : '';
+      const key = (typeof value.id === 'string' && value.id) ? value.id : text;
+      return { key: key, text: text, href: href };
+    }
+    return null;
+  }
+
+  function renderNotice(value) {
+    if (!noticeBannerEl || !noticeTextEl) return;
+    const notice = normalizeNotice(value);
+    if (!notice) { noticeBannerEl.hidden = true; noticeKey = ''; return; }
+    let dismissed = '';
+    try { dismissed = localStorage.getItem(NOTICE_DISMISSED_KEY) || ''; } catch (e) { /* noop */ }
+    if (dismissed === notice.key) { noticeBannerEl.hidden = true; noticeKey = notice.key; return; }
+    noticeKey = notice.key;
+    noticeTextEl.textContent = '';
+    const track = document.createElement('span');
+    track.className = 'notice-marquee';
+    track.style.animationDuration = Math.max(10, Math.round(notice.text.length * 0.45)) + 's';
+    if (notice.href) {
+      const a = document.createElement('a');
+      a.href = notice.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = notice.text;
+      track.appendChild(a);
+    } else {
+      track.textContent = notice.text;
+    }
+    noticeTextEl.appendChild(track);
+    noticeBannerEl.hidden = false;
+  }
+
+  if (noticeCloseEl) {
+    noticeCloseEl.addEventListener('click', function () {
+      try { localStorage.setItem(NOTICE_DISMISSED_KEY, noticeKey); } catch (e) { /* noop */ }
+      if (noticeBannerEl) noticeBannerEl.hidden = true;
+    });
+  }
+
   function applyServerState(remote) {
     if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
     const outbound = {};
@@ -2662,6 +2772,9 @@
       renderUpdated();
     }
 
+    /* 알림 배너 (Noor 공지) */
+    renderNotice(Object.prototype.hasOwnProperty.call(remote, 'notice') ? remote.notice : null);
+
     const queued = Object.keys(outbound);
     for (const field of Object.keys(sync.localChanged)) {
       if (sync.localChanged[field] && queued.indexOf(field) < 0) queued.push(field);
@@ -2679,6 +2792,13 @@
     if (Date.now() - sync.lastPull < 20000) return;
     pullState();
   });
+
+  /* 페이지를 열어 둔 동안 새 공지가 오면 보이도록 주기적으로 상태를 확인합니다 */
+  setInterval(function () {
+    if (document.hidden || !sync.ready || sync.busy) return;
+    if (Object.keys(sync.pending).length) return;
+    pullState();
+  }, 120000);
 
   window.addEventListener('online', function () {
     if (!syncEnabled()) return;
@@ -4421,6 +4541,46 @@
     }));
   }
 
+  function fmtTradingValue(v, currency) {
+    if (!hasNum(v)) return '';
+    if (currency === 'USD') {
+      if (v >= 1e9) return '$' + fmtNum(v / 1e9, 1) + 'B';
+      if (v >= 1e6) return '$' + fmtNum(v / 1e6, 0) + 'M';
+      return '$' + fmtNum(v, 0);
+    }
+    if (v >= 1e12) return fmtNum(v / 1e12, 2) + '조원';
+    if (v >= 1e8) return fmtNum(Math.round(v / 1e8), 0) + '억원';
+    return fmtNum(v, 0) + '원';
+  }
+
+  function renderTop4() {
+    const wrap = document.getElementById('marketTop4');
+    if (!wrap) return;
+    const t = state.data.market && state.data.market.topStocks;
+    if (!t || !Array.isArray(t.items) || !t.items.length) { wrap.replaceChildren(); return; }
+    const title = (t.market === 'KR' ? '국내' : '미국') + ' 거래대금 TOP 4';
+    const rows = t.items.map(function (x) {
+      return el('div', { class: 'mk-top4-row' },
+        el('span', { class: 'mk-top4-rank' }, String(x.rank)),
+        el('span', { class: 'mk-top4-name' }, x.name,
+          el('small', null, [x.code, x.marketType].filter(Boolean).join(' · '))),
+        el('span', { class: 'mk-top4-price' },
+          (x.currency === 'USD' ? '$' : '') + fmtNum(x.price, x.currency === 'USD' ? 2 : 0)
+          + (x.currency === 'KRW' ? '원' : '')),
+        el('span', { class: 'mk-top4-chg', 'data-dir': dirOf(x.changePct) }, chgText(x.changePct)),
+        el('span', { class: 'mk-top4-val' }, fmtTradingValue(x.tradingValue, x.currency))
+      );
+    });
+    wrap.replaceChildren(el('div', { class: 'mk-top4' },
+      el('div', { class: 'mk-top4-head' },
+        el('span', { class: 'mk-top4-title' }, title),
+        el('span', { class: 'mk-tag ' + (t.open ? 'live' : 'snap') }, t.open ? 'LIVE' : '장 마감')
+      ),
+      ...rows,
+      el('div', { class: 'mk-src' }, t.source || '')
+    ));
+  }
+
   function renderMarket() {
     const m = state.data.market;
     if (!m) { marketEl.hidden = true; return; }
@@ -4489,6 +4649,7 @@
       ));
     }
     marketGridEl.replaceChildren.apply(marketGridEl, tiles);
+    renderTop4();
 
     marketBadgesEl.replaceChildren.apply(marketBadgesEl, [
       LIVE.marketOk
@@ -4583,6 +4744,10 @@
       m.extras = json.extras.filter(function (x) { return x && hasNum(x.value); });
       if (prevBtcd && !m.extras.some(function (x) { return x.id === 'btcd'; })) m.extras.push(prevBtcd);
       if (m.extras.length) changed = true;
+    }
+    if (json.topStocks && Array.isArray(json.topStocks.items) && json.topStocks.items.length) {
+      m.topStocks = json.topStocks;
+      changed = true;
     }
 
     return changed;

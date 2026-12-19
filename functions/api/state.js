@@ -3,7 +3,7 @@
  * GET       /api/state  → 저장된 상태 JSON (없으면 {})
  * PUT·POST  /api/state  → 전달한 필드만 병합 저장한 뒤 최신 상태 반환
  *
- * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved
+ * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved, notice
  * 응답 모양과 값 검증 규칙은 Netlify 판(netlify/functions/state.mjs)과 같습니다.
  *
  * KV는 값이 전 세계 엣지에 최대 60초 늦게 퍼질 수 있어, 상태를 통짜 한 덩어리로
@@ -22,7 +22,8 @@ const FIELD_KEYS = {
   campingMemos: KV_KEY_PREFIX + 'campingMemos',
   todos: KV_KEY_PREFIX + 'todos',
   memo: KV_KEY_PREFIX + 'memo',
-  aisSaved: KV_KEY_PREFIX + 'aisSaved'
+  aisSaved: KV_KEY_PREFIX + 'aisSaved',
+  notice: KV_KEY_PREFIX + 'notice'
 };
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -32,6 +33,7 @@ const MAX_TODO_CHARS = 500;
 const MAX_AIS_BYTES = 400 * 1024;
 const MAX_CAMP_MEMOS = 100;
 const MAX_CAMP_MEMO_CHARS = 200;
+const MAX_NOTICE_CHARS = 500;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -114,6 +116,18 @@ function cleanAisSaved(value) {
   return saved;
 }
 
+/* 알림 배너 공지: 문자열 또는 { id, text, href } — 비우려면 null/빈 문자열 */
+function cleanNotice(value) {
+  if (typeof value === 'string') return value.trim().slice(0, MAX_NOTICE_CHARS);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const text = typeof value.text === 'string' ? value.text.trim().slice(0, MAX_NOTICE_CHARS) : '';
+  if (!text) return '';
+  const out = { text: text };
+  if (typeof value.id === 'string' && value.id) out.id = value.id.slice(0, 80);
+  if (typeof value.href === 'string' && /^https:\/\//.test(value.href)) out.href = value.href.slice(0, 500);
+  return out;
+}
+
 function kvFrom(context) {
   const kv = context && context.env ? context.env.DASHBOARD_KV : null;
   if (!kv || typeof kv.get !== 'function' || typeof kv.put !== 'function') return null;
@@ -143,6 +157,8 @@ async function readState(kv) {
     const value = entry.value;
     if (name === 'memo') {
       if (typeof value !== 'string') continue;
+    } else if (name === 'notice') {
+      if (typeof value !== 'string' && (!value || typeof value !== 'object' || Array.isArray(value))) continue;
     } else if (name === 'todos') {
       if (!Array.isArray(value)) continue;
     } else if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -268,6 +284,22 @@ async function handleWrite(context) {
     const memo = body.memo.slice(0, MAX_MEMO_CHARS);
     writes.push([FIELD_KEYS.memo, memo]);
     changed.memo = memo;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'notice')) {
+    if (body.notice === null) {
+      try {
+        await kv.delete(FIELD_KEYS.notice);
+      } catch (err) {
+        return fail('write_failed', 500, err && err.message);
+      }
+      changed.notice = null;
+    } else {
+      const notice = cleanNotice(body.notice);
+      if (notice === null) return fail('invalid_notice', 400);
+      writes.push([FIELD_KEYS.notice, notice]);
+      changed.notice = notice;
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'aisSaved')) {

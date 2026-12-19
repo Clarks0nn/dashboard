@@ -4,7 +4,7 @@
  * PUT  /.netlify/functions/state  → 전달한 필드만 병합 저장 후 최신 상태 반환
  * POST 위와 동일
  *
- * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved
+ * 병합 대상 필드: waterLog, campingMemos, todos, memo, aisSaved, notice
  */
 
 import { getStore } from '@netlify/blobs';
@@ -18,6 +18,7 @@ const MAX_TODO_CHARS = 500;
 const MAX_AIS_BYTES = 400 * 1024;
 const MAX_CAMP_MEMOS = 100;
 const MAX_CAMP_MEMO_CHARS = 200;
+const MAX_NOTICE_CHARS = 500;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -107,6 +108,18 @@ async function readState(store) {
   return stored;
 }
 
+/* 알림 배너 공지: 문자열 또는 { id, text, href } — 비우려면 null/빈 문자열 */
+function cleanNotice(value) {
+  if (typeof value === 'string') return value.trim().slice(0, MAX_NOTICE_CHARS);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const text = typeof value.text === 'string' ? value.text.trim().slice(0, MAX_NOTICE_CHARS) : '';
+  if (!text) return '';
+  const out = { text: text };
+  if (typeof value.id === 'string' && value.id) out.id = value.id.slice(0, 80);
+  if (typeof value.href === 'string' && /^https:\/\//.test(value.href)) out.href = value.href.slice(0, 500);
+  return out;
+}
+
 export default async function handler(req) {
   if (req.method === 'OPTIONS') {
     return new Response(null, {
@@ -185,6 +198,16 @@ export default async function handler(req) {
   if (Object.prototype.hasOwnProperty.call(body, 'memo')) {
     if (typeof body.memo !== 'string') return fail('invalid_memo', 400);
     next.memo = body.memo.slice(0, MAX_MEMO_CHARS);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'notice')) {
+    if (body.notice === null) {
+      delete next.notice;
+    } else {
+      const notice = cleanNotice(body.notice);
+      if (notice === null) return fail('invalid_notice', 400);
+      next.notice = notice;
+    }
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'aisSaved')) {
