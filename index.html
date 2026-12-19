@@ -644,9 +644,8 @@
   .mk-d[data-dir="up"]{color:#ff8f9b}
   .mk-d[data-dir="down"]{color:#8bbcff}
   .mk-src{font-size:10px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all}
-  .mk-idx{display:flex;gap:10px;align-items:center}
-  .mk-main{flex:0 1 auto;min-width:0}
-  .mk-chart{flex:1 1 70px;min-width:56px;align-self:center}
+  .mk{position:relative}
+  .mk-chart{position:absolute;right:12px;top:36px;width:42%;max-width:175px;pointer-events:none}
   .mk-chart svg{display:block;width:100%;height:46px}
   .mk-chart-lab{font-size:9px;color:var(--dim);text-align:right;margin-top:1px}
   @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -5571,16 +5570,14 @@
       const srcBits = [(idx.market === 'US' ? '미국' : '한국') + ' 거래소'];
       if (live && idx.asOf) srcBits.push((idx.market === 'US' ? zoneStamp(idx.asOf, 'America/New_York') + '(현지)' : zoneStamp(idx.asOf)) + (open ? ' 장중' : ' 마감'));
       else if (m.snapshotLabel) srcBits.push(m.snapshotLabel.replace('종가', '마감'));
-      tiles.push(el('div', { class: 'mk mk-idx' },
-        el('div', { class: 'mk-main' },
-          el('div', { class: 'mk-top' },
-            el('span', { class: 'mk-k' }, idx.label),
-            el('span', { class: 'mk-tag ' + (open ? 'live' : 'snap') }, open ? 'LIVE' : '종가')
-          ),
-          el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
-          el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
-          el('div', { class: 'mk-src' }, srcBits.filter(Boolean).join(' · '))
+      tiles.push(el('div', { class: 'mk' },
+        el('div', { class: 'mk-top' },
+          el('span', { class: 'mk-k' }, idx.label),
+          el('span', { class: 'mk-tag ' + (open ? 'live' : 'snap') }, open ? 'LIVE' : '종가')
         ),
+        el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
+        el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
+        el('div', { class: 'mk-src' }, srcBits.filter(Boolean).join(' · ')),
         mkCandleChart(idx.history)
       ));
     }
@@ -5596,7 +5593,8 @@
         el('div', { class: 'mk-d', 'data-dir': hasNum(m.fx.changePct) ? dirOf(m.fx.changePct) : 'flat' },
           (m.fx.prevCloseLabel || '직전') + ' ' + fmtNum(m.fx.prevClose, 2)
             + (hasNum(m.fx.changePct) ? ' · ' + chgText(m.fx.changePct) : '')),
-        el('div', { class: 'mk-src' }, [m.fx.source, fxWhen(m.fx), m.fx.cadence].filter(Boolean).join(' · '))
+        el('div', { class: 'mk-src' }, [m.fx.source, fxWhen(m.fx), m.fx.cadence].filter(Boolean).join(' · ')),
+        mkCandleChart(m.fx.history)
       ));
     }
 
@@ -5612,7 +5610,8 @@
         el('div', { class: 'mk-v usd' }, '$' + fmtNum(c.valueUsdt, 2), el('small', null, 'USDT')),
         el('div', { class: 'mk-d', 'data-dir': dirOf(c.changePct) }, chgText(c.changePct) + ' (24h)'),
         krw ? el('div', { class: 'mk-pair' }, '≈ ' + krw) : null,
-        el('div', { class: 'mk-src' }, ['바이낸스 USDT', c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
+        el('div', { class: 'mk-src' }, ['바이낸스 USDT', c.asOf ? kstClock(c.asOf) + ' 기준' : ''].filter(Boolean).join(' · ')),
+        mkCandleChart(c.history)
       ));
     }
     for (const x of (m.extras || [])) {
@@ -5626,7 +5625,8 @@
         el('div', { class: 'mk-d', 'data-dir': hasNum(x.changePct) ? dirOf(x.changePct)
             : (hasNum(x.changeAbs) ? dirOf(x.changeAbs) : 'flat') },
           [x.sub, hasNum(x.changePct) ? chgText(x.changePct) : ''].filter(Boolean).join(' · ')),
-        el('div', { class: 'mk-src' }, [x.source, x.asOf ? kstClock(x.asOf) + ' 기준' : ''].filter(Boolean).join(' · '))
+        el('div', { class: 'mk-src' }, [x.source, x.asOf ? kstClock(x.asOf) + ' 기준' : ''].filter(Boolean).join(' · ')),
+        mkCandleChart(x.history)
       ));
     }
     marketGridEl.replaceChildren.apply(marketGridEl, tiles);
@@ -5720,6 +5720,7 @@
       m.fx.asOfDate = fx.asOf || m.fx.asOfDate || null;
       m.fx.source = fx.source || '네이버 금융';
       m.fx.cadence = '매일 갱신';
+      if (Array.isArray(fx.history)) m.fx.history = fx.history;
       LIVE.fxOk = true;
       LIVE.fxAt = new Date();
       changed = true;
@@ -5785,6 +5786,21 @@
           }
           LIVE.cryptoOk = true;
           LIVE.cryptoAt = new Date();
+          for (const row of m.crypto) {
+            try {
+              const kr = await fetch('https://data-api.binance.vision/api/v3/klines?symbol=' +
+                encodeURIComponent(row.symbol + 'USDT') + '&interval=1d&limit=30', { cache: 'no-store' });
+              if (kr.ok) {
+                const kl = await kr.json();
+                if (Array.isArray(kl) && kl.length > 1) {
+                  row.history = kl.map(function (k) {
+                    return [Number(k[1]), Number(k[2]), Number(k[3]), Number(k[4])];
+                  });
+                  changed = true;
+                }
+              }
+            } catch (e) { /* 차트만 생략 */ }
+          }
         } else {
           LIVE.cryptoOk = false;
         }

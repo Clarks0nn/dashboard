@@ -148,10 +148,10 @@ async function fetchGroup(defs, batchUrl, singleUrl, errors) {
 }
 
 /* 지수별 최근 1개월 일봉(OHLC) — 칸 오른쪽 미니 캔들 차트용 (Yahoo Finance) */
-async function fetchHistory(def, errors) {
+async function fetchHistory(symbol, errors, tag) {
   try {
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
-      encodeURIComponent(def.yahoo) + '?range=1mo&interval=1d';
+      encodeURIComponent(symbol) + '?range=1mo&interval=1d';
     const json = await getJSON(url);
     const result = json && json.chart && Array.isArray(json.chart.result) ? json.chart.result[0] : null;
     const quote = result && result.indicators && Array.isArray(result.indicators.quote)
@@ -167,7 +167,7 @@ async function fetchHistory(def, errors) {
     }
     return candles.length > 1 ? candles : null;
   } catch (err) {
-    errors.push('history:' + def.id + ' ' + (err && err.message));
+    errors.push('history:' + (tag || symbol) + ' ' + (err && err.message));
     return null;
   }
 }
@@ -251,7 +251,7 @@ const FNG_KO = {
 
 async function fetchFearGreed(errors) {
   try {
-    const json = await getJSON('https://api.alternative.me/fng/?limit=2');
+    const json = await getJSON('https://api.alternative.me/fng/?limit=30');
     const rows = json && Array.isArray(json.data) ? json.data : [];
     const value = num(rows[0] && rows[0].value);
     if (value == null) throw new Error('no value');
@@ -263,7 +263,10 @@ async function fetchFearGreed(errors) {
       changePct: null,
       sub: label + (prev == null ? '' : ' · 어제 ' + prev),
       asOf: rows[0].timestamp ? new Date(Number(rows[0].timestamp) * 1000).toISOString() : null,
-      source: 'alternative.me'
+      source: 'alternative.me',
+      history: rows.slice().reverse().map(function (r) {
+        const v = num(r && r.value); return v == null ? null : [v, v, v, v];
+      }).filter(Boolean)
     };
   } catch (err) { errors.push('fng ' + (err && err.message)); return null; }
 }
@@ -424,10 +427,15 @@ export async function onRequestGet() {
   const indexes = INDEXES.map(function (d) { return merged[d.id]; }).filter(Boolean);
   await Promise.all(indexes.map(async function (idx) {
     const def = INDEXES.find(function (d) { return d.id === idx.id; });
-    if (def) idx.history = await fetchHistory(def, errors);
+    if (def) idx.history = await fetchHistory(def.yahoo, errors, def.id);
   }));
 
   const extras = [us10y, wti, fng, btcd].filter(Boolean);
+  await Promise.all([
+    fx ? fetchHistory('USDKRW=X', errors, 'usdkrw').then(function (h) { fx.history = h; }) : null,
+    us10y ? fetchHistory('^TNX', errors, 'us10y').then(function (h) { us10y.history = h; }) : null,
+    wti ? fetchHistory('CL=F', errors, 'wti').then(function (h) { wti.history = h; }) : null
+  ]);
 
   if (!indexes.length && !fx && !extras.length) {
     return reply({ ok: false, error: 'all_sources_failed', errors: errors.slice(0, 8) }, 502);
