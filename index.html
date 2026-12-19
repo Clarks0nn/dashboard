@@ -2641,16 +2641,20 @@
     }).catch(function () { /* 서버가 없으면 로컬만 초기화 */ });
   }
 
-  /* ---------- 알림 배너 (Noor 공지) ----------
-   * /api/state 의 notice 필드를 읽어 맨 위에 표시합니다.
-   * notice 는 문자열이거나 { id, text, href } 객체입니다. 비어 있으면 숨기고,
-   * 닫기 버튼을 누르면 그 내용(id 또는 본문)을 localStorage에 기록해
-   * 같은 내용은 다시 뜨지 않습니다. 새 내용이 오면 다시 표시됩니다. */
+  /* ---------- 알림 배너 (수동 공지 + 자동 파악) ----------
+   * /api/state 의 notice(문자열 또는 { id, text, href })가 있으면 맨 앞에 두고,
+   * 대시보드가 이미 불러온 데이터(할 일·달력 일정·메모·식물 물주기·캠핑·날씨·
+   * 스마트홈·마켓)에서 알려줄 내용을 자동으로 골라 뒤에 이어 붙입니다.
+   * 데이터가 새로 들어올 때마다(새로고침·주기 갱신·할 일/물주기 변경 등)
+   * updateAutoBanner()가 다시 계산합니다. 알려줄 게 없으면 숨깁니다.
+   * 닫기 버튼은 "그날의 그 내용" 기준으로 기록합니다. 내용이 바뀌거나
+   * 날짜가 바뀌면 다시 표시됩니다. */
   const NOTICE_DISMISSED_KEY = 'dash-notice-dismissed';
   const noticeBannerEl = document.getElementById('noticeBanner');
   const noticeTextEl = document.getElementById('noticeText');
   const noticeCloseEl = document.getElementById('noticeClose');
   let noticeKey = '';
+  let manualNotice = null;
 
   function normalizeNotice(value) {
     if (typeof value === 'string') {
@@ -2667,36 +2671,226 @@
     return null;
   }
 
-  function renderNotice(value) {
+  function shortText(s, n) {
+    const t = String(s || '').replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n) + '…' : t;
+  }
+
+  /* 오늘(KST) 기준 며칠 뒤인지. +면 미래, -면 지남, 못 읽으면 null */
+  function bannerDayDiff(iso) {
+    const t = isoToUTC(iso);
+    const today = isoToUTC(kstTodayISO());
+    if (t === null || today === null) return null;
+    return Math.round((t - today) / 86400000);
+  }
+
+  /* 이미 불러온 대시보드 데이터에서 알려줄 항목만 골라 짧은 문구로 만듭니다.
+     항목별 조건은 각 블록 주석 참고. 한 영역이 실패해도 나머지는 계속 갑니다. */
+  function autoBannerItems() {
+    const items = [];
+    if (!state.data) return items;
+
+    /* 할 일: 마감 지남 / 오늘 / 내일 (미완료만, 각 최대 2개 이름 표시) */
+    try {
+      const open = todos.filter(function (t) { return t && !t.done && t.text && t.due; });
+      const pick = function (diff) {
+        return open.filter(function (t) { return bannerDayDiff(t.due) === diff; });
+      };
+      const overdue = open.filter(function (t) {
+        const d = bannerDayDiff(t.due);
+        return d !== null && d < 0;
+      });
+      const names = function (list) {
+        const shown = list.slice(0, 2).map(function (t) { return shortText(t.text, 24); }).join(', ');
+        return shown + (list.length > 2 ? ' 외 ' + (list.length - 2) + '개' : '');
+      };
+      if (overdue.length) items.push('마감 지난 할 일 ' + overdue.length + '개: ' + names(overdue));
+      const todayTodos = pick(0);
+      if (todayTodos.length) items.push('오늘 할 일: ' + names(todayTodos));
+      const tomorrowTodos = pick(1);
+      if (tomorrowTodos.length) items.push('내일 할 일: ' + names(tomorrowTodos));
+    } catch (e) { /* noop */ }
+
+    /* 메모: 적어 둔 내용이 있으면 첫 줄을 알려 줍니다 */
+    try {
+      const memo = memoEl ? String(memoEl.value || '').trim() : '';
+      if (memo) items.push('메모: ' + shortText(memo.split('\n')[0], 40));
+    } catch (e) { /* noop */ }
+
+    /* 달력 일정: 오늘/내일 캠핑 예약·빈자리 감시·휴장 */
+    try {
+      calendarEvents().forEach(function (ev) {
+        const s = bannerDayDiff(ev.start);
+        const e = bannerDayDiff(ev.end || ev.start);
+        if (s === null) return;
+        let when = '';
+        if (s <= 0 && (e === null || e >= 0)) when = '오늘';
+        else if (s === 1) when = '내일';
+        else return;
+        if (ev.type === 'res') items.push(when + ' 캠핑' + (ev.site ? ' ' + ev.site : ''));
+        else if (ev.type === 'watch') items.push(when + ' 빈자리 감시' + (ev.site ? ' ' + ev.site : ''));
+        else if (ev.type === 'closed') items.push(when + ' 캠핑장 휴장' + (ev.label ? ' (' + ev.label + ')' : ''));
+      });
+    } catch (e) { /* noop */ }
+
+    /* 식물: 오늘 물줄 날이 됐거나 지난 식물 */
+    try {
+      const due = PLANTS.filter(isWaterDueToday);
+      if (due.length) {
+        const shown = due.slice(0, 3).map(function (p) { return p.name; }).join(', ');
+        items.push('오늘 물줄 식물: ' + shown + (due.length > 3 ? ' 외 ' + (due.length - 3) + '종' : ''));
+      }
+    } catch (e) { /* noop */ }
+
+    /* 캠핑: 다음 예약 D-2~D-7, 무료취소 마감 2일 이내, 빈자리 감시에 자리가 난 경우 */
+    try {
+      const c = state.data.camping;
+      if (c) {
+        const upcoming = (c.reservations || [])
+          .map(function (r) { return { r: r, d: bannerDayDiff(r.startDate) }; })
+          .filter(function (x) { return x.d !== null && x.d >= 0; })
+          .sort(function (a, b) { return a.d - b.d; });
+        if (upcoming.length && upcoming[0].d >= 2 && upcoming[0].d <= 7) {
+          const r = upcoming[0].r;
+          items.push('다음 캠핑 ' + fmtMonthDay(r.startDate) + '(' + dowOf(r.startDate) + ')'
+            + (r.site ? ' ' + r.site : '') + ' · D-' + upcoming[0].d);
+        }
+        (c.reservations || []).forEach(function (r) {
+          const fc = String(r.freeCancel || '');
+          if (/경과/.test(fc)) return;
+          const m = /무료취소\s*~?\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(\d{1,2}:\d{2})?/.exec(fc);
+          if (!m) return;
+          let y = Number(String(r.startDate || '').slice(0, 4)) || kstNow().y;
+          if (Number(m[1]) > Number(String(r.startDate || '').slice(5, 7))) y -= 1;
+          const iso = isoOf(y, Number(m[1]), Number(m[2]));
+          const d = bannerDayDiff(iso);
+          if (d === null || d < 0 || d > 2) return;
+          items.push((r.site ? r.site + ' ' : '') + '무료취소 마감 ' + fmtMonthDay(iso)
+            + (m[3] ? ' ' + m[3] : '') + (d === 0 ? ' (오늘)' : d === 1 ? ' (내일)' : ''));
+        });
+        (c.watching || []).forEach(function (r) {
+          const st = String(r.status || '');
+          if (st && /빈자리|예약 가능|자리 있음/.test(st) && !/마감|없음/.test(st)) {
+            items.push('빈자리 감시 ' + (r.site || '') + ' ' + shortText(st, 30));
+          }
+        });
+      }
+    } catch (e) { /* noop */ }
+
+    /* 날씨: 실시간으로 받은 값일 때만. 한파/추위·폭염·강수·강풍·미세먼지 나쁨 */
+    try {
+      const w = state.data.weather;
+      const fresh = w && (WX.live || String(w.observedAt || '').slice(0, 10) === kstTodayISO());
+      if (fresh && w.now && w.today) {
+        const bits = [];
+        if (hasNum(w.today.low) && w.today.low <= -10) bits.push('한파 주의, 오늘 최저 ' + w.today.low + '°');
+        else if (hasNum(w.today.low) && w.today.low <= -5) bits.push('오늘 최저 ' + w.today.low + '°로 추워요');
+        if (hasNum(w.now.feelsLike) && w.now.feelsLike <= -12) bits.push('체감 ' + w.now.feelsLike + '°');
+        if (hasNum(w.today.high) && w.today.high >= 33) bits.push('폭염 주의, 오늘 최고 ' + w.today.high + '°');
+        let maxPrec = null;
+        (w.hourly || []).slice(0, 12).forEach(function (h) {
+          if (hasNum(h.precipitationChance)) {
+            maxPrec = maxPrec === null ? h.precipitationChance : Math.max(maxPrec, h.precipitationChance);
+          }
+        });
+        if (maxPrec !== null && maxPrec >= 60) bits.push('강수확률 최대 ' + Math.round(maxPrec) + '%');
+        else if (/비|눈|뇌우/.test(String(w.today.condition || ''))) bits.push('오늘 ' + w.today.condition + ' 예보');
+        if (hasNum(w.now.windSpeedMs) && w.now.windSpeedMs >= 10) bits.push('바람 강함 ' + w.now.windSpeedMs + 'm/s');
+        const pm25 = w.air && w.air.pm25;
+        if (pm25 && /나쁨/.test(String(pm25.grade || ''))) bits.push('미세먼지 ' + pm25.grade);
+        if (bits.length) items.push('날씨 주의: ' + bits.slice(0, 3).join(', '));
+      }
+    } catch (e) { /* noop */ }
+
+    /* 실내: 센서 오프라인/추움/더움/건조/습함/배터리 부족, 공기청정기 PM2.5 나쁨 */
+    try {
+      (shDevices || []).forEach(function (dev) {
+        if (dev.type === 'sensor') {
+          if (!dev.online) { items.push(dev.name + ' 센서 오프라인'); return; }
+          const bits = [];
+          if (hasNum(dev.temp) && dev.temp < 18) bits.push(dev.temp + '℃로 추워요');
+          else if (hasNum(dev.temp) && dev.temp > 29) bits.push(dev.temp + '℃로 더워요');
+          if (hasNum(dev.humidity) && dev.humidity < 35) bits.push('습도 ' + Math.round(dev.humidity) + '%로 건조해요');
+          else if (hasNum(dev.humidity) && dev.humidity > 70) bits.push('습도 ' + Math.round(dev.humidity) + '%로 습해요');
+          if (hasNum(dev.battery) && dev.battery <= 20) bits.push('배터리 ' + Math.round(dev.battery) + '%');
+          if (bits.length) items.push(dev.name + ' ' + bits.join(', '));
+        } else if (dev.type === 'purifier' && dev.online && hasNum(dev.pm25) && dev.pm25 > 75) {
+          items.push('실내 PM2.5 ' + Math.round(dev.pm25) + '로 나쁨');
+        }
+      });
+    } catch (e) { /* noop */ }
+
+    /* 마켓: 실시간으로 받은 값일 때만. 탐욕지수 극단 구간, 지수·크립토 큰 변동 */
+    try {
+      const m = state.data.market;
+      if (m && LIVE.marketOk) {
+        const fng = (m.extras || []).find(function (x) { return x.id === 'fng'; });
+        if (fng && hasNum(fng.value) && (fng.value <= 20 || fng.value >= 80)) {
+          items.push('크립토 탐욕지수 ' + Math.round(fng.value)
+            + (fng.sub ? ' (' + String(fng.sub).split('·')[0].trim() + ')' : ''));
+        }
+        (m.indexes || []).forEach(function (idx) {
+          if (hasNum(idx.changePct) && Math.abs(idx.changePct) >= 2.5) {
+            items.push(idx.label + ' ' + chgText(idx.changePct));
+          }
+        });
+        if (LIVE.cryptoOk) {
+          (m.crypto || []).forEach(function (coin) {
+            if (hasNum(coin.changePct) && Math.abs(coin.changePct) >= 7) {
+              items.push(coin.label + ' 24h ' + chgText(coin.changePct));
+            }
+          });
+        }
+      }
+    } catch (e) { /* noop */ }
+
+    return items;
+  }
+
+  /* 수동 공지 + 자동 항목을 합쳐 배너를 다시 그립니다.
+     내용이 같으면 마퀴를 다시 만들지 않아 흐름이 끊기지 않습니다. */
+  function updateAutoBanner() {
     if (!noticeBannerEl || !noticeTextEl) return;
-    const notice = normalizeNotice(value);
-    if (!notice) { noticeBannerEl.hidden = true; noticeKey = ''; return; }
+    const parts = [];
+    if (manualNotice) parts.push({ text: manualNotice.text, href: manualNotice.href });
+    autoBannerItems().forEach(function (text) { parts.push({ text: text, href: '' }); });
+    if (!parts.length) { noticeBannerEl.hidden = true; noticeKey = ''; return; }
+    const plain = parts.map(function (p) { return p.text; }).join(' · ');
+    const key = kstTodayISO() + '|' + (manualNotice ? manualNotice.key + '|' : '') + plain;
     let dismissed = '';
     try { dismissed = localStorage.getItem(NOTICE_DISMISSED_KEY) || ''; } catch (e) { /* noop */ }
-    if (dismissed === notice.key) { noticeBannerEl.hidden = true; noticeKey = notice.key; return; }
-    if (noticeKey === notice.key && !noticeBannerEl.hidden) return;
-    noticeKey = notice.key;
+    if (dismissed === key) { noticeBannerEl.hidden = true; noticeKey = key; return; }
+    if (noticeKey === key && !noticeBannerEl.hidden) return;
+    noticeKey = key;
     noticeTextEl.textContent = '';
     const track = document.createElement('span');
     track.className = 'notice-marquee';
-    track.style.animationDuration = Math.max(10, Math.round(notice.text.length * 0.45)) + 's';
+    track.style.animationDuration = Math.max(12, Math.round(plain.length * 0.45)) + 's';
     for (let i = 0; i < 2; i++) {
       const item = document.createElement('span');
       if (i === 1) item.setAttribute('aria-hidden', 'true');
-      if (notice.href) {
-        const a = document.createElement('a');
-        a.href = notice.href;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = notice.text;
-        item.appendChild(a);
-      } else {
-        item.textContent = notice.text;
-      }
+      parts.forEach(function (part, pi) {
+        if (pi > 0) item.appendChild(document.createTextNode(' · '));
+        if (part.href) {
+          const a = document.createElement('a');
+          a.href = part.href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = part.text;
+          item.appendChild(a);
+        } else {
+          item.appendChild(document.createTextNode(part.text));
+        }
+      });
       track.appendChild(item);
     }
     noticeTextEl.appendChild(track);
     noticeBannerEl.hidden = false;
+  }
+
+  function renderNotice(value) {
+    manualNotice = normalizeNotice(value);
+    updateAutoBanner();
   }
 
   if (noticeCloseEl) {
@@ -3195,6 +3389,7 @@
       }
       WX.pending = false;
       try { renderHome(); } catch (e) { /* noop */ }
+      updateAutoBanner();
     }
   }
 
@@ -3242,6 +3437,7 @@
     renderCalendar();
     renderTodos();
     initMemo();
+    updateAutoBanner();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
     document.getElementById('shTabRefresh').addEventListener('click', loadSmartHome);
@@ -4214,6 +4410,7 @@
       shLastLoad = Date.now();
       shDevices = json.devices || [];
       renderSmartHomeTab();
+      updateAutoBanner();
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
       noteEl.textContent =
         '기기 카드를 눌러 바로 제어할 수 있어요. 오프라인 기기는 전원이 켜져 Wi-Fi에 다시 연결되면 제어됩니다.';
@@ -4923,6 +5120,7 @@
     LIVE.triedAt = new Date();
     LIVE.pending = false;
     if (changed || !silent) { renderMarket(); renderNews(); }
+    updateAutoBanner();
   }
 
   /* ---------- plants ---------- */
@@ -5633,6 +5831,7 @@
     }
     if (todoResetEl) todoResetEl.hidden = !todos.some(function (t) { return t.done; });
     syncTodoCalendar();
+    updateAutoBanner();
   }
 
   function addTodo(text, due) {
@@ -5785,6 +5984,7 @@
       memoTimer = setTimeout(function () {
         try { localStorage.setItem(MEMO_KEY, value); } catch (e) { /* noop */ }
         queueSync('memo');
+        updateAutoBanner();
         if (memoSaveEl) {
           memoSaveEl.textContent = '저장됨 · ' + clockNow();
           memoSaveEl.classList.add('saved');
@@ -5856,6 +6056,7 @@
       }
     });
     syncWaterCalendar();
+    updateAutoBanner();
   }
 
   /* 메인(홈) 달력의 화분 아이콘도 같은 기록을 따라갑니다.
