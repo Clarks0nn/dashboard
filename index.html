@@ -923,6 +923,16 @@
   .wx-now .wx-icon{width:34px;height:34px}
   .wx-now .wx-temp{font-size:46px}
   .wx-now .wx-cond{font-size:14px}
+  .hero-clock{margin-left:auto;text-align:right;padding-left:18px;flex:0 0 auto}
+  .hero-clock-time{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+  .hero-clock-sec{font-size:24px;font-weight:700;color:var(--muted)}
+  .hero-clock-date{margin-top:6px;font-size:12.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media (max-width:620px){
+    .hero-clock{padding-left:10px}
+    .hero-clock-time{font-size:27px}
+    .hero-clock-sec{font-size:15px}
+    .hero-clock-date{font-size:10.5px;margin-top:4px}
+  }
   .wx-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px}
   .wx-metric{padding:8px 9px}
   .wx-v{font-size:12px}
@@ -3422,6 +3432,20 @@
     return '날씨';
   }
 
+  function tickHeroClock() {
+    const timeEl = document.getElementById('heroClockTime');
+    const dateEl = document.getElementById('heroClockDate');
+    if (!timeEl || !dateEl) return;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    timeEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const secEl = document.getElementById('heroClockSec');
+    if (secEl) secEl.textContent = ':' + pad(now.getSeconds());
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    dateEl.textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+  }
+  setInterval(tickHeroClock, 1000);
+
   function buildHomeHero(w) {
     const headBits = [];
     if (w.place) {
@@ -3470,8 +3494,16 @@
       el('div', { class: 'wx-side' },
         el('div', { class: 'wx-cond' }, now.condition || '–'),
         hasNum(now.feelsLike) ? el('div', { class: 'wx-feels' }, '체감 ' + now.feelsLike + '°C') : null
+      ),
+      el('div', { class: 'hero-clock', 'aria-label': '현재 시간' },
+        el('div', { class: 'hero-clock-time' },
+          el('span', { id: 'heroClockTime' }, '--:--'),
+          el('span', { class: 'hero-clock-sec', id: 'heroClockSec' }, ':--')
+        ),
+        el('div', { class: 'hero-clock-date', id: 'heroClockDate' }, '')
       )
     );
+    requestAnimationFrame(tickHeroClock);
 
     const wind = [now.windDirection, hasNum(now.windSpeedMs) ? now.windSpeedMs + ' m/s' : ''].filter(Boolean).join(' ');
 
