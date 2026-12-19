@@ -645,7 +645,10 @@
   .mk-d[data-dir="down"]{color:#8bbcff}
   .mk-src{font-size:10px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all}
   .mk{position:relative}
-  .mk-chart{position:absolute;right:12px;top:36px;width:42%;max-width:175px;pointer-events:none}
+  /* 차트와 겹쳐도 글자가 읽히게: 글자를 차트 위에 올리고 어두운 그림자 후광을 줍니다. */
+  .mk>*:not(.mk-chart){position:relative;z-index:1}
+  .mk-k,.mk-v,.mk-d,.mk-src,.mk-pair{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.75)}
+  .mk-chart{position:absolute;z-index:0;right:12px;top:36px;width:42%;max-width:175px;pointer-events:none;opacity:.8}
   .mk-chart svg{display:block;width:100%;height:46px}
   .mk-chart-lab{font-size:9px;color:var(--dim);text-align:right;margin-top:1px}
   @media (max-width:900px){
