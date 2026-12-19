@@ -933,15 +933,15 @@
   .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,16px);position:relative;z-index:1;align-items:start}
   @media (max-width:980px){ .fb-grid{grid-template-columns:1fr} }
   .fb-panel{margin:0;border-top:3px solid var(--accent)}
-  .fb-panel h2{display:flex;align-items:center;gap:9px}
-  .fb-panel .fb-crest{width:34px;height:34px;font-size:10px;background:transparent;border-radius:0;box-shadow:none}
-  .fb-crest img{width:100%;height:100%;object-fit:contain;display:block}
+  .fb-panel h2{display:flex;align-items:center;gap:8px;line-height:1.25}
+  .fb-panel .fb-crest{flex:0 0 auto;width:24px;height:24px;font-size:9px;background:transparent;border-radius:0;box-shadow:none;overflow:hidden}
+  .fb-crest img{width:100%;height:100%;max-width:24px;max-height:24px;object-fit:contain;display:block}
   .fb-crest .fb-crest-fallback{display:none}
   .fb-panel .fb-crest.no-logo{border-radius:9px}
   .fb-crest.no-logo .fb-crest-fallback{display:block}
   .fb-crest.no-logo.liverpool{background:linear-gradient(160deg,#d11317,#8f0d11)}
   .fb-crest.no-logo.incheon{background:linear-gradient(160deg,#1b4fa0,#0a1f45)}
-  .fb-next-emblem{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px;background:transparent}
+  .fb-next-emblem{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:5px;background:transparent}
   .fb-club{border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.025)}
   .fb-club-head{display:flex;align-items:center;gap:9px}
   .fb-crest{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-content:center;font-size:11px;font-weight:850;letter-spacing:.02em;color:#fff}
@@ -961,6 +961,26 @@
   .fb-row .fb-res{flex:0 0 auto;font-weight:800}
   .fb-res.w{color:#7ee2a8}.fb-res.d{color:var(--muted)}.fb-res.l{color:#ff9aa5}
   .fb-empty{margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+  /* football: 다음 경기 상세 + 순위표 */
+  .fb-detail{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .fb-form-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .fb-form-team{flex:0 0 76px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-form-chips{display:flex;gap:4px}
+  .fb-chip{width:20px;height:20px;border-radius:50%;display:grid;place-content:center;font-size:10.5px;font-weight:850;color:#fff}
+  .fb-chip.w{background:#1f9d63}.fb-chip.d{background:#5b6478}.fb-chip.l{background:#c93a45}
+  .fb-form-rank{margin-left:auto;color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .fb-pred-k{font-size:10px;font-weight:750;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+  .fb-pred-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;margin-top:5px;background:rgba(255,255,255,.06)}
+  .fb-pred-bar span{display:block;height:100%}
+  .fb-pred-home{background:#3f8cff}.fb-pred-draw{background:#5b6478}.fb-pred-away{background:#ff7a59}
+  .fb-pred-labels{display:flex;justify-content:space-between;margin-top:4px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fb-h2h{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fb-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .fb-table th{color:var(--dim);font-weight:700;font-size:10.5px;text-align:right;padding:3px 4px}
+  .fb-table th:nth-child(2),.fb-table td:nth-child(2){text-align:left}
+  .fb-table td{text-align:right;padding:4px;color:var(--muted);border-top:1px solid rgba(255,255,255,.05)}
+  .fb-table tr.hl td{color:var(--text);font-weight:800;background:rgba(99,179,255,.10)}
   .home-cols .glance-grid{grid-template-columns:1fr}
   .home-cols .grid{grid-template-columns:1fr}
   .home-cols .grid[data-count="1"] > .card{display:block;padding:20px 20px 18px}
@@ -4721,6 +4741,97 @@
     return map;
   }
 
+
+  function fbDetailBox(team) {
+    const d = team.detail;
+    if (!d) return null;
+    const box = el('div', { class: 'fb-detail' });
+    const rankText = function (teamName) {
+      const r = teamName === (team.next && team.next.home) ? d.homeRank : d.awayRank;
+      return r ? r.rank + '위 · 승점 ' + r.points : '';
+    };
+    if (Array.isArray(d.form)) {
+      for (const f of d.form) {
+        const chips = el('span', { class: 'fb-form-chips' });
+        for (const r of f.results || []) {
+          const cls = r.result === '승' ? 'w' : r.result === '무' ? 'd' : 'l';
+          chips.appendChild(el('span', {
+            class: 'fb-chip ' + cls,
+            title: (r.opponent ? r.opponent + '전 ' : '') + (r.score || '')
+          }, r.result));
+        }
+        box.appendChild(el('div', { class: 'fb-form-row' },
+          el('span', { class: 'fb-form-team' }, f.team),
+          chips,
+          el('span', { class: 'fb-form-rank' }, rankText(f.team))
+        ));
+      }
+    }
+    if (d.prediction) {
+      const pr = d.prediction;
+      const bar = el('div', { class: 'fb-pred-bar' });
+      const seg = function (cls, pct) {
+        const sp = el('span', { class: cls });
+        sp.style.width = pct + '%';
+        return sp;
+      };
+      bar.appendChild(seg('fb-pred-home', pr.homePct));
+      bar.appendChild(seg('fb-pred-draw', pr.drawPct));
+      bar.appendChild(seg('fb-pred-away', pr.awayPct));
+      box.appendChild(el('div', {},
+        el('div', { class: 'fb-pred-k' }, pr.label),
+        bar,
+        el('div', { class: 'fb-pred-labels' },
+          el('span', {}, pr.home + ' 승 ' + pr.homePct + '%'),
+          el('span', {}, '무 ' + pr.drawPct + '%'),
+          el('span', {}, pr.away + ' 승 ' + pr.awayPct + '%')
+        )
+      ));
+    }
+    if (Array.isArray(d.h2h) && d.h2h.length) {
+      const lines = d.h2h.map(function (m) {
+        return fbDateText(m.date, false) + ' ' + m.home + ' ' +
+          m.homeScore + ':' + m.awayScore + ' ' + m.away;
+      });
+      box.appendChild(el('div', { class: 'fb-h2h' },
+        '최근 맞대결 · ' + lines.join(' · ')));
+    }
+    if (d.broadcasts) {
+      box.appendChild(el('div', { class: 'fb-h2h' }, '중계 ' + d.broadcasts));
+    }
+    return box.childNodes.length ? box : null;
+  }
+
+  function fbStandingsBox(team) {
+    const st = team.standings;
+    if (!st || !Array.isArray(st.rows) || !st.rows.length) return null;
+    const idx = st.rows.findIndex(function (r) {
+      return r.team && st.highlight && r.team.includes(st.highlight);
+    });
+    let rows = st.rows;
+    if (idx >= 0 && rows.length > 7) {
+      const start = Math.max(0, Math.min(idx - 3, rows.length - 7));
+      rows = rows.slice(start, start + 7);
+    }
+    const table = el('table', { class: 'fb-table' });
+    const head = el('tr', {});
+    for (const h of ['순위', '팀', '경기', '승', '무', '패', '득실', '승점']) {
+      head.appendChild(el('th', {}, h));
+    }
+    table.appendChild(head);
+    for (const r of rows) {
+      const tr = el('tr', {
+        class: idx >= 0 && r === st.rows[idx] ? 'hl' : ''
+      });
+      const cells = [r.rank, r.team, r.played, r.win, r.draw, r.loss,
+        (r.gd > 0 ? '+' + r.gd : r.gd), r.points];
+      for (const c of cells) tr.appendChild(el('td', {}, c == null ? '-' : String(c)));
+      table.appendChild(tr);
+    }
+    return el('div', { class: 'fb-recent' },
+      el('div', { class: 'fb-recent-k' }, st.title), table);
+  }
+
   function renderFootball(data) {
     const teams = data && Array.isArray(data.teams) ? data.teams : [];
     footballTeams = teams;
@@ -4767,6 +4878,8 @@
           '예정된 경기가 없어요. 다음 시즌 일정이 나오면 자동으로 표시돼요.'));
       }
       card.appendChild(nextBox);
+      const detailBox = fbDetailBox(team);
+      if (detailBox) card.appendChild(detailBox);
       const upcoming = (Array.isArray(team.schedule) ? team.schedule : [])
         .filter(function (m) { return m.status !== 'post'; })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
@@ -4799,6 +4912,8 @@
         }
         card.appendChild(rec);
       }
+      const standingsBox = fbStandingsBox(team);
+      if (standingsBox) card.appendChild(standingsBox);
     }
   }
 

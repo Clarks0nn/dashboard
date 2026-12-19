@@ -83,7 +83,9 @@ const TEAM_KO = {
   'FC Porto': '포르투', 'Real Madrid': '레알 마드리드', 'FC Barcelona': '바르셀로나',
   'Bayern Munich': '바이에른 뮌헨', 'Paris Saint-Germain': '파리 생제르맹',
   'Inter Milan': '인터 밀란', 'AC Milan': 'AC 밀란', 'Atlético Madrid': '아틀레티코 마드리드',
-  'Borussia Dortmund': '도르트문트', 'Hull City': '헐 시티', 'Coventry City': '코번트리'
+  'Borussia Dortmund': '도르트문트', 'Hull City': '헐 시티', 'Coventry City': '코번트리', 'Sunderland': '선덜랜드',
+  'Ipswich Town': '입스위치', 'Fulham': '풀럼', 'Wolverhampton Wanderers': '울버햄튼',
+  'Nottingham Forest': '노팅엄', 'Crystal Palace': '크리스털 팰리스', 'Burnley': '번리'
 };
 
 function teamKo(name) {
@@ -104,6 +106,7 @@ function espnMatch(event, teamId) {
   };
   const state = comp.status && comp.status.type ? comp.status.type.state : 'pre';
   return {
+    eventId: event.id || null,
     date: event.date,
     competition: compKo(event.season && event.season.displayName),
     home: teamKo(home.team.displayName),
@@ -114,6 +117,113 @@ function espnMatch(event, teamId) {
     status: state === 'post' ? 'post' : state === 'in' ? 'in' : 'pre',
     isHome: home.team.id === String(teamId || '364')
   };
+}
+
+
+/* ---------- 다음 경기 상세 (폼·맞대결·예측·순위) ---------- */
+
+function americanToProb(ml) {
+  const n = Number(ml);
+  if (!isFinite(n) || n === 0) return null;
+  return n < 0 ? (-n) / (-n + 100) : 100 / (n + 100);
+}
+
+/* 배당(머니라인) → 정규화된 승/무/패 확률(%) */
+function oddsPrediction(oddsList, homeName, awayName) {
+  if (!Array.isArray(oddsList) || !oddsList.length) return null;
+  const o = oddsList.find(function (x) {
+    return x && x.homeTeamOdds && x.awayTeamOdds && x.drawOdds &&
+      x.homeTeamOdds.moneyLine != null && x.awayTeamOdds.moneyLine != null &&
+      x.drawOdds.moneyLine != null;
+  });
+  if (!o) return null;
+  const ph = americanToProb(o.homeTeamOdds.moneyLine);
+  const pd = americanToProb(o.drawOdds.moneyLine);
+  const pa = americanToProb(o.awayTeamOdds.moneyLine);
+  if (ph == null || pd == null || pa == null) return null;
+  const sum = ph + pd + pa;
+  return {
+    kind: 'odds',
+    label: '배당 기반 승부예측' + (o.provider && o.provider.name ? ' (' + o.provider.name + ')' : ''),
+    home: homeName, away: awayName,
+    homePct: Math.round(ph / sum * 100),
+    drawPct: Math.round(pd / sum * 100),
+    awayPct: Math.round(pa / sum * 100)
+  };
+}
+
+/* 배당이 없을 때: 최근 5경기 승점 + 홈 이점으로 만든 간단한 예상 */
+function formPrediction(homeName, awayName, homeForm, awayForm) {
+  const pts = function (form) {
+    if (!Array.isArray(form) || !form.length) return null;
+    return form.reduce(function (a, r) {
+      return a + (r.result === '승' ? 3 : r.result === '무' ? 1 : 0);
+    }, 0);
+  };
+  const hp = pts(homeForm), ap = pts(awayForm);
+  if (hp == null || ap == null) return null;
+  const diff = (hp - ap) + 2; /* 홈 이점 */
+  const homePct = Math.max(15, Math.min(70, Math.round(38 + diff * 2.2)));
+  const awayPct = Math.max(12, Math.min(65, Math.round(34 - diff * 2.2)));
+  return {
+    kind: 'form', label: '최근 폼 기반 예상',
+    home: homeName, away: awayName,
+    homePct: homePct, drawPct: Math.max(10, 100 - homePct - awayPct), awayPct: awayPct
+  };
+}
+
+function espnForm(summary) {
+  const out = [];
+  for (const t of (summary && summary.lastFiveGames) || []) {
+    const results = (t.events || []).map(function (e) {
+      return {
+        result: e.gameResult === 'W' ? '승' : e.gameResult === 'D' ? '무' : '패',
+        score: e.score || null,
+        opponent: teamKo(e.opponent && e.opponent.displayName),
+        home: e.atVs === 'vs'
+      };
+    });
+    out.push({ team: teamKo(t.team && t.team.displayName), results: results });
+  }
+  return out;
+}
+
+function espnH2H(summary) {
+  const series = summary && Array.isArray(summary.seasonseries) ? summary.seasonseries[0] : null;
+  if (!series || !Array.isArray(series.events)) return [];
+  return series.events
+    .filter(function (e) { return e.status === 'post'; })
+    .slice(0, 3)
+    .map(function (e) {
+      const sides = e.competitors || [];
+      const home = sides.find(function (c) { return c.homeAway === 'home'; });
+      const away = sides.find(function (c) { return c.homeAway === 'away'; });
+      if (!home || !away) return null;
+      return {
+        date: e.date,
+        home: teamKo(home.team.displayName), away: teamKo(away.team.displayName),
+        homeScore: Number(home.score), awayScore: Number(away.score)
+      };
+    }).filter(Boolean);
+}
+
+function espnStandings(json) {
+  const child = json && Array.isArray(json.children) ? json.children[0] : null;
+  const entries = child && child.standings && Array.isArray(child.standings.entries)
+    ? child.standings.entries : [];
+  const stat = function (e, name) {
+    const st = (e.stats || []).find(function (x) { return x.name === name; });
+    return st ? Number(st.displayValue) : null;
+  };
+  return entries.map(function (e) {
+    return {
+      rank: stat(e, 'rank'), team: teamKo(e.team.displayName),
+      played: stat(e, 'gamesPlayed'), win: stat(e, 'wins'),
+      draw: stat(e, 'ties'), loss: stat(e, 'losses'),
+      gd: stat(e, 'pointDifferential'), points: stat(e, 'points')
+    };
+  }).filter(function (r) { return r.rank != null; })
+    .sort(function (a, b) { return a.rank - b.rank; });
 }
 
 async function fetchLiverpool(errors) {
@@ -140,7 +250,48 @@ async function fetchLiverpool(errors) {
     errors.push('liverpool past ' + (results[1].reason && results[1].reason.message));
   }
   if (!next && !recent.length) return null;
-  return { id: 'liverpool', name: '리버풀FC', logo: 'emblem-liverpool.png', next: next, recent: recent, schedule: schedule, source: 'ESPN' };
+  const team = { id: 'liverpool', name: '리버풀FC', logo: 'emblem-liverpool.png', next: next, recent: recent, schedule: schedule, source: 'ESPN' };
+  /* 프리미어리그 순위표 + 다음 경기 상세 (실패해도 기본 정보는 유지) */
+  const extra = await Promise.allSettled([
+    getJSON('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings'),
+    next && next.eventId
+      ? getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=' + next.eventId)
+      : Promise.reject(new Error('no next event'))
+  ]);
+  if (extra[0].status === 'fulfilled') {
+    const rows = espnStandings(extra[0].value);
+    if (rows.length) team.standings = { title: '프리미어리그 순위', rows: rows, highlight: '리버풀' };
+  } else {
+    errors.push('liverpool standings ' + (extra[0].reason && extra[0].reason.message));
+  }
+  if (extra[1].status === 'fulfilled' && next) {
+    const summary = extra[1].value;
+    const form = espnForm(summary);
+    const homeForm = form.find(function (f) { return f.team === next.home; });
+    const awayForm = form.find(function (f) { return f.team === next.away; });
+    const broadcasts = [];
+    for (const b of summary.broadcasts || []) {
+      const name = b.media && (b.media.shortName || b.media.name);
+      if (name && !broadcasts.includes(name)) broadcasts.push(name);
+    }
+    const rankOf = function (name) {
+      if (!team.standings) return null;
+      const row = team.standings.rows.find(function (r) { return r.team === name; });
+      return row ? { rank: row.rank, points: row.points } : null;
+    };
+    team.detail = {
+      form: form,
+      h2h: espnH2H(summary),
+      prediction: oddsPrediction(summary.odds, next.home, next.away) ||
+        formPrediction(next.home, next.away,
+          homeForm && homeForm.results, awayForm && awayForm.results),
+      broadcasts: broadcasts.length ? broadcasts.join(' · ') + ' (미국)' : null,
+      homeRank: rankOf(next.home), awayRank: rankOf(next.away)
+    };
+  } else if (next) {
+    errors.push('liverpool summary ' + (extra[1].reason && extra[1].reason.message));
+  }
+  return team;
 }
 
 /* ---------- 인천유나이티드 (K리그 공식 일정) ---------- */
@@ -190,6 +341,7 @@ function kleagueMatch(g, leagueId) {
     homeScore: finished || live ? g.homeGoal : null,
     awayScore: finished || live ? g.awayGoal : null,
     venue: g.fieldNameFull || g.fieldName || null,
+    broadcast: g.broadcastName ? String(g.broadcastName).replace(/\/\//g, ' · ') : null,
     status: finished ? 'post' : live ? 'in' : 'pre',
     isHome: /인천|INCHEON/i.test(g.homeTeamName || '')
   };
@@ -232,6 +384,42 @@ async function fetchEspnTeam(league, teamId, errors) {
   return out;
 }
 
+
+async function kleagueStandings(leagueId, year) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+  try {
+    const res = await fetch('https://www.kleague.com/record/teamRank.do', {
+      method: 'POST',
+      headers: {
+        'User-Agent': UA,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json, text/plain, */*',
+        'Accept-Language': 'ko-KR,ko;q=0.9',
+        Referer: 'https://www.kleague.com/record/teamRank.do'
+      },
+      body: 'leagueId=' + leagueId + '&year=' + year,
+      signal: controller.signal,
+      cf: { cacheTtl: 0, cacheEverything: false }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const list = json && json.data && Array.isArray(json.data.teamRank) ? json.data.teamRank : [];
+    return list.map(function (r) {
+      return {
+        rank: r.rank, team: r.teamName, played: r.gameCount,
+        win: r.winCnt, draw: r.tieCnt, loss: r.lossCnt,
+        gd: r.gapCnt, points: r.gainPoint,
+        form: [r.game05, r.game04, r.game03, r.game02, r.game01]
+          .filter(Boolean)
+          .map(function (x) { return { result: x }; })
+      };
+    }).sort(function (a, b) { return a.rank - b.rank; });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchIncheon(errors) {
   /* 최근 2개월 + 앞으로 4개월. 시즌 일정이 발표되면 다음 경기가 자동으로 잡힙니다. */
   const now = new Date(Date.now() + 9 * 3600000); /* KST 기준 연/월 */
@@ -261,10 +449,64 @@ async function fetchIncheon(errors) {
   matches.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   const next = matches.find(function (m) { return m.status !== 'post'; }) || null;
   const recent = matches.filter(function (m) { return m.status === 'post'; }).slice(-2).reverse();
-  return {
+  const team = {
     id: 'incheon', name: '인천유나이티드', logo: 'emblem-incheon.png', next: next, recent: recent,
     schedule: matches, source: 'K리그·ESPN'
   };
+  /* K리그 순위표: 올해 K리그1에 인천이 있으면 1, 없으면 2, 그래도 없으면 작년 */
+  try {
+    const year = now.getUTCFullYear();
+    let found = null;
+    for (const cand of [[1, year], [2, year], [1, year - 1], [2, year - 1]]) {
+      const rows = await kleagueStandings(cand[0], cand[1]);
+      if (rows.some(function (r) { return /인천/.test(r.team); })) {
+        found = { leagueId: cand[0], year: cand[1], rows: rows };
+        break;
+      }
+    }
+    if (found) {
+      team.standings = {
+        title: 'K리그' + found.leagueId + ' 순위 (' + found.year + ')',
+        rows: found.rows.map(function (r) {
+          const copy = Object.assign({}, r); delete copy.form; return copy;
+        }),
+        highlight: '인천'
+      };
+      if (next) {
+        const rowOf = function (name) {
+          return found.rows.find(function (r) {
+            return name && (r.team === name || name.includes(r.team) || r.team.includes(name));
+          }) || null;
+        };
+        const homeRow = rowOf(next.home), awayRow = rowOf(next.away);
+        const form = [];
+        if (homeRow) form.push({ team: next.home, results: homeRow.form });
+        if (awayRow) form.push({ team: next.away, results: awayRow.form });
+        const opponent = next.isHome ? next.away : next.home;
+        const h2h = matches
+          .filter(function (m) {
+            return m.status === 'post' && (m.home === opponent || m.away === opponent);
+          })
+          .slice(-3).reverse()
+          .map(function (m) {
+            return { date: m.date, home: m.home, away: m.away,
+              homeScore: m.homeScore, awayScore: m.awayScore };
+          });
+        team.detail = {
+          form: form,
+          h2h: h2h,
+          prediction: formPrediction(next.home, next.away,
+            homeRow && homeRow.form, awayRow && awayRow.form),
+          broadcasts: next.broadcast || null,
+          homeRank: homeRow ? { rank: homeRow.rank, points: homeRow.points } : null,
+          awayRank: awayRow ? { rank: awayRow.rank, points: awayRow.points } : null
+        };
+      }
+    }
+  } catch (err) {
+    errors.push('incheon standings ' + (err && err.message));
+  }
+  return team;
 }
 
 export async function onRequestGet() {
