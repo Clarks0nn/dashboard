@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#07080f">
+<meta name="theme-color" content="#111113">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,15 +16,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b7bff'/%3E%3Cg fill='%230a0b14'%3E%3Crect x='26' y='34' width='48' height='7' rx='3.5'/%3E%3Crect x='26' y='47' width='34' height='7' rx='3.5' opacity='.75'/%3E%3Crect x='26' y='60' width='20' height='7' rx='3.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
-    --bg:#07080f;
-    --bg-soft:#0c0e18;
+    --bg:#111113;
+    --bg-soft:#1a1a1c;
     --panel:rgba(255,255,255,.045);
     --panel-strong:rgba(255,255,255,.07);
     --line:rgba(255,255,255,.085);
     --line-soft:rgba(255,255,255,.055);
-    --text:#eef1f8;
-    --muted:#9aa3b7;
-    --dim:#6b7488;
+    --text:#f2f2f2;
+    --muted:#a8a8ad;
+    --dim:#7c7c82;
     --live:#3ddc97;
     --progress:#6aa6ff;
     --done:#3ddc97;
@@ -88,7 +88,7 @@
     background:linear-gradient(165deg,rgba(124,140,255,.16),rgba(124,140,255,.07));
     border:1px solid rgba(150,164,255,.38);border-radius:16px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 30px -20px rgba(0,0,0,.9);
-    -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(112%);backdrop-filter:blur(14px) saturate(112%);
     color:var(--text);font-size:13px;line-height:1.45;
   }
   .notice-banner[hidden]{display:none}
@@ -264,7 +264,7 @@
     cursor:pointer;max-width:96px;
   }
   .status-select:focus{outline:none}
-  .status-select option{background:#141722;color:var(--text)}
+  .status-select option{background:#232326;color:var(--text)}
   .status-wrap .chev{
     position:absolute;right:7px;top:50%;transform:translateY(-52%);
     font-size:8px;color:var(--tone);opacity:.7;pointer-events:none;
@@ -760,7 +760,7 @@
   .plant.water-due:hover{transform:translateY(-2px);border-color:rgba(255,140,152,.95);background:linear-gradient(180deg,rgba(255,90,110,.19),rgba(0,0,0,.22) 62%)}
   .plant-dorm{margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#ffd2a0;background:rgba(230,150,70,.22);border-radius:999px;padding:1px 6px}
   .plant-due{margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.01em;color:#2a0409;background:linear-gradient(180deg,#ffa3ad,#ff5a6e);border-radius:999px;padding:1px 6px;white-space:nowrap;box-shadow:0 0 10px -4px rgba(255,90,110,.9)}
-  .plant img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#0e1018}
+  .plant img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#1b1b1d}
   .plant-meta{padding:7px 9px 9px}
   .plant-name{font-size:11.8px;font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;min-height:2.6em}
   .plant-type{margin-top:4px;font-size:9.5px;font-weight:750;letter-spacing:-.01em;display:inline-block;padding:1px 6px;border-radius:999px}
@@ -777,12 +777,12 @@
   .sheet-back.show{display:flex}
   .sheet{
     width:min(560px,100%);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
-    background:#11131b;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+    background:#1e1e20;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
     box-shadow:0 -20px 60px -20px rgba(0,0,0,.9);animation:sheet-up .22s ease both;
   }
   @keyframes sheet-up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
   .sheet-photo{position:relative}
-  .sheet-photo img{display:block;width:100%;max-height:44vh;object-fit:cover;background:#080a10}
+  .sheet-photo img{display:block;width:100%;max-height:44vh;object-fit:cover;background:#151517}
   .sheet-close{
     position:absolute;top:10px;right:10px;appearance:none;border:1px solid rgba(255,255,255,.2);
     background:rgba(10,12,18,.72);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;
@@ -872,7 +872,7 @@
     display:flex;gap:4px;padding:5px;margin:16px 0 18px;
     width:max-content;max-width:100%;
     background:rgba(11,13,22,.86);
-    -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(112%);backdrop-filter:blur(14px) saturate(112%);
     border:1px solid var(--line-soft);border-radius:16px;
     box-shadow:0 12px 34px -22px rgba(0,0,0,.95);
   }
@@ -1326,46 +1326,46 @@
   }
 
   /* ================= smart-home hub theme (2026-12-19) =================
-     어두운 네이비 + 반투명 유리 카드 + 왼쪽 사이드바(데스크톱)/하단 메뉴(모바일).
+     어두운 그레이 + 반투명 유리 카드 + 왼쪽 사이드바(데스크톱)/하단 메뉴(모바일).
      기능·구조는 그대로, 겉모습만 덮어씁니다. */
   :root{
-    --bg:#0b101d;
-    --bg-soft:#10182b;
+    --bg:#141416;
+    --bg-soft:#1e1e20;
     --panel:rgba(255,255,255,.055);
     --panel-strong:rgba(255,255,255,.09);
     --line:rgba(255,255,255,.11);
     --line-soft:rgba(255,255,255,.07);
-    --text:#eef3fb;
-    --muted:#a7b4ca;
-    --dim:#74839e;
+    --text:#f4f4f5;
+    --muted:#b0b0b5;
+    --dim:#83838a;
     --accent:#7c8cff;
     --radius:24px;
     --shadow:0 24px 60px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);
   }
   body{
     background:
-      radial-gradient(1100px 620px at 85% -10%,rgba(64,92,196,.28),transparent 62%),
-      radial-gradient(900px 560px at -10% 12%,rgba(38,140,150,.16),transparent 60%),
-      linear-gradient(165deg,#0d1424 0%,#0a0f1c 46%,#0c1222 100%);
+      radial-gradient(1100px 620px at 85% -10%,rgba(120,120,128,.20),transparent 62%),
+      radial-gradient(900px 560px at -10% 12%,rgba(90,90,98,.16),transparent 60%),
+      linear-gradient(165deg,#1c1c1e 0%,#141416 46%,#19191b 100%);
     background-attachment:fixed;
   }
   body::before{
     inset:auto -10% -30% -10%;height:60vh;
     background:
-      radial-gradient(42% 58% at 22% 100%,rgba(124,140,255,.14),transparent 70%),
-      radial-gradient(38% 52% at 80% 100%,rgba(46,196,190,.10),transparent 72%);
+      radial-gradient(42% 58% at 22% 100%,rgba(150,150,158,.12),transparent 70%),
+      radial-gradient(38% 52% at 80% 100%,rgba(110,110,118,.10),transparent 72%);
   }
   .panel,.card{
     background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.028) 55%,rgba(255,255,255,.018));
     border:1px solid var(--line);
     border-radius:var(--radius);
     box-shadow:var(--shadow);
-    -webkit-backdrop-filter:blur(16px) saturate(145%);
-    backdrop-filter:blur(16px) saturate(145%);
+    -webkit-backdrop-filter:blur(16px) saturate(112%);
+    backdrop-filter:blur(16px) saturate(112%);
   }
   .panel::before,.card::before{opacity:.35}
   .sh-card,.sh-pur,.mk{
-    background:rgba(10,15,28,.42);
+    background:rgba(24,24,27,.46);
     border:1px solid var(--line-soft);
     border-radius:18px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
@@ -1389,7 +1389,7 @@
   /* 스위치 칩 -> 토글 스위치 모양 */
   .sh-sw{
     border-radius:18px;padding:10px 14px 10px 16px;gap:10px;
-    background:rgba(10,15,28,.42);border:1px solid var(--line-soft);
+    background:rgba(24,24,27,.46);border:1px solid var(--line-soft);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
     transition:background .18s ease,border-color .18s ease;
   }
@@ -1420,7 +1420,7 @@
       background:linear-gradient(175deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
       border:1px solid var(--line);border-radius:26px;
       box-shadow:var(--shadow);
-      -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+      -webkit-backdrop-filter:blur(18px) saturate(112%);backdrop-filter:blur(18px) saturate(112%);
     }
     .tabbar::before{
       content:"Sanguk Cha";display:block;padding:4px 12px 14px;
@@ -1437,9 +1437,9 @@
     .tabbar{
       position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
       top:auto;z-index:40;width:auto;margin:0;padding:6px;
-      background:rgba(13,19,34,.82);border:1px solid var(--line);border-radius:22px;
+      background:rgba(28,28,31,.85);border:1px solid var(--line);border-radius:22px;
       box-shadow:0 18px 44px -20px rgba(0,0,0,.9);
-      -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+      -webkit-backdrop-filter:blur(18px) saturate(112%);backdrop-filter:blur(18px) saturate(112%);
     }
     .tab{flex:1 1 0;padding:11px 6px;border-radius:16px}
   }
@@ -1450,7 +1450,7 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px;
   }
   .sh-dev{
-    background:rgba(10,15,28,.42);border:1px solid var(--line-soft);border-radius:18px;
+    background:rgba(24,24,27,.46);border:1px solid var(--line-soft);border-radius:18px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
     padding:14px 16px;min-width:0;
   }
@@ -1560,7 +1560,7 @@
      실패하면 아래 그라데이션 배경이 그대로 보입니다. */
   .wx-bg.has-photo{
     background-image:
-      linear-gradient(180deg,rgba(7,11,20,.62),rgba(7,11,20,.76)),
+      linear-gradient(180deg,rgba(16,16,18,.52),rgba(16,16,18,.68)),
       var(--wx-photo);
     background-size:cover;
     background-position:center;
@@ -1571,7 +1571,7 @@
     background:
       radial-gradient(760px 500px at 86% -8%,rgba(255,196,92,.55),transparent 62%),
       radial-gradient(960px 600px at -12% 8%,rgba(84,160,255,.45),transparent 62%),
-      linear-gradient(168deg,#1d3a6e 0%,#12264a 48%,#0c1830 100%);
+      linear-gradient(168deg,#3a3a3e 0%,#26262a 48%,#1a1a1c 100%);
   }
   .wx-bg.wx-clear-night{
     background:
@@ -1582,18 +1582,18 @@
       radial-gradient(1.5px 1.5px at 88% 30%,rgba(255,255,255,.6),transparent 60%),
       radial-gradient(1.1px 1.1px at 44% 34%,rgba(255,255,255,.45),transparent 60%),
       radial-gradient(560px 380px at 88% -6%,rgba(214,226,255,.20),transparent 62%),
-      linear-gradient(170deg,#0a1226 0%,#070d1d 52%,#050914 100%);
+      linear-gradient(170deg,#1e1e21 0%,#151517 52%,#101012 100%);
   }
   .wx-bg.wx-cloudy{
     background:
       radial-gradient(1020px 600px at 78% -12%,rgba(168,190,218,.42),transparent 64%),
       radial-gradient(900px 560px at -10% 16%,rgba(120,148,182,.34),transparent 62%),
-      linear-gradient(168deg,#2c3c56 0%,#1c2a42 50%,#131f33 100%);
+      linear-gradient(168deg,#434348 0%,#2e2e33 50%,#212124 100%);
   }
   .wx-bg.wx-cloudy-night{
     background:
       radial-gradient(1020px 600px at 78% -12%,rgba(130,152,186,.30),transparent 64%),
-      linear-gradient(168deg,#1a2740 0%,#121d31 52%,#0b1322 100%);
+      linear-gradient(168deg,#2b2b2f 0%,#1f1f22 52%,#171719 100%);
   }
   /* 흐림: 구름 4덩이 드문드문. ::before=아래 음영층, ::after=밝은 윗면층을 겹쳐 입체감 */
   .wx-bg.wx-cloudy::before,
@@ -1802,7 +1802,7 @@
     background:
       repeating-linear-gradient(105deg,rgba(180,210,245,.10) 0 1px,transparent 1px 22px),
       radial-gradient(960px 580px at 82% -10%,rgba(96,140,196,.42),transparent 62%),
-      linear-gradient(170deg,#1a2c48 0%,#122036 50%,#0c1626 100%);
+      linear-gradient(170deg,#2c2c30 0%,#202024 50%,#18181a 100%);
   }
   .wx-bg.wx-snow{
     background:
@@ -1811,18 +1811,18 @@
       radial-gradient(2.4px 2.4px at 64% 30%,rgba(255,255,255,.48),transparent 62%),
       radial-gradient(1.7px 1.7px at 84% 16%,rgba(255,255,255,.4),transparent 62%),
       radial-gradient(1000px 600px at 80% -12%,rgba(210,230,252,.45),transparent 64%),
-      linear-gradient(168deg,#2a4066 0%,#1c2f4e 50%,#132238 100%);
+      linear-gradient(168deg,#3f3f45 0%,#2b2b30 50%,#1e1e21 100%);
   }
   .wx-bg.wx-thunder{
     background:
       radial-gradient(720px 480px at 84% -8%,rgba(165,145,255,.45),transparent 62%),
       repeating-linear-gradient(105deg,rgba(180,210,245,.09) 0 1px,transparent 1px 22px),
-      linear-gradient(170deg,#20264a 0%,#151a38 52%,#0d1126 100%);
+      linear-gradient(170deg,#2e2e33 0%,#212125 52%,#171719 100%);
   }
   .wx-bg.wx-fog{
     background:
       radial-gradient(1140px 660px at 50% -14%,rgba(190,204,222,.40),transparent 66%),
-      linear-gradient(168deg,#2e3c54 0%,#202e46 52%,#16223a 100%);
+      linear-gradient(168deg,#44444a 0%,#303036 52%,#222226 100%);
   }
 </style>
 </head>
