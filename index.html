@@ -1828,6 +1828,7 @@
 </head>
 <body>
 <div class="wx-bg" id="wxBg" aria-hidden="true"></div>
+<div class="wx-bg" id="wxBg2" aria-hidden="true"></div>
 <!-- Icon sprite: every UI icon is inline SVG so it looks the same on phones and on
      PCs whose emoji font is older than the character (🪴 U+1FAB4 draws as an empty
      box on many Windows fonts). Nothing here depends on a system emoji font. -->
@@ -3486,22 +3487,37 @@
     'wx-thunder': 'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=1920&q=80',
     'wx-fog': 'https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?auto=format&fit=crop&w=1920&q=80'
   };
+  /* 배경 레이어 2장을 번갈아 쓰는 크로스페이드.
+     같은 테마면 아무것도 하지 않아 재렌더링 때마다 사진이 빠졌다 붙는 깜빡임이 없고,
+     테마가 바뀔 때는 새 사진을 미리 불러온 뒤에만 교체합니다. */
+  let wxBgTheme = '';
+  let wxBgPending = '';
+  let wxBgActive = 0;
   function applyWxBackground(wx) {
-    const layer = document.getElementById('wxBg');
-    if (!layer || !wx || !wx.now) return;
+    if (!wx || !wx.now) return;
     const theme = wxThemeOf(wx.now.code, wx.now.isDay, wx.now.condition);
-    if (!theme) return;
-    layer.className = 'wx-bg ' + theme;
-    requestAnimationFrame(function () { layer.classList.add('on'); });
+    if (!theme || theme === wxBgTheme || theme === wxBgPending) return;
+    const layers = [document.getElementById('wxBg'), document.getElementById('wxBg2')];
+    if (!layers[0] || !layers[1]) return;
+    wxBgPending = theme;
     const url = WX_PHOTOS[theme];
-    if (!url) return;
-    const img = new Image();
-    img.onload = function () {
-      if (!layer.classList.contains(theme)) return;
-      layer.style.setProperty('--wx-photo', 'url("' + url + '")');
-      layer.classList.add('has-photo');
+    const swap = function (hasPhoto) {
+      if (wxBgPending !== theme) return;
+      wxBgPending = '';
+      const next = layers[1 - wxBgActive];
+      const prev = layers[wxBgActive];
+      if (hasPhoto && url) next.style.setProperty('--wx-photo', 'url("' + url + '")');
+      next.className = 'wx-bg ' + theme + (hasPhoto && url ? ' has-photo' : '');
+      void next.offsetWidth; /* opacity 전환이 걸리도록 강제 리플로우 */
+      next.classList.add('on');
+      prev.classList.remove('on');
+      wxBgActive = 1 - wxBgActive;
+      wxBgTheme = theme;
     };
-    img.onerror = function () { /* 사진 실패 시 그라데이션 배경 유지 */ };
+    if (!url) { swap(false); return; }
+    const img = new Image();
+    img.onload = function () { swap(true); };
+    img.onerror = function () { swap(false); /* 사진 실패 시 그라데이션 배경 */ };
     img.src = url;
   }
 
