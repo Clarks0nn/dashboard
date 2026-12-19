@@ -1370,6 +1370,11 @@
   .sh-dev .sh-vals{margin-top:2px}
   .sh-dev .sh-chart{width:100%;margin-top:10px;border-top:1px solid rgba(255,255,255,.05);padding-top:10px}
   .sh-dev .sh-chart svg{width:100%;height:70px}
+  .sh-chart-row{display:flex;align-items:stretch;gap:5px}
+  .sh-chart-row svg{flex:1 1 auto;min-width:0}
+  .sh-axis{display:flex;flex-direction:column;justify-content:space-between;font-size:9px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums;padding:1px 0}
+  .sh-axis-l{text-align:right;color:#d8a84e}
+  .sh-axis-r{text-align:left;color:#6fa8d8}
   .sh-dev .sh-chart-meta{font-size:10.5px;margin-top:5px}
   .sh-dev .sh-legend{font-size:11px}
   .sh-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -3932,12 +3937,29 @@
     const tr = hist.temp.length ? range(hist.temp) : [0, 1];
     const hr = hist.humidity.length ? range(hist.humidity) : [0, 1];
     const fmtT = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+    let grid = '';
+    [0, 0.5, 1].forEach(function (f) {
+      const y = (pad + f * (h - pad * 2)).toFixed(1);
+      grid += '<line x1="0" y1="' + y + '" x2="' + w + '" y2="' + y + '" stroke="rgba(255,255,255,.09)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    });
     const svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">'
+      + grid
       + (hist.humidity.length > 1 ? '<path d="' + shLine(hist.humidity, start, end, hr[0], hr[1], w, h, pad) + '" fill="none" stroke="#63b3ff" stroke-width="1.6" stroke-linejoin="round"/>' : '')
       + (hist.temp.length > 1 ? '<path d="' + shLine(hist.temp, start, end, tr[0], tr[1], w, h, pad) + '" fill="none" stroke="#ffc862" stroke-width="1.8" stroke-linejoin="round"/>' : '')
       + '</svg>';
+    const axis = function (cls, vals) {
+      const d = el('div', { class: 'sh-axis ' + cls });
+      vals.forEach(function (v) { d.append(el('span', null, v)); });
+      return d;
+    };
+    const row = el('div', { class: 'sh-chart-row' });
+    if (hist.temp.length) row.append(axis('sh-axis-l', [fmtT(tr[1]) + '°', fmtT((tr[0] + tr[1]) / 2) + '°', fmtT(tr[0]) + '°']));
+    const svgWrap = el('div', { style: 'flex:1 1 auto;min-width:0' });
+    svgWrap.innerHTML = svg;
+    row.append(svgWrap);
+    if (hist.humidity.length) row.append(axis('sh-axis-r', [Math.round(hr[1]) + '%', Math.round((hr[0] + hr[1]) / 2) + '%', Math.round(hr[0]) + '%']));
     const wrap = el('div', { class: 'sh-chart' });
-    wrap.innerHTML = svg;
+    wrap.append(row);
     const fmtLabel = function (ts) {
       return shHours > 24
         ? new Date(ts).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }) + ' ' + kstClock(ts)
