@@ -4579,7 +4579,9 @@
     }
 
     if (Array.isArray(json.extras) && json.extras.length) {
+      const prevBtcd = (m.extras || []).find(function (x) { return x.id === 'btcd'; });
       m.extras = json.extras.filter(function (x) { return x && hasNum(x.value); });
+      if (prevBtcd && !m.extras.some(function (x) { return x.id === 'btcd'; })) m.extras.push(prevBtcd);
       if (m.extras.length) changed = true;
     }
 
@@ -4636,6 +4638,32 @@
           LIVE.cryptoOk = false;
         }
       } catch (e) { LIVE.cryptoOk = false; }
+    }
+
+    /* 비트코인 도미넌스는 서버 IP가 막혀 브라우저에서 CoinGecko를 직접 읽습니다. */
+    if (m) {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/global', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          const pct = json && json.data && json.data.market_cap_percentage;
+          const value = pct && Number(pct.btc);
+          if (isFinite(value)) {
+            if (!Array.isArray(m.extras)) m.extras = [];
+            const row = {
+              id: 'btcd', label: '비트코인 도미넌스',
+              value: Math.round(value * 100) / 100, unit: '%',
+              changeAbs: null, changePct: null,
+              sub: '전체 크립토 시총 중 비중',
+              asOf: json.data.updated_at ? new Date(Number(json.data.updated_at) * 1000).toISOString() : null,
+              source: 'CoinGecko'
+            };
+            const at = m.extras.findIndex(function (x) { return x.id === 'btcd'; });
+            if (at >= 0) m.extras[at] = row; else m.extras.push(row);
+            changed = true;
+          }
+        }
+      } catch (e) { /* 도미넌스 실패 시 기존 값 유지 */ }
     }
 
     /* 서버 환율(/api/market)을 못 받았을 때만 exchangerate-api로 한 번 더 시도 */
