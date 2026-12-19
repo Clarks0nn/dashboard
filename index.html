@@ -644,6 +644,11 @@
   .mk-d[data-dir="up"]{color:#ff8f9b}
   .mk-d[data-dir="down"]{color:#8bbcff}
   .mk-src{font-size:10px;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.35;word-break:keep-all}
+  .mk-idx{display:flex;gap:10px;align-items:center}
+  .mk-main{flex:0 1 auto;min-width:0}
+  .mk-chart{flex:1 1 70px;min-width:56px;align-self:center}
+  .mk-chart svg{display:block;width:100%;height:46px}
+  .mk-chart-lab{font-size:9px;color:var(--dim);text-align:right;margin-top:1px}
   @media (max-width:900px){ .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .mk-note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--dim);position:relative;z-index:1}
   .mk-top4{position:relative;z-index:1;margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px}
@@ -5512,6 +5517,35 @@
     ));
   }
 
+  /* 지수 칸 오른쪽 미니 일봉 캔들 차트 (최근 1개월) */
+  function mkCandleChart(history) {
+    if (!Array.isArray(history) || history.length < 2) return null;
+    const W = 110, H = 46, pad = 2;
+    let hi = -Infinity, lo = Infinity;
+    for (const c of history) { hi = Math.max(hi, c[1]); lo = Math.min(lo, c[2]); }
+    if (!(hi > lo)) return null;
+    const y = function (v) { return pad + (hi - v) / (hi - lo) * (H - pad * 2); };
+    const step = W / history.length;
+    const bw = Math.max(1.6, step * 0.62);
+    let rects = '';
+    history.forEach(function (c, i) {
+      const x = i * step + step / 2;
+      const up = c[3] >= c[0];
+      const col = up ? '#ff8f9b' : '#8bbcff';
+      const top = y(Math.max(c[0], c[3])), bot = y(Math.min(c[0], c[3]));
+      rects += '<line x1="' + x.toFixed(1) + '" y1="' + y(c[1]).toFixed(1) +
+        '" x2="' + x.toFixed(1) + '" y2="' + y(c[2]).toFixed(1) +
+        '" stroke="' + col + '" stroke-width="1"/>' +
+        '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
+        '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, bot - top).toFixed(1) +
+        '" fill="' + col + '" rx="0.6"/>';
+    });
+    const wrap = el('div', { class: 'mk-chart', title: '최근 1개월 일봉' });
+    wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      rects + '</svg><div class="mk-chart-lab">일봉 1개월</div>';
+    return wrap;
+  }
+
   let marketSig = null;
   function renderMarket() {
     const m = state.data.market;
@@ -5537,14 +5571,17 @@
       const srcBits = [(idx.market === 'US' ? '미국' : '한국') + ' 거래소'];
       if (live && idx.asOf) srcBits.push((idx.market === 'US' ? zoneStamp(idx.asOf, 'America/New_York') + '(현지)' : zoneStamp(idx.asOf)) + (open ? ' 장중' : ' 마감'));
       else if (m.snapshotLabel) srcBits.push(m.snapshotLabel.replace('종가', '마감'));
-      tiles.push(el('div', { class: 'mk' },
-        el('div', { class: 'mk-top' },
-          el('span', { class: 'mk-k' }, idx.label),
-          el('span', { class: 'mk-tag ' + (open ? 'live' : 'snap') }, open ? 'LIVE' : '종가')
+      tiles.push(el('div', { class: 'mk mk-idx' },
+        el('div', { class: 'mk-main' },
+          el('div', { class: 'mk-top' },
+            el('span', { class: 'mk-k' }, idx.label),
+            el('span', { class: 'mk-tag ' + (open ? 'live' : 'snap') }, open ? 'LIVE' : '종가')
+          ),
+          el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
+          el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
+          el('div', { class: 'mk-src' }, srcBits.filter(Boolean).join(' · '))
         ),
-        el('div', { class: 'mk-v' }, fmtNum(idx.value, 2)),
-        el('div', { class: 'mk-d', 'data-dir': dirOf(idx.changePct) }, chgText(idx.changePct)),
-        el('div', { class: 'mk-src' }, srcBits.filter(Boolean).join(' · '))
+        mkCandleChart(idx.history)
       ));
     }
 
@@ -5660,7 +5697,8 @@
           changeAbs: hasNum(idx.changeAbs) ? Number(idx.changeAbs) : null,
           changePct: hasNum(idx.changePct) ? Number(idx.changePct) : null,
           marketStatus: idx.marketStatus || null,
-          asOf: idx.tradedAt || null
+          asOf: idx.tradedAt || null,
+          history: Array.isArray(idx.history) ? idx.history : null
         };
         const row = rows.find(function (x) { return x.id === idx.id; });
         if (row) Object.assign(row, next);

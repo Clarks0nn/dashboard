@@ -23,11 +23,11 @@ const UA =
   '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const INDEXES = [
-  { id: 'dow', label: '다우존스', market: 'US', code: '.DJI' },
-  { id: 'sp500', label: 'S&P 500', market: 'US', code: '.INX' },
-  { id: 'nasdaq', label: '나스닥', market: 'US', code: '.IXIC' },
-  { id: 'kospi', label: '코스피', market: 'KR', code: 'KOSPI' },
-  { id: 'kosdaq', label: '코스닥', market: 'KR', code: 'KOSDAQ' }
+  { id: 'dow', label: '다우존스', market: 'US', code: '.DJI', yahoo: '^DJI' },
+  { id: 'sp500', label: 'S&P 500', market: 'US', code: '.INX', yahoo: '^GSPC' },
+  { id: 'nasdaq', label: '나스닥', market: 'US', code: '.IXIC', yahoo: '^IXIC' },
+  { id: 'kospi', label: '코스피', market: 'KR', code: 'KOSPI', yahoo: '^KS11' },
+  { id: 'kosdaq', label: '코스닥', market: 'KR', code: 'KOSDAQ', yahoo: '^KQ11' }
 ];
 
 const TIMEOUT_MS = 5000;
@@ -145,6 +145,31 @@ async function fetchGroup(defs, batchUrl, singleUrl, errors) {
   }));
 
   return out;
+}
+
+/* 지수별 최근 1개월 일봉(OHLC) — 칸 오른쪽 미니 캔들 차트용 (Yahoo Finance) */
+async function fetchHistory(def, errors) {
+  try {
+    const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
+      encodeURIComponent(def.yahoo) + '?range=1mo&interval=1d';
+    const json = await getJSON(url);
+    const result = json && json.chart && Array.isArray(json.chart.result) ? json.chart.result[0] : null;
+    const quote = result && result.indicators && Array.isArray(result.indicators.quote)
+      ? result.indicators.quote[0] : null;
+    if (!quote) throw new Error('no quote');
+    const candles = [];
+    const n = Math.min(quote.open.length, quote.high.length, quote.low.length, quote.close.length);
+    for (let i = 0; i < n; i++) {
+      const o = num(quote.open[i]), h = num(quote.high[i]), l = num(quote.low[i]), c = num(quote.close[i]);
+      if (o != null && h != null && l != null && c != null) {
+        candles.push([round(o), round(h), round(l), round(c)]);
+      }
+    }
+    return candles.length > 1 ? candles : null;
+  } catch (err) {
+    errors.push('history:' + def.id + ' ' + (err && err.message));
+    return null;
+  }
 }
 
 /* 원/달러 매매기준율: 오늘 값과 직전 영업일 값을 함께 받아 전일 대비를 계산 */
@@ -397,6 +422,10 @@ export async function onRequestGet() {
 
   const merged = Object.assign({}, usRows, krRows);
   const indexes = INDEXES.map(function (d) { return merged[d.id]; }).filter(Boolean);
+  await Promise.all(indexes.map(async function (idx) {
+    const def = INDEXES.find(function (d) { return d.id === idx.id; });
+    if (def) idx.history = await fetchHistory(def, errors);
+  }));
 
   const extras = [us10y, wti, fng, btcd].filter(Boolean);
 
