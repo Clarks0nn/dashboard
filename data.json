@@ -114,30 +114,40 @@
  "camping": {
   "name": "캠핑장 예약내역",
   "place": "평택",
-  "checkedAt": "2026-12-19T06:07:00+09:00",
+  "checkedAt": "2026-12-21T06:38:00+09:00",
   "weatherCheckedAt": "2026-12-16T12:32:00+09:00",
   "weatherNote": "예약일 날씨는 진위천 캠핑장 좌표의 Open-Meteo ECMWF 16일 예보 범위에 들어오면 자동으로 표시됩니다.",
   "source": "야놀자 예약내역",
-  "summary": "확정 5건 · 9박",
+  "summary": "확정 5건 · 10박",
   "reservations": [
    {
-    "id": "r-1226",
+    "id": "r-1225",
     "campName": "진위천유원지 캠핑장",
-    "dateLabel": "12/26(토)",
+    "dateLabel": "12/25(금)",
     "endLabel": "12/27(일)",
-    "nights": 1,
-    "site": "G-124",
-    "zone": "G구역",
-    "size": "9m×8m",
-    "parking": "주차 파쇄석",
-    "freeCancel": "무료취소 ~12/21(월) 00:00",
-    "bookingNo": "2611201401300076",
+    "nights": 2,
+    "site": "D-97",
+    "zone": "D구역",
+    "size": "",
+    "parking": "",
+    "freeCancel": "무료취소 기한 경과 (취소수수료 10% ~12/23(수) 00:00)",
+    "bookingNo": "",
     "weather": {
      "status": "ready",
-     "note": "12/26(토)~27(일) 예보 반영 · 일요일 눈 8%, 최저 -13~-8°C",
+     "note": "12/25(금)~27(일) 예보 반영 · 금요일 이슬비 20%, 일요일 눈 8%, 최저 -13~-6°C",
      "availableFrom": "2026-12-16",
      "availableFromLabel": "12/16",
      "days": [
+      {
+       "date": "2026-12-25",
+       "weekday": "금",
+       "icon": "🌦️",
+       "condition": "이슬비",
+       "low": -6,
+       "high": 7,
+       "precipitationChance": 20,
+       "windMs": 8.9
+      },
       {
        "date": "2026-12-26",
        "weekday": "토",
@@ -160,7 +170,7 @@
       }
      ]
     },
-    "startDate": "2026-12-26",
+    "startDate": "2026-12-25",
     "endDate": "2026-12-27"
    },
    {
@@ -252,49 +262,7 @@
     "endDate": "2027-01-31"
    }
   ],
-  "watching": [
-   {
-    "id": "w-1225",
-    "campName": "진위천유원지 캠핑장",
-    "dateLabel": "12/25(금)",
-    "endLabel": "12/26(토)",
-    "nights": 1,
-    "site": "G-124",
-    "note": "연박용",
-    "cadence": "30분 주기 자동 감시",
-    "status": "12:05 기준 전석 마감",
-    "weather": {
-     "status": "ready",
-     "note": "12/25(금)~26(토) 예보 반영 · 금요일 이슬비 20%, 최저 -8~-6°C",
-     "availableFrom": "2026-12-16",
-     "availableFromLabel": "12/16",
-     "days": [
-      {
-       "date": "2026-12-25",
-       "weekday": "금",
-       "icon": "🌦️",
-       "condition": "이슬비",
-       "low": -6,
-       "high": 7,
-       "precipitationChance": 20,
-       "windMs": 8.9
-      },
-      {
-       "date": "2026-12-26",
-       "weekday": "토",
-       "icon": "🌤️",
-       "condition": "구름 조금",
-       "low": -8,
-       "high": -2,
-       "precipitationChance": 4,
-       "windMs": 5.9
-      }
-     ]
-    },
-    "startDate": "2026-12-25",
-    "endDate": "2026-12-26"
-   }
-  ],
+  "watching": [],
   "closed": null,
   "notice": ""
  },
