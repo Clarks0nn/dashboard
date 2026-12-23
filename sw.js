@@ -1,4 +1,4 @@
-const CACHE = 'sanguk-dashboard-v11';
+const CACHE = 'sanguk-dashboard-v12';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
