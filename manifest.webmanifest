@@ -1,6 +1,6 @@
 {
-  "name": "Sanguk Cha",
-  "short_name": "Sanguk",
+  "name": "Dashboard",
+  "short_name": "Dashboard",
   "description": "날씨, 스마트홈, 캠핑 예약, 화분 관리를 한눈에 보는 대시보드",
   "start_url": "/",
   "scope": "/",
