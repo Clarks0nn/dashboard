@@ -2085,7 +2085,7 @@
     <div class="panel-head">
       <div style="min-width:0">
         <h2><svg class="p-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg> 스마트홈</h2>
-        <p class="panel-sub">Smart Life에 연결된 모든 기기 상태와 제어</p>
+        <p class="panel-sub">Smart Life 기기 상태와 제어 · 로봇청소기 상태</p>
       </div>
       <div class="badge-wrap">
         <span class="pill-snap" id="shTabStamp">불러오는 중</span>
@@ -2360,6 +2360,7 @@
     }
     if (tab === 'smarthome' && Date.now() - shLastLoad > 60000) {
       loadSmartHome();
+      loadVacuum();
     }
     if (tab === 'sports' && (!footballTeams.length || Date.now() - fbLastLoad > 60000)) {
       loadFootball();
@@ -3635,10 +3636,16 @@
     updateAutoBanner();
     pullState(); /* 서버에 저장된 물준 날·할 일·메모를 받아와 맞춥니다 */
     loadSmartHome();
+    loadVacuum();
     loadFootball();
     setInterval(function () { if (!document.hidden) loadFootball(); }, 600000);
-    document.getElementById('shTabRefresh').addEventListener('click', loadSmartHome);
-    setInterval(function () { if (!document.hidden) loadSmartHome(); }, 300000);
+    document.getElementById('shTabRefresh').addEventListener('click', function () {
+      loadSmartHome();
+      loadVacuum();
+    });
+    setInterval(function () {
+      if (!document.hidden) { loadSmartHome(); loadVacuum(); }
+    }, 300000);
     refreshLive(false, true);
     refreshWeather(); /* 현재 위치(없으면 평택 세교동)·Open-Meteo 실시간 날씨 */
     setInterval(function () {
@@ -4657,6 +4664,7 @@
   let shLoaded = false;
   let shDevices = [];
   let shLastLoad = 0;
+  let vacuumState = null; /* 로봇청소기: null=불러오는 중, {error} 또는 상태 객체 */
   let shHistory = null;
   let shHours = 24;
 
@@ -5452,17 +5460,118 @@
     return el('div', { class: 'sh-dev' + (dev.type === 'fanlight' ? ' sh-fan' : '') + (dev.type === 'sensor' ? ' sh-sensor' : '') + (dev.online ? '' : ' offline') }, head, body);
   }
 
+  /* ---------- 로봇청소기 (샤오미 X10+, 조회 전용) ---------- */
+  async function loadVacuum() {
+    try {
+      const res = await fetch('/api/vacuum', { cache: 'no-store' });
+      const json = await res.json().catch(function () { return null; });
+      vacuumState = (json && json.ok === true) ? json
+        : { error: (json && json.error) || 'xiaomi_failed' };
+    } catch (e) {
+      vacuumState = { error: 'xiaomi_failed' };
+    }
+    renderSmartHomeTab();
+  }
+
+  function vacuumLastCleanText(raw) {
+    if (!raw) return null;
+    const str = String(raw).trim();
+    if (!str || str === '0') return null;
+    let d = null;
+    if (/^\d{10,13}$/.test(str)) {
+      d = new Date(str.length === 10 ? Number(str) * 1000 : Number(str));
+    } else {
+      const m = str.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})[ T](\d{1,2}):(\d{2})/);
+      if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+    }
+    if (!d || isNaN(d.getTime()) || d.getFullYear() < 2020) return str;
+    const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    const when = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return when + (days >= 1 ? ' (' + days + '일 전)' : '');
+  }
+
+  function vacuumCard() {
+    const v = vacuumState;
+    const head = el('div', { class: 'sh-dev-head' },
+      el('span', { class: 'sh-dev-name' }, (v && v.name) || '로봇청소기'),
+      el('span', { class: 'sh-dev-type' }, 'X10+'),
+      v && v.ok
+        ? (v.online ? el('span', { class: 'sh-dev-on' }, '온라인')
+                    : el('span', { class: 'sh-off' }, '오프라인'))
+        : el('span', { class: 'sh-off' }, v ? '연결 안 됨' : '불러오는 중'));
+    const body = [];
+    if (!v) {
+      body.push(el('p', { class: 'sh-dev-note' }, '로봇청소기 상태를 불러오는 중이에요.'));
+    } else if (v.error === 'not_configured') {
+      body.push(el('p', { class: 'sh-dev-note' },
+        '연결 설정이 필요해요. Cloudflare 환경변수에 XIAOMI_USERNAME / XIAOMI_PASSWORD를 넣으면 상태와 마지막 청소 기록이 표시됩니다.'));
+    } else if (v.error) {
+      const msg = v.error === 'verification_required'
+        ? '샤오미 로그인이 본인 확인에 걸렸어요. Xiaomi Home 앱에서 한 번 로그인한 뒤 잠시 후 새로고침해 주세요.'
+        : v.error === 'device_not_found'
+          ? '계정에서 로봇청소기를 찾지 못했어요. Xiaomi Home 앱 서버 지역과 XIAOMI_REGION 값이 맞는지 확인해 주세요.'
+          : '로봇청소기 정보를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+      body.push(el('p', { class: 'sh-dev-note' }, msg));
+    } else {
+      const vals = [];
+      if (v.status) {
+        vals.push(el('div', { class: 'sh-val' },
+          el('span', { class: 'sh-k' }, '상태'), v.status));
+      }
+      if (typeof v.battery === 'number') {
+        vals.push(el('div', { class: 'sh-val' },
+          el('span', { class: 'sh-k' }, '배터리'), String(Math.round(v.battery)),
+          el('small', null, '%')));
+      }
+      if (vals.length) body.push(el('div', { class: 'sh-vals' }, vals));
+      const last = vacuumLastCleanText(v.lastCleanStart);
+      if (last) body.push(shRow('마지막 청소', el('span', { class: 'sh-dp' }, el('b', null, last))));
+      const lastRun = [];
+      if (typeof v.cleaningTimeMin === 'number' && v.cleaningTimeMin > 0) {
+        lastRun.push(v.cleaningTimeMin + '분');
+      }
+      if (typeof v.cleaningArea === 'number' && v.cleaningArea > 0) {
+        lastRun.push(v.cleaningArea + '㎡');
+      }
+      if (lastRun.length) {
+        body.push(shRow('청소 시간·면적',
+          el('span', { class: 'sh-dp' }, el('b', null, lastRun.join(' · ')))));
+      }
+      if (typeof v.fault === 'number' && v.fault !== 0) {
+        body.push(shRow('오류', el('span', { class: 'sh-dp' },
+          el('b', null, '오류 코드 ' + v.fault + ' · 앱에서 확인해 주세요'))));
+      }
+      const c = v.consumables || {};
+      const parts = [['메인 브러시', c.mainBrush], ['사이드 브러시', c.sideBrush],
+                     ['필터', c.filter], ['물걸레', c.mop]];
+      const shown = parts.filter(function (p) {
+        return p[1] && typeof p[1].life === 'number';
+      }).map(function (p) { return p[0] + ' ' + Math.round(p[1].life) + '%'; });
+      if (shown.length) {
+        body.push(shRow('소모품', el('span', { class: 'sh-dp' },
+          el('b', null, shown.join(' · ')))));
+      }
+      if (typeof v.totalCleanTimes === 'number' && v.totalCleanTimes > 0) {
+        body.push(shRow('누적 청소', el('span', { class: 'sh-dp' },
+          el('b', null, v.totalCleanTimes + '회' +
+            (typeof v.totalCleanArea === 'number' ? ' · ' + v.totalCleanArea + '㎡' : '')))));
+      }
+    }
+    return el('div', { class: 'sh-dev' + (v && v.ok && v.online ? '' : ' offline') }, head, body);
+  }
+
   let shSig = null;
   function renderSmartHomeTab() {
     const grid = document.getElementById('shDevices');
     if (!grid) return;
     const active = document.activeElement;
     if (active && grid.contains(active) && active.tagName === 'INPUT') return;
-    const sig = JSON.stringify([shDevices, shHistory, shHours, plantLightScheduleText()]);
+    const sig = JSON.stringify([shDevices, shHistory, shHours, plantLightScheduleText(), vacuumState]);
     if (sig === shSig) return;
     shSig = sig;
     if (!shDevices.length) {
-      grid.replaceChildren(el('p', { class: 'sh-dev-note' }, '등록된 기기가 없어요.'));
+      grid.replaceChildren(vacuumCard());
       return;
     }
     const moodDev = shDevices.find(function (d) { return d.name === '무드등'; });
@@ -5479,7 +5588,7 @@
     }
     grid.replaceChildren(...list.map(function (d) {
       return shDeviceCard(d, d.name === '전등' ? moodDev : null);
-    }));
+    }), vacuumCard());
   }
 
   function fmtTradingValue(v, currency) {
