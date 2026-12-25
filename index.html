@@ -468,6 +468,7 @@
   .wx-hour .ic{margin:3px 0 1px;line-height:1}
   .wx-hour .deg{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
   .wx-hour .prec{font-size:9.5px;font-weight:700;color:#8fc3ff;font-variant-numeric:tabular-nums;min-height:12px}
+  .wx-hour .windh{font-size:9.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums;min-height:12px;white-space:nowrap}
   .wx-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:11px;position:relative;z-index:1}
   .wx-day{
     background:rgba(0,0,0,.22);border:1px solid var(--line-soft);border-radius:12px;
@@ -2480,6 +2481,7 @@
         humidity: numOr(now.humidity, null),
         windDirection: str(now.windDirection),
         windSpeedMs: numOr(now.windSpeedMs, null),
+        windGustMs: numOr(now.windGustMs, null),
         uvIndex: numOr(now.uvIndex, null)
       },
       today: {
@@ -2500,7 +2502,8 @@
       }).map(function (h) {
         return {
           time: str(h.time), icon: str(h.icon) || '☁️', condition: str(h.condition),
-          temp: numOr(h.temp, null), precipitationChance: numOr(h.precipitationChance, null)
+          temp: numOr(h.temp, null), precipitationChance: numOr(h.precipitationChance, null),
+          windMs: numOr(h.windMs, null), windGustMs: numOr(h.windGustMs, null)
         };
       }) : [],
       air: air ? {
@@ -3321,8 +3324,8 @@
   async function loadSpotWeather(spot) {
     const q = [
       'latitude=' + spot.lat, 'longitude=' + spot.lon, 'models=' + WX.model,
-      'current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day',
-      'hourly=temperature_2m,weather_code,precipitation_probability',
+      'current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day',
+      'hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m',
       'daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
       'wind_speed_unit=ms', 'timezone=Asia%2FSeoul', 'forecast_days=8'
     ].join('&');
@@ -3363,7 +3366,9 @@
         icon: info[1],
         condition: info[0],
         temp: round0((hourly.temperature_2m || [])[i]),
-        precipitationChance: round0(hPrec[i])
+        precipitationChance: round0(hPrec[i]),
+        windMs: round1((hourly.wind_speed_10m || [])[i]),
+        windGustMs: round1((hourly.wind_gusts_10m || [])[i])
       });
     }
 
@@ -3387,6 +3392,7 @@
         humidity: round0(cur.relative_humidity_2m),
         windDirection: windDirKo(cur.wind_direction_10m),
         windSpeedMs: round1(cur.wind_speed_10m),
+        windGustMs: round1(cur.wind_gusts_10m),
         uvIndex: null
       },
       today: {
@@ -3929,7 +3935,9 @@
     );
     requestAnimationFrame(tickHeroClock);
 
-    const wind = [now.windDirection, hasNum(now.windSpeedMs) ? now.windSpeedMs + ' m/s' : ''].filter(Boolean).join(' ');
+    const wind = [now.windDirection, hasNum(now.windSpeedMs) ? now.windSpeedMs + ' m/s' : '',
+      hasNum(now.windGustMs) && (!hasNum(now.windSpeedMs) || now.windGustMs > now.windSpeedMs)
+        ? '돌풍 ' + now.windGustMs + ' m/s' : ''].filter(Boolean).join(' · ');
 
     const metrics = el('div', { class: 'wx-metrics' },
       metric('습도', hasNum(now.humidity) ? now.humidity + '%' : '–'),
@@ -3979,7 +3987,9 @@
             el('div', { class: 'deg' }, orDash(h.temp) + '°'),
             el('div', { class: 'prec' },
               hasNum(h.precipitationChance) && h.precipitationChance > 0
-                ? '💧' + h.precipitationChance + '%' : '')
+                ? '💧' + h.precipitationChance + '%' : ''),
+            el('div', { class: 'windh', title: hasNum(h.windGustMs) ? '돌풍 ' + h.windGustMs + ' m/s' : null },
+              hasNum(h.windMs) ? '바람 ' + h.windMs : '')
           );
         }));
     }
