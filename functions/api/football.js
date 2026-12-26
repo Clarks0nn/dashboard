@@ -105,6 +105,16 @@ function espnMatch(event, teamId) {
     return v == null || !isFinite(n) ? null : n;
   };
   const state = comp.status && comp.status.type ? comp.status.type.state : 'pre';
+  /* 패널용 작은 앰블럼: ESPN combiner로 64px 축소 (원본 500px는 64KB 초과) */
+  const logo = function (side) {
+    const logos = side.team && Array.isArray(side.team.logos) ? side.team.logos : [];
+    const href = logos.length && logos[0].href ? logos[0].href : null;
+    if (!href) return null;
+    try {
+      const u = new URL(href);
+      return 'https://a.espncdn.com/combiner/i?img=' + encodeURIComponent(u.pathname) + '&w=64&h=64';
+    } catch (e) { return href; }
+  };
   return {
     eventId: event.id || null,
     date: event.date,
@@ -113,6 +123,8 @@ function espnMatch(event, teamId) {
     away: teamKo(away.team.displayName),
     homeScore: score(home),
     awayScore: score(away),
+    homeLogo: logo(home),
+    awayLogo: logo(away),
     venue: comp.venue && comp.venue.fullName ? comp.venue.fullName : null,
     status: state === 'post' ? 'post' : state === 'in' ? 'in' : 'pre',
     isHome: home.team.id === String(teamId || '364')
