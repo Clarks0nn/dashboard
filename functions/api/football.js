@@ -625,7 +625,7 @@ async function fetchIncheon(errors) {
   return team;
 }
 
-export async function onRequestGet() {
+export async function onRequestGet(context) {
   const errors = [];
   const teams = (await Promise.all([
     fetchLiverpool(errors).catch(function (err) {
@@ -640,6 +640,33 @@ export async function onRequestGet() {
 
   if (!teams.length) {
     return reply({ ok: false, error: 'all_sources_failed', errors: errors.slice(0, 8) }, 502);
+  }
+  /* 패널(ESP32)용 축소 응답: 전체 응답(~36KB)이 패널 버퍼를 넘어
+     JSON 파싱 부하/재부팅 후보라, 패널이 쓰는 필드만 보낸다. */
+  const panel = context && context.request &&
+    new URL(context.request.url).searchParams.get('panel') === '1';
+  if (panel) {
+    return reply({
+      ok: true,
+      teams: teams.map(function (t) {
+        const nx = t.next || null;
+        return {
+          id: t.id,
+          next: nx ? {
+            home: nx.home, away: nx.away, date: nx.date,
+            competition: nx.competition, venue: nx.venue || '',
+            isHome: !!nx.isHome
+          } : null,
+          detail: t.detail ? {
+            homeRank: t.detail.homeRank || null,
+            awayRank: t.detail.awayRank || null
+          } : null,
+          schedule: (t.schedule || []).map(function (m) {
+            return { date: m.date };
+          })
+        };
+      })
+    });
   }
   return reply({
     ok: true,
