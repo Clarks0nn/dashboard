@@ -1,12 +1,12 @@
 {
   "name": "Bedside Panel",
-  "version": "2026.12.27.34",
+  "version": "2026.12.27.35",
   "builds": [
     {
       "chipFamily": "ESP32-P4",
       "ota": {
         "path": "bedside-panel.ota.bin",
-        "md5": "47438645b643690d9236b13c51c09372"
+        "md5": "c25861157df9f89a1e0c95a0d7e7ea63"
       }
     }
   ]
