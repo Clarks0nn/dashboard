@@ -2839,6 +2839,29 @@
     return Math.round((t - today) / 86400000);
   }
 
+  /* 진위천캠핑장 입실 14:00, 퇴실 11:00 기준 상태.
+     'before' 입실 전, 'active' 캠핑 중, 'done' 퇴실 지남. 다른 캠핑장은 날짜 기준. */
+  function campPhase(startISO, endISO, campName) {
+    const sd = bannerDayDiff(startISO);
+    const ed = bannerDayDiff(endISO || startISO);
+    if (sd === null) return 'before';
+    if (campName && String(campName).indexOf('진위천') === -1) {
+      if (ed !== null && ed < 0) return 'done';
+      return sd <= 0 ? 'active' : 'before';
+    }
+    let mins = 0;
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const get = function (t) { const x = parts.find(function (y) { return y.type === t; }); return x ? Number(x.value) : 0; };
+      mins = (get('hour') % 24) * 60 + get('minute');
+    } catch (e) { const d = new Date(); mins = d.getHours() * 60 + d.getMinutes(); }
+    if (ed !== null && (ed < 0 || (ed === 0 && mins >= 11 * 60))) return 'done';
+    if (sd < 0 || (sd === 0 && mins >= 14 * 60)) return 'active';
+    return 'before';
+  }
+
   /* 이미 불러온 대시보드 데이터에서 알려줄 항목만 골라 짧은 문구로 만듭니다.
      항목별 조건은 각 블록 주석 참고. 한 영역이 실패해도 나머지는 계속 갑니다. */
   function autoBannerItems() {
@@ -2882,7 +2905,12 @@
         if (s <= 0 && (e === null || e >= 0)) when = '오늘';
         else if (s === 1) when = '내일';
         else return;
-        if (ev.type === 'res') items.push(when + ' 캠핑' + (ev.campName ? ' ' + ev.campName : '') + (ev.site ? ' ' + ev.site : ''));
+        if (ev.type === 'res') {
+          const phase = campPhase(ev.start, ev.end, ev.campName);
+          if (phase === 'done') return;
+          if (phase === 'active') items.push('캠핑 중' + (ev.campName ? ' ' + ev.campName : '') + (ev.site ? ' ' + ev.site : ''));
+          else items.push(when + ' 캠핑' + (ev.campName ? ' ' + ev.campName : '') + (ev.site ? ' ' + ev.site : '') + (when === '오늘' ? ' · 입실 14:00' : ''));
+        }
         else if (ev.type === 'watch') items.push(when + ' 빈자리 감시' + (ev.site ? ' ' + ev.site : ''));
         else if (ev.type === 'closed') items.push(when + ' 캠핑장 휴장' + (ev.label ? ' (' + ev.label + ')' : ''));
       });
@@ -4251,7 +4279,7 @@
 
     const allRes = allCampReservations(c);
     const todayISO = kstTodayISO();
-    const upcomingRes = allRes.filter(function (r) { return String(r.endDate || r.startDate || '') >= todayISO; });
+    const upcomingRes = allRes.filter(function (r) { return campPhase(r.startDate, r.endDate, r.campName) !== 'done'; });
     const summary = upcomingRes.length
       ? '확정 ' + upcomingRes.length + '건 · '
         + upcomingRes.reduce(function (sum, r) { return sum + (hasNum(r.nights) ? r.nights : 0); }, 0) + '박'
