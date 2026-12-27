@@ -4784,11 +4784,11 @@
       chip.setAttribute('aria-pressed', ch.on ? 'true' : 'false');
       const st = chip.querySelector('.st');
       if (st) st.textContent = ch.on ? '켜짐' : '꺼짐';
-      setTimeout(loadSmartHome, 1500);
+      setTimeout(loadSmartHome, 2500);
     } catch (e) {
       const st = chip.querySelector('.st');
       if (st) st.textContent = '실패';
-      setTimeout(loadSmartHome, 1500);
+      setTimeout(loadSmartHome, 2500);
     } finally {
       chip.classList.remove('busy');
     }
@@ -5193,10 +5193,10 @@
       if (!res.ok || !json || json.ok !== true) throw new Error('failed');
       const dev = shDevices.find(function (d) { return d.name === device; });
       if (dev && dev.status) dev.status[code] = value;
-      setTimeout(loadSmartHome, reloadMs || 1500);
+      setTimeout(loadSmartHome, reloadMs || 2500);
       return true;
     } catch (e) {
-      setTimeout(loadSmartHome, 1500);
+      setTimeout(loadSmartHome, 2500);
       return false;
     } finally {
       if (busyEl) busyEl.classList.remove('busy');

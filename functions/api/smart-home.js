@@ -9,6 +9,7 @@
  *                    (타입별 파싱 필드: temp/humidity/battery, channels, pm25 등) }] }
  *   devices는 스마트홈 탭용 전체 기기 목록입니다. type은
  *   sensor | switch | purifier | fanlight | generic 중 하나입니다.
+ * GET /api/smart-home?only=switches → { ok, switches } (패널 토글 확인용 경량 조회)
  * GET /api/smart-home?history=24   (시간 단위, 최대 168)
  *   → { ok, hours, history: [{ name, temp: [[시각ms, 값]], humidity: [[시각ms, 값]] }] }
  *   센서 기기 로그(type=7, DP 보고)에서 온습도 기록만 추려 구간 평균으로 줄입니다.
@@ -44,8 +45,12 @@ function reply(body, status) {
   });
 }
 
-/* 액세스 토큰은 모듈 범위 캐시. 만료 60초 전까지 재사용합니다. */
+/* 액세스 토큰은 모듈 범위 캐시. 만료 60초 전까지 재사용합니다.
+ * isolate가 새로 뜨면 캐시가 비어 토큰 발급 왕복(Tuya 미국 리전)이
+ * 제어 지연에 그대로 붙으므로, KV(DASHBOARD_KV)에도 같이 보관해
+ * 콜드 스타트 때 재사용합니다. KV가 없거나 실패하면 기존 방식대로. */
 let tokenCache = { value: null, expiresAt: 0 };
+let hmacKeyCache = null;
 
 async function sha256Hex(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -55,10 +60,13 @@ async function sha256Hex(text) {
 }
 
 async function hmacSha256Hex(secret, text) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
+  if (!hmacKeyCache) {
+    hmacKeyCache = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+    );
+  }
+  const key = hmacKeyCache;
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
   return Array.from(new Uint8Array(sig))
     .map(function (b) { return b.toString(16).padStart(2, '0'); })
@@ -106,11 +114,27 @@ async function tuyaRequest(env, method, path, body, accessToken) {
 async function getToken(env) {
   const now = Date.now();
   if (tokenCache.value && tokenCache.expiresAt > now + 60000) return tokenCache.value;
+  const kv = env.DASHBOARD_KV || null;
+  if (kv) {
+    try {
+      const saved = await kv.get('tuya_token', 'json');
+      if (saved && saved.value && saved.expiresAt > now + 60000) {
+        tokenCache = saved;
+        return tokenCache.value;
+      }
+    } catch (e) { /* KV 실패 시 발급으로 진행 */ }
+  }
   const result = await tuyaGet(env, '/v1.0/token?grant_type=1', null);
   tokenCache = {
     value: result.access_token,
     expiresAt: now + (Number(result.expire_time) || 7200) * 1000
   };
+  if (kv) {
+    try {
+      const ttl = Math.max(60, Math.floor((tokenCache.expiresAt - now) / 1000) - 60);
+      await kv.put('tuya_token', JSON.stringify(tokenCache), { expirationTtl: ttl });
+    } catch (e) { /* 저장 실패해도 이번 요청은 진행 */ }
+  }
   return tokenCache.value;
 }
 
@@ -328,11 +352,23 @@ export async function onRequestGet(context) {
       return reply({ ok: true, hours: hours, history: history });
     }
 
+    /* 패널 토글 후 확인용 경량 조회: 스위치 기기만 읽습니다.
+     * 전체 조회(센서+가습공기청정기 shadow 포함)보다 왕복이 적어 빠릅니다. */
+    if (new URL(context.request.url).searchParams.get('only') === 'switches') {
+      const switchDevices = devices.filter(function (d) { return d.type === 'switch'; });
+      const switchesOnly = await Promise.all(switchDevices.map(async function (d) {
+        const device = await tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token);
+        return parseSwitch(d.name, device);
+      }));
+      return reply({ ok: true, switches: switchesOnly });
+    }
+
     const results = await Promise.all(devices.map(async function (d) {
-      const device = await tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token);
-      const mode = d.type === 'purifier'
-        ? await purifierMode(env, token, d.id) : null;
-      return { config: d, device: device, mode: mode };
+      const pair = await Promise.all([
+        tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token),
+        d.type === 'purifier' ? purifierMode(env, token, d.id) : Promise.resolve(null)
+      ]);
+      return { config: d, device: pair[0], mode: pair[1] };
     }));
 
     const sensors = [];
@@ -441,7 +477,12 @@ export async function onRequestPost(context) {
     return reply({ ok: false, error: 'bad_command' }, 400);
   }
 
-  try {
+  /* 명령 전송은 waitUntil로 백그라운드에서 보내고 응답을 먼저 돌려줍니다.
+   * 패널(ESPHome http_request)은 응답이 올 때까지 화면·터치가 멈추는
+   * 동기 방식이라, Tuya 왕복(미국 리전)까지 기다리면 그만큼 얼어붙습니다.
+   * 기기 동작 시점 자체는 같고, 실패 여부는 호출 쪽 확인 조회
+   * (패널 토글 후 경량 조회 / 웹 재조회)에서 상태가 되돌아가 드러납니다. */
+  const send = (async function () {
     const token = await getToken(env);
     try {
       await tuyaRequest(env, 'POST',
@@ -456,6 +497,13 @@ export async function onRequestPost(context) {
         '/v2.0/cloud/thing/' + encodeURIComponent(target.id) + '/shadow/properties',
         { properties: JSON.stringify(props) }, token);
     }
+  })();
+  if (context.waitUntil) {
+    context.waitUntil(send.catch(function () { /* 확인 조회에서 드러남 */ }));
+    return reply({ ok: true, queued: true, device: target.name, code: code, value: body.value });
+  }
+  try {
+    await send;
     return reply({ ok: true, device: target.name, code: code, value: body.value });
   } catch (err) {
     return reply({ ok: false, error: 'tuya_failed', detail: String(err && err.message).slice(0, 200) }, 502);
