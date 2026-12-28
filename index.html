@@ -2079,6 +2079,12 @@
   .sum-bar span{display:block;height:100%;border-radius:999px;
     background:linear-gradient(90deg,#4ade80,#22c55e);box-shadow:0 0 12px rgba(74,222,128,.55)}
   .sum-empty{margin-top:14px;font-size:12.5px;color:var(--muted)}
+  /* 날씨 세부(습도·바람·최저/최고·일출/일몰): 배경 박스 없이 사진 위에 글자만 */
+  .wx-metrics{background:transparent;border:0;border-radius:0;overflow:visible;gap:10px;
+    padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+  .wx-metric{background:transparent;border:0;border-radius:0;box-shadow:none;padding:2px 2px}
+  .wx-metric .wx-k{color:rgba(255,255,255,.72);text-shadow:0 1px 8px rgba(0,0,0,.45)}
+  .wx-metric .wx-v{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 </style>
 </head>
 <body class="anim-in">
