@@ -2660,11 +2660,32 @@
    * 그대로 동작합니다. */
 
   const SYNC_URLS = ['/api/state', '/.netlify/functions/state'];
+  /* 서버 전송이 끝나기 전에 앱을 닫거나 전송이 실패해도, 이 기기에서 바꾼 필드를
+     기억해 둡니다. 다음 실행 때 서버의 옛 값이 방금 기록을 덮지 않고 다시 전송합니다. */
+  const SYNC_DIRTY_KEY = 'dash-sync-dirty-v1';
+  const SYNC_FIELDS = ['waterLog', 'campingMemos', 'manualCamping', 'todos', 'memo', 'aisSaved'];
+  function loadSyncDirty() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SYNC_DIRTY_KEY) || '[]');
+      const out = {};
+      if (Array.isArray(parsed)) {
+        for (const field of parsed) if (SYNC_FIELDS.indexOf(field) >= 0) out[field] = true;
+      }
+      return out;
+    } catch (e) { return {}; }
+  }
+  function saveSyncDirty(dirty) {
+    try {
+      const fields = Object.keys(dirty).filter(function (f) { return dirty[f]; });
+      if (fields.length) localStorage.setItem(SYNC_DIRTY_KEY, JSON.stringify(fields));
+      else localStorage.removeItem(SYNC_DIRTY_KEY);
+    } catch (e) { /* noop */ }
+  }
   const sync = {
     url: SYNC_URLS[0], /* 지금 쓰는 저장 주소 */
     reachable: false, /* 마지막 서버 요청 성공 여부 */
     ready: false,     /* 최초 서버 상태 반영 완료 */
-    localChanged: {}, /* 최초 동기화 전에 이 기기에서 바꾼 필드 */
+    localChanged: loadSyncDirty(), /* 최초 동기화 전에 이 기기에서 바꾼 필드 (지난 실행의 미전송분 포함) */
     pending: {},      /* 서버로 보낼 필드 */
     timer: null,
     busy: false,
@@ -2711,6 +2732,9 @@
   function queueSync(field) {
     if (!syncEnabled()) return;
     if (!sync.ready) sync.localChanged[field] = true;
+    const dirty = loadSyncDirty();
+    dirty[field] = true;
+    saveSyncDirty(dirty);
     sync.pending[field] = true;
     sync.retries = 0;
     flushSyncSoon(350);
@@ -2746,6 +2770,11 @@
       sync.busy = false;
       sync.reachable = true;
       sync.retries = 0;
+      const dirty = loadSyncDirty();
+      for (const field of fields) {
+        if (!sync.pending[field]) delete dirty[field];
+      }
+      saveSyncDirty(dirty);
       if (Object.keys(sync.pending).length) flushSyncSoon(400);
     }, function () {
       /* 서버가 없거나 오프라인: 몇 번만 다시 시도하고, 이후에는 다음 변경·재접속 때 보냅니다 */
@@ -3086,6 +3115,10 @@
   function applyServerState(remote) {
     if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
     markLive();
+    /* 아직 서버로 못 보낸 이 기기의 변경은 서버 값으로 덮지 않고 다시 전송합니다. */
+    for (const field of Object.keys(sync.pending)) sync.localChanged[field] = true;
+    const dirtyFields = loadSyncDirty();
+    for (const field of Object.keys(dirtyFields)) sync.localChanged[field] = true;
     const outbound = {};
     /* 서버에 한 번이라도 저장된 상태인지 (updatedAt이 있으면 이미 시작된 상태) */
     const seeded = typeof remote.updatedAt === 'string';
@@ -3208,10 +3241,19 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden || !sync.ready) return;
+    if (document.hidden) {
+      if (Object.keys(sync.pending).length) flushSync();
+      return;
+    }
+    if (!sync.ready) return;
     if (sync.busy || Object.keys(sync.pending).length) return;
     if (Date.now() - sync.lastPull < 20000) return;
     pullState();
+  });
+
+  /* 기록 직후 앱을 닫아도 디바운스를 기다리지 않고 바로 전송합니다 (keepalive). */
+  window.addEventListener('pagehide', function () {
+    if (Object.keys(sync.pending).length) flushSync();
   });
 
   /* 페이지를 열어 둔 동안 새 공지가 오면 보이도록 주기적으로 상태를 확인합니다 */
