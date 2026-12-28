@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#111113">
+<meta name="theme-color" content="#090b10">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1845,6 +1845,133 @@
     background:
       radial-gradient(1140px 660px at 50% -14%,rgba(190,204,222,.40),transparent 66%),
       linear-gradient(168deg,#44444a 0%,#303036 52%,#222226 100%);
+  }
+
+  /* ================= Navet theme (2026-12-28) =================
+     패널 디자인과 같은 스타일: 큰 라운드 유리 카드 + 오렌지 강조 +
+     아이콘 칩 + 토글 + 배경 글로우. 기능·구조는 그대로, 겉모습만 덮어씁니다. */
+  :root{
+    --bg:#090b10;--bg-soft:#12151d;
+    --panel:rgba(255,255,255,.07);--panel-strong:rgba(255,255,255,.11);
+    --line:rgba(255,255,255,.13);--line-soft:rgba(255,255,255,.09);
+    --text:#f4f6fb;--muted:#aeb6c6;--dim:#8a93a7;
+    --accent:#f97316;--progress:#f97316;
+    --radius:30px;
+    --shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px rgba(0,0,0,.28);
+  }
+  body{
+    background:
+      radial-gradient(620px 620px at 92% -12%,rgba(249,115,22,.30),transparent 65%),
+      radial-gradient(680px 680px at 8% 108%,rgba(59,130,246,.24),transparent 65%),
+      radial-gradient(420px 420px at -8% 42%,rgba(168,85,247,.15),transparent 65%),
+      radial-gradient(360px 360px at 72% 112%,rgba(34,197,94,.12),transparent 65%),
+      #090b10;
+    background-attachment:fixed;
+  }
+  body::before{display:none}
+  .panel,.card{
+    background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.13);border-radius:30px;
+    box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  }
+  .panel::before,.card::before{display:none}
+  .panel::after,.card::after{opacity:.10}
+  /* 제목 아이콘 칩 */
+  .p-ico{
+    width:16px;height:16px;padding:6px;box-sizing:content-box;border-radius:9px;
+    color:#fff;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#000));
+    box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 45%,transparent);
+  }
+  .panel-head h2{font-size:15px;letter-spacing:.01em}
+  /* 안쪽 카드들 */
+  .sh-card,.sh-pur,.mk,.sh-dev,.fb-club,.mk-top4,.plant,.card-sum,.camp-form,.sheet-specs{
+    background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+    border:1px solid rgba(255,255,255,.10);border-radius:21px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .plant{border-radius:21px}
+  .plant:hover{border-color:rgba(249,115,22,.5)}
+  .sheet{background:#141821;border-radius:30px 30px 0 0}
+  @media (min-width:720px){.sheet{border-radius:30px}}
+  /* 탭/칩/버튼 오렌지 강조 */
+  .tab.on{
+    background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;
+    box-shadow:0 8px 22px rgba(249,115,22,.4),inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .chip.on,.plant-chip.on{
+    background:linear-gradient(135deg,rgba(251,146,60,.92),rgba(234,88,12,.85));
+    border-color:rgba(255,255,255,.25);color:#fff;
+    box-shadow:0 6px 18px rgba(249,115,22,.35);
+  }
+  .btn.primary{
+    background:linear-gradient(135deg,#fb923c,#ea580c);border-color:transparent;color:#fff;
+    box-shadow:0 8px 22px rgba(249,115,22,.4);
+  }
+  .btn.primary:hover{background:linear-gradient(135deg,#fda45c,#f06a10)}
+  .sh-seg button.on,.sh-range button.on{
+    background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;
+  }
+  :focus-visible{outline-color:rgba(249,115,22,.85)}
+  .edited{color:#ffd9b8;background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.35)}
+  /* 알림 배너 알약 */
+  .notice-banner{
+    border-radius:999px;padding:9px 12px 9px 18px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .notice-ico{color:#fb923c}
+  .notice-text a{color:#fdba74}
+  /* 스마트홈 토글 타일 */
+  .sh-sw{border-radius:21px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .sh-sw.on{
+    background:linear-gradient(150deg,rgba(251,146,60,.92),rgba(234,88,12,.82));
+    border-color:rgba(255,255,255,.25);color:#fff;
+    box-shadow:0 10px 26px rgba(249,115,22,.35),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .sh-sw.on .dot{background:rgba(255,255,255,.35);box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
+  .sh-sw.on .dot::after{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .sh-slider input[type=range]{background:linear-gradient(90deg,rgba(249,115,22,.85),rgba(249,115,22,.3))}
+  .sh-slider input[type=range]::-webkit-slider-thumb{border-color:#ea580c;background:#fff}
+  .sh-slider input[type=range]::-moz-range-thumb{border-color:#ea580c;background:#fff}
+  .sh-slider .sh-num{color:#fdba74}
+  /* 달력 오늘 오렌지 */
+  .cal-day.today{
+    border-color:rgba(255,255,255,.3);
+    background:linear-gradient(135deg,#fb923c,#ea580c);
+    box-shadow:0 5px 16px rgba(249,115,22,.5);
+  }
+  .cal-day.sel{outline-color:rgba(249,115,22,.6)}
+  /* 시간대별 날씨 유리 셀 */
+  .wx-hour{
+    border-radius:17px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  /* 진행바 */
+  .card-sum-bar{height:7px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+  .card-sum-bar span{background:linear-gradient(90deg,#4ade80,#22c55e);box-shadow:0 0 12px rgba(74,222,128,.55)}
+  /* 스포츠 */
+  .fb-panel{border-top:0}
+  .fb-pred-bar{height:10px;background:rgba(255,255,255,.10)}
+  .fb-table tr.hl td{background:rgba(249,115,22,.14)}
+  /* 사이드바/하단 메뉴 */
+  @media (min-width:1024px){
+    .tabbar{
+      border-radius:30px;
+      background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+      -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    }
+    .tab{border-radius:17px}
+  }
+  @media (max-width:1023px){
+    .tabbar{
+      border-radius:26px;background:rgba(18,21,29,.82);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .tab{border-radius:18px}
+    .panel,.card{border-radius:26px}
   }
 </style>
 </head>
