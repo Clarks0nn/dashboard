@@ -1973,6 +1973,112 @@
     .tab{border-radius:18px}
     .panel,.card{border-radius:26px}
   }
+
+  /* ================= Navet v2 (2026-12-28): 예시에 더 가깝게 =================
+     전체 배경은 어두운 단색+글로우, 날씨 사진은 날씨 카드 안에만.
+     카드는 반투명 회색이 아닌 짙은 단색 유리 질감. */
+  .wx-bg{display:none !important}
+  body{background:
+      radial-gradient(640px 640px at 94% -10%,rgba(249,115,22,.34),transparent 65%),
+      radial-gradient(720px 720px at 4% 106%,rgba(59,130,246,.26),transparent 65%),
+      radial-gradient(460px 460px at -6% 40%,rgba(168,85,247,.18),transparent 65%),
+      radial-gradient(400px 400px at 74% 112%,rgba(34,197,94,.13),transparent 65%),
+      #080a0f;background-attachment:fixed}
+  .panel,.card{
+    background:linear-gradient(165deg,rgba(34,40,56,.97),rgba(15,19,28,.98));
+    border:1px solid rgba(255,255,255,.10);border-radius:30px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 20px 44px rgba(0,0,0,.48);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .sh-card,.sh-pur,.mk,.sh-dev,.fb-club,.mk-top4,.plant,.card-sum,.camp-form,.res,.wx-metric,.wx-day{
+    background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.028));
+    border:1px solid rgba(255,255,255,.09);border-radius:20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+  /* 날씨 카드: 사진은 이 카드 안에만 */
+  #homeHero{background-size:cover;background-position:center;background-repeat:no-repeat;
+    border-color:rgba(255,255,255,.16)}
+  #homeHero .wx-temp,#homeHero .hero-clock-time{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .wx-hours .wx-hour:first-child{background:linear-gradient(135deg,rgba(251,146,60,.95),rgba(234,88,12,.9));color:#fff;border-color:rgba(255,255,255,.3)}
+  .wx-hours .wx-hour:first-child .hh,.wx-hours .wx-hour:first-child .windh{color:rgba(255,255,255,.85)}
+  /* 달력: 칸 배경 없이 숫자만, 오늘은 오렌지 알약 */
+  .cal-day{background:transparent;border-color:transparent;border-radius:999px;min-height:46px}
+  .cal-day:hover{background:rgba(255,255,255,.07)}
+  .cal-day.today{border-radius:999px}
+  /* 캠핑 예약: 행 구분선 스타일 */
+  .res{border-radius:20px}
+  /* 인사말 */
+  .greet{min-width:0}
+  .greet-main{font-size:clamp(22px,2.6vw,30px);font-weight:850;letter-spacing:-.03em;line-height:1.15}
+  .greet-sub{margin-top:2px;font-size:13px;color:var(--muted);font-weight:600}
+  .top{flex-wrap:wrap;align-items:flex-end;justify-content:flex-start}
+  .top .meta{flex:1 1 100%;order:3;margin-top:8px}
+  /* 사이드바 브랜드/하단 상태 (모바일 숨김) */
+  .brand,.side-foot{display:none}
+  @media (min-width:1024px){
+    .wrap{padding-left:248px;padding-top:24px}
+    .tabbar{left:0;top:0;bottom:0;width:218px;padding:24px 14px 18px;border-radius:0;
+      background:linear-gradient(180deg,rgba(18,22,33,.98),rgba(9,11,17,.99));
+      border:0;border-right:1px solid rgba(255,255,255,.09);box-shadow:18px 0 44px rgba(0,0,0,.4);
+      -webkit-backdrop-filter:none;backdrop-filter:none}
+    .tabbar::before{display:none}
+    .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
+    .brand-ava{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-content:center;
+      font-size:19px;font-weight:850;color:#fff;
+      background:linear-gradient(140deg,#fb923c,#ec4899);box-shadow:0 8px 22px rgba(249,115,22,.45)}
+    .brand-name{font-size:16.5px;font-weight:850;letter-spacing:-.02em;line-height:1.2}
+    .brand-sub{font-size:11.5px;color:var(--dim);font-weight:650}
+    .side-foot{display:block;margin-top:auto;padding:14px 10px 2px;border-top:1px solid rgba(255,255,255,.08);
+      font-size:12px;color:var(--muted);font-weight:650;line-height:1.7}
+    .side-foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;
+      box-shadow:0 0 9px rgba(74,222,128,.9);margin-right:6px}
+    .tab{padding:13px 15px;border-radius:16px;font-size:14.5px}
+    /* 배너는 인사말 오른쪽 알약 */
+    .notice-banner{position:absolute;top:24px;right:28px;width:min(540px,40vw);margin:0;z-index:5}
+    .top{min-height:52px;padding-right:min(556px,42vw)}
+  }
+  /* 홈 요약 카드 (스마트홈/다음 경기/식물) */
+  .home-sum{display:grid;grid-template-columns:1.55fr 1.05fr .8fr;gap:clamp(14px,2vw,20px);align-items:stretch}
+  @media (max-width:1100px){.home-sum{grid-template-columns:1fr 1fr}}
+  @media (max-width:700px){.home-sum{grid-template-columns:1fr}}
+  .sum-head{display:flex;align-items:center;gap:9px}
+  .sum-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .sum-head .sum-sub{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:650;text-align:right}
+  .sum-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+  @media (max-width:560px){.sum-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sum-tile{appearance:none;text-align:left;font:inherit;color:var(--text);cursor:pointer;
+    padding:13px 13px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.10);
+    background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.11);transition:background .16s ease,transform .12s ease}
+  .sum-tile:active{transform:translateY(1px)}
+  .sum-tile .t-ico{display:inline-grid;place-content:center;width:30px;height:30px;border-radius:10px;
+    background:rgba(255,255,255,.09);color:#dbe4f5;margin-bottom:9px}
+  .sum-tile .t-ico svg{width:16px;height:16px}
+  .sum-tile .t-name{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .sum-tile .t-st{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;
+    font-size:11px;color:var(--muted);font-weight:650}
+  .sum-tile .t-sw{flex:0 0 auto;width:34px;height:20px;border-radius:999px;position:relative;
+    background:rgba(255,255,255,.18);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);transition:background .16s ease}
+  .sum-tile .t-sw::after{content:"";position:absolute;top:2.5px;left:3px;width:15px;height:15px;border-radius:50%;
+    background:#dfe7f4;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .16s ease}
+  .sum-tile.on{background:linear-gradient(155deg,#fb923c,#ea580c);border-color:rgba(255,255,255,.3);color:#fff;
+    box-shadow:0 12px 28px rgba(249,115,22,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+  .sum-tile.on .t-ico{background:rgba(255,255,255,.22);color:#fff}
+  .sum-tile.on .t-st{color:rgba(255,255,255,.88)}
+  .sum-tile.on .t-sw{background:rgba(255,255,255,.35)}
+  .sum-tile.on .t-sw::after{transform:translateX(13px);background:#fff}
+  .sum-tile:disabled{opacity:.55;cursor:default}
+  .sum-vs{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;
+    font-size:clamp(16px,1.7vw,20px);font-weight:850;letter-spacing:-.02em}
+  .sum-vs img{width:30px;height:30px;object-fit:contain}
+  .sum-vs .vs-pill{font-size:10.5px;font-weight:850;letter-spacing:.06em;color:var(--muted);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 8px}
+  .sum-vs .rank{font-size:11.5px;color:var(--muted);font-weight:700}
+  .sum-meta{margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.65}
+  .sum-big{margin-top:14px;font-size:19px;font-weight:850;letter-spacing:-.02em}
+  .sum-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:14px;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+  .sum-bar span{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#4ade80,#22c55e);box-shadow:0 0 12px rgba(74,222,128,.55)}
+  .sum-empty{margin-top:14px;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body class="anim-in">
@@ -2121,6 +2227,7 @@
   </div>
   <header class="top bare">
     <h1 class="vh">Dashboard</h1>
+    <div class="greet"><div class="greet-main" id="greetMain"></div><div class="greet-sub" id="greetSub"></div></div>
     <div class="meta">
       <div class="updated" id="updated"><span class="save-dot" aria-hidden="true"></span><span class="updated-label">마지막 업데이트</span><span id="updatedText">불러오는 중…</span><span class="edited" id="editedBadge" hidden>내 수정</span></div>
       <div class="tools">
@@ -2131,11 +2238,13 @@
   </header>
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="대시보드 탭">
+    <div class="brand" aria-hidden="true"><span class="brand-ava">S</span><span><span class="brand-name">Sanguk Cha</span><br><span class="brand-sub">Dashboard</span></span></div>
     <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="pane-home"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-home"/></svg>홈</button>
     <button class="tab" type="button" role="tab" data-tab="smarthome" aria-selected="false" aria-controls="pane-smarthome"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-smart"/></svg>스마트홈</button>
     <button class="tab" type="button" role="tab" data-tab="market" aria-selected="false" aria-controls="pane-market"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-chart"/></svg>증시</button>
     <button class="tab" type="button" role="tab" data-tab="sports" aria-selected="false" aria-controls="pane-sports"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-ball"/></svg>스포츠<span class="tab-dot" aria-hidden="true"></span></button>
     <button class="tab" type="button" role="tab" data-tab="plants" aria-selected="false" aria-controls="pane-plants"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-plant"/></svg>식물<span class="tab-dot" aria-hidden="true"></span></button>
+    <div class="side-foot" aria-hidden="true"><span class="dot"></span>연결됨<br><span id="sideUpdated"></span></div>
   </nav>
 
   <div class="tabpane" id="pane-home" role="tabpanel" aria-label="홈">
@@ -2206,6 +2315,11 @@
     </div>
 
 
+    <div class="home-sum" id="homeSum">
+      <section class="panel" id="sumSmart" aria-label="스마트홈 요약" style="--accent:#f97316"></section>
+      <section class="panel" id="sumMatch" aria-label="다음 경기" style="--accent:#a855f7"></section>
+      <section class="panel" id="sumPlant" aria-label="식물 물주기 요약" style="--accent:#22c55e"></section>
+    </div>
   </div>
 
   <div class="tabpane" id="pane-smarthome" role="tabpanel" aria-label="스마트홈" hidden>
@@ -3721,35 +3835,26 @@
      테마가 바뀔 때는 새 사진을 미리 불러온 뒤에만 교체합니다. */
   let wxBgTheme = '';
   let wxBgPending = '';
-  let wxBgActive = 0;
   function applyWxBackground(wx) {
     if (!wx || !wx.now) return;
     const theme = wxThemeOf(wx.now.code, wx.now.isDay, wx.now.condition);
     if (!theme || theme === wxBgTheme || theme === wxBgPending) return;
-    const layers = [document.getElementById('wxBg'), document.getElementById('wxBg2')];
-    if (!layers[0] || !layers[1]) return;
-    wxBgPending = theme;
     const url = WX_PHOTOS[theme];
-    const swap = function (hasPhoto) {
+    if (!url) return;
+    wxBgPending = theme;
+    const img = new Image();
+    img.onload = function () {
       if (wxBgPending !== theme) return;
       wxBgPending = '';
-      const next = layers[1 - wxBgActive];
-      const prev = layers[wxBgActive];
-      if (hasPhoto && url) next.style.setProperty('--wx-photo', 'url("' + url + '")');
-      next.className = 'wx-bg ' + theme + (hasPhoto && url ? ' has-photo' : '');
-      void next.offsetWidth; /* opacity 전환이 걸리도록 강제 리플로우 */
-      next.classList.add('on');
-      prev.classList.remove('on');
-      wxBgActive = 1 - wxBgActive;
       wxBgTheme = theme;
+      if (heroEl) {
+        heroEl.style.backgroundImage =
+          'linear-gradient(180deg,rgba(8,10,15,.40),rgba(8,10,15,.66)),url("' + url + '")';
+      }
     };
-    if (!url) { swap(false); return; }
-    const img = new Image();
-    img.onload = function () { swap(true); };
-    img.onerror = function () { swap(false); /* 사진 실패 시 그라데이션 배경 */ };
+    img.onerror = function () { if (wxBgPending === theme) wxBgPending = ''; };
     img.src = url;
   }
-
   async function refreshWeather() {
     if (WX.pending) return;
     WX.pending = true;
@@ -4009,7 +4114,158 @@
   let homeSig = null;
   let campSig = null;
 
+
+  /* 인사말 (패널과 같은 시간대별 문구) */
+  function tickGreeting() {
+    const main = document.getElementById('greetMain');
+    const sub = document.getElementById('greetSub');
+    if (!main || !sub) return;
+    const now = new Date();
+    const h = now.getHours();
+    const text = h >= 5 && h < 11 ? '좋은 아침이에요'
+      : h >= 11 && h < 14 ? '점심 맛있게 드세요'
+      : h >= 14 && h < 17 ? '좋은 오후예요'
+      : h >= 17 && h < 21 ? '좋은 저녁이에요' : '편안한 밤 되세요';
+    if (main.textContent !== text) main.textContent = text;
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const subText = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 '
+      + days[now.getDay()] + '요일 · 평택시';
+    if (sub.textContent !== subText) sub.textContent = subText;
+    const side = document.getElementById('sideUpdated');
+    const upd = document.getElementById('updatedText');
+    if (side && upd) {
+      const t = '마지막 업데이트 ' + upd.textContent;
+      if (side.textContent !== t) side.textContent = t;
+    }
+  }
+  setInterval(tickGreeting, 30000);
+
+  /* 홈 요약 카드: 스마트홈 타일 / 다음 경기 / 식물 */
+  function renderHomeSum() {
+    tickGreeting();
+    /* 스마트홈 */
+    const smartEl = document.getElementById('sumSmart');
+    if (smartEl) {
+      const sensors = (typeof shDevices !== 'undefined' ? shDevices : [])
+        .filter(function (d) { return d.type === 'sensor'; });
+      const sub = sensors.map(function (d) {
+        return d.name + ' ' + (typeof d.temp === 'number' ? Math.round(d.temp) + '°' : '—')
+          + ' ' + (typeof d.humidity === 'number' ? Math.round(d.humidity) + '%' : '');
+      }).join(' · ');
+      const tiles = [];
+      const wanted = [
+        { dev: '전등', code: 'switch_1', label: '작은방등', icon: 'smart' },
+        { dev: '전등', code: 'switch_2', label: '실링팬', icon: 'smart' },
+        { dev: '무드등', code: 'switch_1', label: '무드등', icon: 'smart' },
+        { dev: '식물등', code: 'switch_led_1', label: '식물등', icon: 'plant' }
+      ];
+      wanted.forEach(function (w) {
+        const dev = (typeof shDevices !== 'undefined' ? shDevices : [])
+          .find(function (d) { return d.name === w.dev; });
+        const ch = dev && Array.isArray(dev.channels)
+          ? dev.channels.find(function (c) { return c.code === w.code; }) : null;
+        const on = ch ? ch.on === true : false;
+        const tile = el('button', {
+          type: 'button',
+          class: 'sum-tile' + (on ? ' on' : ''),
+          disabled: dev && dev.online ? null : true,
+          'aria-pressed': on ? 'true' : 'false',
+          onclick: function () {
+            tile.classList.toggle('on', !on);
+            sendShCommand(w.dev, w.code, !on, tile);
+          }
+        },
+          el('span', { class: 't-ico', 'aria-hidden': 'true' }, icon(w.icon, 16)),
+          el('span', { class: 't-name' }, w.label),
+          el('span', { class: 't-st' },
+            el('span', null, dev ? (on ? '켜짐' : '꺼짐') : '불러오는 중'),
+            el('span', { class: 't-sw', 'aria-hidden': 'true' })));
+        tiles.push(tile);
+      });
+      smartEl.replaceChildren(
+        el('div', { class: 'sum-head' },
+          el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, icon('smart', 16)), '스마트홈'),
+          sub ? el('span', { class: 'sum-sub' }, sub) : null),
+        el('div', { class: 'sum-tiles' }, tiles));
+    }
+    /* 다음 경기: 가장 가까운 경기 */
+    const matchEl = document.getElementById('sumMatch');
+    if (matchEl) {
+      const teams = typeof footballTeams !== 'undefined' ? footballTeams : [];
+      let best = null;
+      teams.forEach(function (t) {
+        if (t.next && (!best || t.next.date < best.next.date)) best = t;
+      });
+      const head = el('div', { class: 'sum-head' }, el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, icon('ball', 16)), '다음 경기'));
+      if (best && best.next) {
+        const m = best.next;
+        const rankOf = function (name) {
+          const d = best.detail;
+          if (!d) return '';
+          const r = name === m.home ? d.homeRank : d.awayRank;
+          return r && r.rank ? r.rank + '위' : '';
+        };
+        const emblem = function (name) {
+          if (/리버풀/.test(name)) return 'emblem-liverpool.png';
+          if (/인천/.test(name)) return 'emblem-incheon.png';
+          return null;
+        };
+        const side = function (name) {
+          const src = emblem(name);
+          return [src ? el('img', { src: src, alt: '', loading: 'lazy' }) : null,
+            el('span', null, name),
+            rankOf(name) ? el('span', { class: 'rank' }, rankOf(name)) : null];
+        };
+        matchEl.replaceChildren(head,
+          el('div', { class: 'sum-vs' },
+            side(m.home),
+            el('span', { class: 'vs-pill' }, 'VS'),
+            side(m.away)),
+          el('div', { class: 'sum-meta' },
+            fbDateText(m.date, true) + ' 킥오프 · ' + (m.competition || '')
+            + (m.venue ? '\n' + m.venue : '')));
+        matchEl.querySelector('.sum-meta').style.whiteSpace = 'pre-line';
+      } else {
+        matchEl.replaceChildren(head,
+          el('p', { class: 'sum-empty' }, '경기 정보를 불러오는 중이에요.'));
+      }
+    }
+    /* 식물 */
+    const plantEl = document.getElementById('sumPlant');
+    if (plantEl && typeof PLANTS !== 'undefined') {
+      const due = PLANTS.filter(isWaterDueToday);
+      let nextISO = null;
+      const nextNames = [];
+      PLANTS.forEach(function (p) {
+        const iso = (waterLog && waterLog[String(p.no)]) || '';
+        const plan = iso ? waterPlan(p.no, iso) : null;
+        if (!plan || plan.kind !== 'due' || !plan.nextISO || plan.diff === null || plan.diff <= 0) return;
+        if (!nextISO || plan.nextISO < nextISO) { nextISO = plan.nextISO; nextNames.length = 0; }
+        if (plan.nextISO === nextISO) nextNames.push(p.name);
+      });
+      const head = el('div', { class: 'sum-head' }, el('h2', null, el('span', { class: 'p-ico', 'aria-hidden': 'true' }, icon('plant', 16)), '식물'));
+      const kids = [head,
+        el('div', { class: 'sum-big' },
+          due.length ? '오늘 물줄 식물 ' + due.length + '개' : '오늘 물줄 식물 없음')];
+      if (nextISO) {
+        const diff = Math.round((isoToUTC(nextISO) - isoToUTC(kstTodayISO())) / 86400000);
+        kids.push(el('div', { class: 'sum-meta' },
+          '다음 물주기 ' + fmtMonthDay(nextISO) + ' (D-' + diff + ')\n'
+          + nextNames.slice(0, 2).join(' · ')
+          + (nextNames.length > 2 ? ' 외 ' + (nextNames.length - 2) + '개' : '')));
+        const pct = Math.max(8, Math.min(100, 100 - diff * 9));
+        const bar = el('div', { class: 'sum-bar' }, el('span', null));
+        bar.firstChild.style.width = pct + '%';
+        kids.push(bar);
+      }
+      plantEl.replaceChildren.apply(plantEl, kids);
+      const meta = plantEl.querySelector('.sum-meta');
+      if (meta) meta.style.whiteSpace = 'pre-line';
+    }
+  }
+
   function renderHome() {
+    try { renderHomeSum(); } catch (e) { /* 요약 카드는 보조 표시 */ }
     const w = state.data.weather;
     if (w) applyWxBackground(w);
     const c = state.data.camping;
@@ -5182,6 +5438,7 @@
     footballSig = sig;
     footballTeams = teams;
     updateSportsTabDot();
+    try { renderHomeSum(); } catch (e) { /* noop */ }
     for (const id of ['liverpool', 'incheon']) {
       const body = document.getElementById('fbBody-' + id);
       const stamp = document.getElementById('fbStamp-' + id);
@@ -5315,6 +5572,7 @@
       markLive();
       shDevices = json.devices || [];
       renderSmartHomeTab();
+      try { renderHomeSum(); } catch (e) { /* noop */ }
       updateAutoBanner();
       stampEl.textContent = kstClock(json.updatedAt) + ' 기준';
       noteEl.textContent =
