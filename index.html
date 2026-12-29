@@ -947,8 +947,8 @@
 
   /* home: football (리버풀·인천) */
   .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,16px);position:relative;z-index:1;align-items:start}
-  /* 모바일(하단 메뉴 기준 1023px 이하): 구단 카드가 한 줄씩 전체 너비 */
-  @media (max-width:1023px){
+  /* 모바일(하단 메뉴 기준 699px 이하): 구단 카드가 한 줄씩 전체 너비 */
+  @media (max-width:699px){
     .fb-grid{grid-template-columns:minmax(0,1fr)}
     .fb-grid > .fb-panel{grid-column:1 / -1;width:100%;min-width:0}
   }
@@ -1433,7 +1433,7 @@
   .sh-sw.on .dot::after{transform:translateX(18px);background:#fff8ec}
   .sh-sw .st{order:2}
   /* 데스크톱: 왼쪽 사이드바 */
-  @media (min-width:1024px){
+  @media (min-width:700px){
     .wrap{width:min(1760px,100%);padding-left:248px;padding-right:28px;padding-top:22px}
     .tabbar{
       position:fixed;left:22px;top:22px;bottom:22px;z-index:40;
@@ -1454,7 +1454,7 @@
     .top{border-bottom:0;padding-bottom:6px}
   }
   /* 모바일: 하단 고정 메뉴 */
-  @media (max-width:1023px){
+  @media (max-width:699px){
     .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
     .tabbar{
       position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
@@ -1957,7 +1957,7 @@
   .fb-pred-bar{height:10px;background:rgba(255,255,255,.10)}
   .fb-table tr.hl td{background:rgba(249,115,22,.14)}
   /* 사이드바/하단 메뉴 */
-  @media (min-width:1024px){
+  @media (min-width:700px){
     .tabbar{
       border-radius:30px;
       background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
@@ -1965,7 +1965,7 @@
     }
     .tab{border-radius:17px}
   }
-  @media (max-width:1023px){
+  @media (max-width:699px){
     .tabbar{
       border-radius:26px;background:rgba(18,21,29,.82);
       border:1px solid rgba(255,255,255,.12);
@@ -2013,7 +2013,7 @@
   .top .meta{flex:1 1 100%;order:3;margin-top:8px}
   /* 사이드바 브랜드/하단 상태 (모바일 숨김) */
   .brand,.side-foot{display:none}
-  @media (min-width:1024px){
+  @media (min-width:700px){
     .wrap{padding-left:248px;padding-top:24px}
     .tabbar{left:0;top:0;bottom:0;width:218px;padding:24px 14px 18px;border-radius:0;
       background:linear-gradient(180deg,rgba(18,22,33,.98),rgba(9,11,17,.99));
@@ -2085,6 +2085,22 @@
   .wx-metric{background:transparent;border:0;border-radius:0;box-shadow:none;padding:2px 2px}
   .wx-metric .wx-k{color:rgba(255,255,255,.72);text-shadow:0 1px 8px rgba(0,0,0,.45)}
   .wx-metric .wx-v{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+  /* 폴드 펼친 화면(700~1023px, 폴드7 약 750px): PC처럼 사이드바 레이아웃, 폭에 맞게 축소 */
+  @media (min-width:700px) and (max-width:1023px){
+    .wrap{padding-left:188px;padding-right:18px;padding-top:20px}
+    .tabbar{width:170px;padding:20px 10px 14px}
+    .brand{padding:2px 6px 16px;gap:9px}
+    .brand-ava{width:36px;height:36px;font-size:16px}
+    .brand-name{font-size:14.5px}
+    .tab{padding:11px 12px;font-size:13.5px}
+    .notice-banner{position:static;width:auto;margin:0 0 12px}
+    .top{min-height:0;padding-right:0}
+    .hero-clock-time{font-size:52px}
+    .hero-clock-sec{font-size:26px}
+    .home-sum{grid-template-columns:1fr 1fr}
+    .sum-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body class="anim-in">
