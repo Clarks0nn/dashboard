@@ -197,6 +197,17 @@ function parseSwitch(name, device) {
 }
 
 
+/* 실링팬(fanlight) 조명/팬 채널. 패널 타일이 조명·팬을 따로 제어합니다. */
+function parseFanlightSwitch(name, device) {
+  const dp = statusMap(device.status);
+  const channels = [
+    { label: '조명', code: 'switch_led', on: dp.switch_led === true },
+    { label: '팬', code: 'fan_switch', on: dp.fan_switch === true }
+  ];
+  return { name: name, online: device.online === true,
+           on: channels.some(function (c) { return c.on; }), channels: channels };
+}
+
 /* 센서 온습도 기록. 기기 로그에서 va_temperature/va_humidity만 추립니다. */
 async function sensorHistory(env, token, deviceId, hours) {
   const end = Date.now();
@@ -355,10 +366,13 @@ export async function onRequestGet(context) {
     /* 패널 토글 후 확인용 경량 조회: 스위치 기기만 읽습니다.
      * 전체 조회(센서+가습공기청정기 shadow 포함)보다 왕복이 적어 빠릅니다. */
     if (new URL(context.request.url).searchParams.get('only') === 'switches') {
-      const switchDevices = devices.filter(function (d) { return d.type === 'switch'; });
+      const switchDevices = devices.filter(function (d) {
+        return d.type === 'switch' || d.type === 'fanlight';
+      });
       const switchesOnly = await Promise.all(switchDevices.map(async function (d) {
         const device = await tuyaGet(env, '/v1.0/devices/' + encodeURIComponent(d.id), token);
-        return parseSwitch(d.name, device);
+        return d.type === 'fanlight' ? parseFanlightSwitch(d.name, device)
+                                     : parseSwitch(d.name, device);
       }));
       return reply({ ok: true, switches: switchesOnly });
     }
@@ -380,7 +394,8 @@ export async function onRequestGet(context) {
       if (r.config.type === 'sensor') sensors.push(parseSensor(r.config.name, r.device));
       else if (r.config.type === 'purifier') purifiers.push(parsePurifier(r.config.name, r.device, r.mode));
       else if (r.config.type === 'switch') switches.push(parseSwitch(r.config.name, r.device));
-      /* fanlight/generic은 홈 패널에 넣지 않고 devices에만 담습니다. */
+      else if (r.config.type === 'fanlight') switches.push(parseFanlightSwitch(r.config.name, r.device));
+      /* generic은 devices에만 담습니다. */
     }
 
     return reply({
