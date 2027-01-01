@@ -659,7 +659,13 @@ export async function onRequestGet(context) {
           } : null,
           detail: t.detail ? {
             homeRank: t.detail.homeRank || null,
-            awayRank: t.detail.awayRank || null
+            awayRank: t.detail.awayRank || null,
+            prediction: t.detail.prediction ? {
+              kind: t.detail.prediction.kind,
+              homePct: t.detail.prediction.homePct,
+              drawPct: t.detail.prediction.drawPct,
+              awayPct: t.detail.prediction.awayPct
+            } : null
           } : null,
           schedule: (t.schedule || []).map(function (m) {
             return { date: m.date };
